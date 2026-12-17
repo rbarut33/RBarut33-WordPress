@@ -223,11 +223,11 @@ require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/perf-seo.php';
 require_once get_template_directory() . '/inc/shortcodes.php';
 require_once get_template_directory() . '/inc/blogger-feed.php';
-require_once get_template_directory() . '/inc/maintenance.php';
+// Bakım modu WordPress mu-plugin sisteminden yüklenir.
 require_once get_template_directory() . '/inc/search.php';
 require_once get_template_directory() . '/inc/image-fit.php';
 require_once get_template_directory() . '/inc/pages.php';
-require_once get_template_directory() . '/inc/legacy-redirect.php';
+// Eski adres yönlendirmesi WordPress mu-plugin sisteminden yüklenir.
 require_once get_template_directory() . '/inc/notfound.php';
 require_once get_template_directory() . '/inc/welcome.php';
 require_once get_template_directory() . '/inc/reactions.php';
