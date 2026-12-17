@@ -122,6 +122,20 @@ if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack'
     }
 }
 
+// Veritabanı bilgileri kullanıcı tarafından onaylanmadan kurulum başlamaz.
+if (!empty($_SESSION['rb33_setup_owner']) && !empty($_SESSION['rb33_security_ack']) && empty($_SESSION['rb33_db_ack'])) {
+    $dbError = '';
+    $db = $_SESSION['rb33_db'] ?? array('name'=>'','user'=>'','pass'=>'','host'=>'localhost','prefix'=>'wp_');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_db_continue'])) {
+        $db = array('name'=>trim((string)($_POST['db_name']??'')), 'user'=>trim((string)($_POST['db_user']??'')), 'pass'=>(string)($_POST['db_pass']??''), 'host'=>trim((string)($_POST['db_host']??'localhost')), 'prefix'=>trim((string)($_POST['db_prefix']??'wp_')));
+        if ($db['name']==='' || $db['user']==='' || $db['host']==='' || $db['prefix']==='') $dbError='Veritabanı adı, kullanıcı adı, sunucu ve tablo ön eki zorunludur.';
+        elseif (!preg_match('/^[A-Za-z0-9_]+$/', $db['prefix'])) $dbError='Tablo ön eki yalnızca harf, rakam ve alt çizgi içerebilir.';
+        else { $_SESSION['rb33_db']=$db; $_SESSION['rb33_db_ack']=true; }
+    }
+    if (empty($_SESSION['rb33_db_ack'])) { $e=htmlspecialchars($dbError,ENT_QUOTES,'UTF-8'); $v=function($k)use($db){return htmlspecialchars((string)($db[$k]??''),ENT_QUOTES,'UTF-8');}; ?>
+    <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Veritabanı kurulumu</title><style>:root{--b:#800020;--k:#faf3e0;--m:#3e2723}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,var(--k),#e8c98a);font-family:Georgia,serif;color:var(--m);padding:20px 16px}.panel{width:min(94%,680px);margin:20px auto;background:var(--k);border:1px solid #d2b48c;border-top:9px solid var(--b);padding:30px}.panel h1{color:var(--b)}.panel p{line-height:1.6}.error{color:#8b0000;background:#fff0f0;border:1px solid #b66;padding:10px}.field{display:block;margin:14px 0}.field span{display:block;margin-bottom:5px;font-weight:bold}.field input{width:100%;padding:12px;border:1px solid var(--b);border-radius:0;font-size:16px}.go{padding:13px 22px;background:var(--b);color:#fff;border:0;border-radius:0;font-weight:bold;cursor:pointer}</style></head><body><main class="panel"><h1>Veritabanı kurulumu</h1><p>WordPress kurulmadan önce kullanılacak veritabanını siz seçmelisiniz. Bilgiler girilmeden kuruluma devam edilmez.</p><?php if($e): ?><div class="error"><?php echo $e; ?></div><?php endif; ?><form method="post"><label class="field"><span>Veritabanı adı</span><input name="db_name" value="<?php echo $v('name'); ?>" required></label><label class="field"><span>Veritabanı kullanıcı adı</span><input name="db_user" value="<?php echo $v('user'); ?>" required></label><label class="field"><span>Veritabanı şifresi</span><input type="text" name="db_pass" value="<?php echo $v('pass'); ?>" autocomplete="off"></label><label class="field"><span>Veritabanı sunucusu</span><input name="db_host" value="<?php echo $v('host'); ?>" required></label><label class="field"><span>Tablo ön eki</span><input name="db_prefix" value="<?php echo $v('prefix'); ?>" required></label><button class="go" name="rb33_db_continue" value="1">Veritabanını onayla ve devam et</button></form></main></body></html><?php exit; }
+}
+
 // Kurulum dosyasını açan tarayıcıya özel erişim bileti verilir; IP kontrolü kullanılmaz.
 if (!file_exists($ACCESS_FILE)) {
     try { $accessToken = bin2hex(random_bytes(32)); } catch (Exception $e) { $accessToken = hash('sha256', uniqid('', true) . mt_rand()); }
@@ -235,6 +249,16 @@ function rb33_copy_tree($source, $destination, $relative = '') {
     return true;
 }
 if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
+$db = $_SESSION['rb33_db'];
+$config = "<?php\n";
+$config .= "define('DB_NAME', " . var_export($db['name'], true) . ");\n";
+$config .= "define('DB_USER', " . var_export($db['user'], true) . ");\n";
+$config .= "define('DB_PASSWORD', " . var_export($db['pass'], true) . ");\n";
+$config .= "define('DB_HOST', " . var_export($db['host'], true) . ");\n";
+$config .= "define('DB_CHARSET', 'utf8mb4');\ndefine('DB_COLLATE', '');\n";
+$config .= "\$table_prefix = " . var_export($db['prefix'], true) . ";\n";
+$config .= "define('WP_DEBUG', false);\nif (!defined('ABSPATH')) define('ABSPATH', __DIR__ . '/');\nrequire_once ABSPATH . 'wp-settings.php';\n";
+if (@file_put_contents(__DIR__ . '/wp-config.php', $config, LOCK_EX) === false) rb33_setup_page('wp-config.php oluşturulamadı', 'Veritabanı bilgileri alındı fakat wp-config.php yazılamadı. Dosya izinlerini kontrol edin.', true);
 // Kurulum başlangıcında seçilen şifre ve otomatik kaldırma tercihi korunur.
 if ($installTheme) {
     $logoSource = __DIR__ . '/wp-content/themes/rbarut33/assets/img/logo.png';
