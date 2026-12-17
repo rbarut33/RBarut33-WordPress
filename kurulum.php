@@ -190,7 +190,7 @@ function rb33_copy_tree($source, $destination, $relative = '') {
 if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
 $authFile = __DIR__ . '/.rb33-owner-auth';
 if (!file_exists($authFile)) {
-    @file_put_contents($authFile, json_encode(array('hash' => password_hash($INITIAL_PASSWORD, PASSWORD_DEFAULT), 'changed' => false)), LOCK_EX);
+    @file_put_contents($authFile, json_encode(array('hash' => password_hash($INITIAL_PASSWORD, PASSWORD_DEFAULT), 'changed' => false, 'auto_remove' => true)), LOCK_EX);
     @chmod($authFile, 0600);
 }
 if ($installTheme) {
@@ -207,7 +207,13 @@ $accessFile = __DIR__ . '/.rb33-setup-access';
 $accessCookie = 'rb33_setup_access';
 $accessOk = file_exists($accessFile) && !empty($_COOKIE[$accessCookie]) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', (string) $_COOKIE[$accessCookie]));
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
-if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => password_hash('R.Barut33', PASSWORD_DEFAULT), 'changed' => false); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
+if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => password_hash('R.Barut33', PASSWORD_DEFAULT), 'changed' => false, 'auto_remove' => true); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
+if (file_exists(__DIR__ . '/wp-config.php')) {
+    if (!empty($auth['auto_remove'])) { @unlink(__DIR__ . '/kurulum.php'); @unlink(__DIR__ . '/.rb33-setup-access'); @unlink(__DIR__ . '/.rb33-owner-auth'); }
+    define('WP_USE_THEMES', true);
+    require __DIR__ . '/wp-blog-header.php';
+    exit;
+}
 $notice = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['rb33_login'])) {
@@ -215,18 +221,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (isset($_POST['rb33_change']) && !empty($_SESSION['rb33_owner'])) {
         $new = (string) ($_POST['new_password'] ?? '');
         if (strlen($new) < 8) { $notice = 'Yeni şifre en az 8 karakter olmalı.'; } else { $auth['hash'] = password_hash($new, PASSWORD_DEFAULT); $auth['changed'] = true; @file_put_contents($authFile, json_encode($auth), LOCK_EX); $notice = 'Şifre değiştirildi.'; }
-    } elseif (isset($_POST['rb33_delete']) && !empty($_SESSION['rb33_owner'])) {
-        $results = array('@kurulum.php' => @unlink(__DIR__ . '/kurulum.php'), '@.rb33-setup-access' => @unlink(__DIR__ . '/.rb33-setup-access'));
-        $notice = (in_array(false, $results, true) ? 'Bazı dosyalar silinemedi. Hosting dosya izinlerini kontrol edin.' : 'Kurulum dosyası ve erişim kilidi kaldırıldı.');
+    } elseif (isset($_POST['rb33_auto_remove']) && !empty($_SESSION['rb33_owner'])) {
+        $auth['auto_remove'] = !empty($_POST['auto_remove']);
+        @file_put_contents($authFile, json_encode($auth), LOCK_EX);
+        $notice = $auth['auto_remove'] ? 'Kurulum tamamlandığında kurulum dosyası otomatik kaldırılacak.' : 'Otomatik kaldırma kapatıldı.';
     }
 }
 $owner = !empty($_SESSION['rb33_owner']) && $accessOk;
-$mustChange = empty($auth['changed']);
+$mustChange = false;
 if (!$owner) {
     ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bakımda</title><style>:root{--bordo:#800020;--krem:#faf3e0;--yesil:#006400}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--krem),#e8c98a);font-family:Georgia,serif;color:#3e2723}.box{width:min(92%,650px);padding:42px 30px;text-align:center;background:#faf3e0;border:1px solid #d2b48c;border-top:9px solid var(--bordo);border-radius:0;box-shadow:0 15px 40px #3e272344}.logo{max-width:270px;max-height:130px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:22px 0}h1{color:var(--bordo)}p{font-size:17px;line-height:1.7}.tag{display:inline-block;padding:9px 17px;background:var(--bordo);color:#fff;font-weight:bold}.login{position:fixed;top:14px;right:14px;background:#faf3e0;border:1px solid #800020;padding:10px;box-shadow:0 4px 14px #3e272344}.login input{padding:8px;border:1px solid #800020;border-radius:0}.login button,.action{padding:8px 12px;background:#800020;color:#fff;border:0;border-radius:0;cursor:pointer}</style></head><body><?php if ($accessOk): ?><form class="login" method="post"><input type="password" name="password" placeholder="Kurulum şifresi" required><button name="rb33_login" value="1">Giriş</button></form><?php endif; ?><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><div class="line"></div><span class="tag">Bakım ve kurulum aşamasında</span><h1>RBarut33 hazırlanıyor</h1><p>Site şu anda bakım ve kurulum aşamasındadır.</p><?php if ($notice): ?><p><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?></main></body></html><?php
     exit;
 }
-?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 kurulum yönetimi</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf3e0;color:#3e2723;font-family:Georgia,serif}.box{width:min(94%,700px);padding:35px;background:#fff;border:2px solid #800020;border-radius:0;text-align:center}.logo{max-width:240px;max-height:110px}.button,input{padding:10px;border:1px solid #800020;border-radius:0}.button{background:#800020;color:#fff;cursor:pointer;margin:5px}.notice{padding:12px;background:#f5e3bd;margin:15px 0}</style></head><body><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><h1>Kurulum yönetimi</h1><?php if ($notice): ?><p class="notice"><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?><p>Kurulum dosyasına erişim açıldı. WordPress kurulumu tamamlanana kadar ana sayfa bakımda kalır.</p><?php if ($mustChange): ?><div class="notice"><strong>İlk giriş uyarısı:</strong> Bu, geçici kurulum şifresidir. Devam etmek için aşağıdaki iki işlemden birini seçin: yeni bir şifre belirleyin veya kurulum dosyasını kaldırın.</div><?php elseif (!file_exists(__DIR__ . '/wp-config.php')): ?><p><a class="button" href="/wp-admin/install.php">WordPress kurulumuna geç</a></p><?php endif; ?><form method="post"><h2><?php echo $mustChange ? 'Geçici şifreyi değiştir' : 'Şifreyi değiştir'; ?></h2><input type="password" name="new_password" placeholder="Yeni kalıcı şifre" minlength="8" required><button class="button" name="rb33_change" value="1">Şifreyi değiştir ve devam et</button></form><form method="post" onsubmit="return confirm('Kurulum dosyası ve erişim kilidi kaldırılsın mı?');"><button class="button" name="rb33_delete" value="1">Şifreyi değiştirmeden kurulum dosyasını kaldır</button></form><p><?php echo $mustChange ? 'Şifreyi değiştirmek istemiyorsanız güvenlik için kurulum dosyasını kaldırın.' : 'Kurulum dosyasını kaldırmanız önerilir.'; ?></p></main></body></html><?php
+?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 kurulum yönetimi</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf3e0;color:#3e2723;font-family:Georgia,serif}.box{width:min(94%,700px);padding:35px;background:#fff;border:2px solid #800020;border-radius:0;text-align:center}.logo{max-width:240px;max-height:110px}.button,input{padding:10px;border:1px solid #800020;border-radius:0}.button{background:#800020;color:#fff;cursor:pointer;margin:5px}.notice{padding:12px;background:#f5e3bd;margin:15px 0}</style></head><body><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><h1>Kurulum yönetimi</h1><?php if ($notice): ?><p class="notice"><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?><p>Kurulum dosyasına erişim açıldı. WordPress kurulumu tamamlanana kadar ana sayfa bakımda kalır.</p><?php if (!file_exists(__DIR__ . '/wp-config.php')): ?><p><a class="button" href="/wp-admin/install.php">WordPress kurulumuna geç</a></p><?php endif; ?><div class="notice"><strong>İlk giriş uyarısı:</strong> <code>R.Barut33</code> geçici kurulum şifresidir. İsterseniz aşağıdan yeni şifre belirleyin. Kurulum dosyasını hemen silmek yerine, WordPress kurulumu tamamlandıktan sonra otomatik kaldırılmasını seçebilirsiniz.</div><form method="post"><h2>Şifreyi değiştir (isteğe bağlı)</h2><input type="password" name="new_password" placeholder="Yeni kalıcı şifre" minlength="8" required><button class="button" name="rb33_change" value="1">Yeni şifreyi kaydet</button></form><form method="post"><label><input type="checkbox" name="auto_remove" value="1" <?php echo !empty($auth['auto_remove']) ? 'checked' : ''; ?>> WordPress kurulumu tamamlanınca kurulum.php dosyasını otomatik kaldır</label><br><button class="button" name="rb33_auto_remove" value="1">Bu tercihi kaydet</button></form><p>Kurulum dosyası WordPress kurulumu tamamlanmadan silinmez.</p></main></body></html><?php
 RB33_INDEX;
 @file_put_contents(__DIR__ . '/index.php', $bootstrapIndex);
 
