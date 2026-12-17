@@ -1,0 +1,304 @@
+1.226
+- Sağ taraftaki balonlar: profil balonunun oku kırpılıyordu (balon kaydırma kutusuydu), bu yüzden düğmeden kopuk görünüyordu. Kaydırma balonun gövdesine alındı, ok düğmeye bağlı; mobilde genişlik tam, balon yönetim çubuğunun altında kalmaz.
+- Masaüstünde yatay kaydırma: 100vw (kaydırma çubuğunu da sayar) yerine gerçek görünür genişlik (--rb-vw) kullanılıyor.
+- Ana sayfa kartındaki yorum paneli çalışır: yorumlar + yazma formu (misafir ad/e-posta, üye adıyla). Mobilde tek sütun, masaüstünde yorumlar solda / form sağda.
+- Faydalı/Gereksiz oyu: ziyaretçiler de oy verebilir (düğmeler artık sessizce devre dışı kalmaz), adres göreli, hata iletisi gösterilir, sayılar yazıda saklanır.
+- Profil balonundaki Yönetim paneli: WordPress menüsünün aynısı (alt menülerle), yönetim ekranıyla ortak simgeler; her sayfada tüm yönetim sayfasını indiren yükleyici kaldırıldı (veri tasarrufu). Hosting paneli bağlantısı TinkerHost.
+- Paylaş ve diğer simgeler dosyanın içine gömüldü (dış dosya / MIME bağımlılığı yok).
+
+1.225
+- Liste kartı sırası: 1) okuma listesi simgesi + başlık, 2) okuma yüzdesi (solda) + etiket (en sağda), 3) tarih + yorum simgesi/sayısı + paylaş, 4) yorumlar alanı, 5) alt çizgi. Karta tarih satırı eklendi.
+- Liste kartındaki yorum paneli artık ayrı bir çerçeve/kutu olarak değil, konunun kendi satırı olarak (çerçevesiz) açılır.
+- Alt menüdeki hosting paneli bağlantısı TinkerHost hesabına yönlendirildi (Wasmer bağlantısı kaldırıldı).
+
+1.224
+- Yorum formu düzeltildi: "Yorum yap" düğmesi tanımsız bir işlevi çağırdığı için form hiç açılmıyordu; ayrıca form, "contain: layout" ve "will-change" yüzünden ekran yerine sayfanın altına bağlanıyordu. İkisi de giderildi; form klavyenin üstünde açılır, × ve Esc ile kapanır. Alıntıla düğmesi formu kendisi açar. Adres sonu #yorum-yaz formu doğrudan açar.
+- Liste kartındaki yorum paneli her konunun KENDİ kartının içinde açılır (başka karta geçmez); aynı anda tek panel açıktır, yanıtlar panelin içinde açılır, kart yüksekliği yeniden hesaplanır. "Yorum yaz" bağlantısı yazıdaki formu açar.
+- Yorumlar düğmesi var olmayan #rb-comments adresine gidiyordu; yorum bölümüne kayar. Gereksiz aria-hidden/dialog işaretleri kaldırıldı.
+- Paylaş menüsü ve birçok simge (fas/fab/far sınıfları) hiç görünmüyordu; ikon dosyasına takma adlar ve döndürme sınıfları eklendi.
+- Ana sayfada çift H1 vardı; içerik başlığı H2 yapıldı.
+- Misafir yorum formu: web sitesi alanı kaldırıldı, ad/e-posta alanlarına otomatik doldurma eklendi. Liste yorum isteği artık form üretmez. Kullanılmayan comment-reply.js kaldırıldı.
+- SEO: BreadcrumbList, commentCount, anahtar kelime, bölüm, yazar bağlantısı şeması; og:image:alt, article:section/tag; noindex (arama/404/ek sayfa); max-snippet/max-image-preview; robots.txt'ye site haritası; eksik görsel alt metni; dış bağlantılara noopener noreferrer; hreflang.
+- PageSpeed: emoji, wp-embed, shortlink, oEmbed bağlantıları, jquery-migrate, ziyaretçide heartbeat kapatıldı; blok stilleri yalnızca blok içeren yazıda; tema betikleri defer; küçültülmüş CSS/JS (assets/min, yalnızca sürüm eşleşirse kullanılır); WordPress 6.8 öncesi için bağlantı ön getirme.
+
+1.223
+- Yazma formu sabit değil: "Yorum yap" ve "Cevap ver" ile klavyenin üstünde harici panel olarak açılır, kapatma düğmesi vardır. Yorumlar sayfada yerleşik kalır.
+
+1.222
+- GitHub sürüm denetleyicisi kaldırıldı (inc/github-updater.php). Tema artık dış sunucu sorgusu yapmıyor.
+
+1.221
+- Yorum yazma alanının çerçevesi ve gölgesi kaldırıldı; sayfa arka planıyla bütünleşir.
+- Liste kartındaki yorum alanı kendi kartının içinde, yüzen görsel düzenin dışında açılır; kenarlığı kaldırıldı.
+
+1.220
+- Liste kartındaki yorum düğmesi yorumları kartın altında açar (pencere yok), tekrar basınca kapanır.
+
+1.219
+- Yorum çekmecesinin açılıp kapanma kodları kaldırıldı (açma, kapatma, sürükleyerek kapatma, dış tıklama, dış sayfa çekmecesi). Yorumlar sayfa içinde durur.
+- Konu kartlarındaki yorum düğmesi yazının yorum bölümüne gider.
+
+1.218
+- Yorum paneli ayrı açılan pencere olarak kalktı; yazma alanı üstte, yorumlar altta sayfanın içinde. Yanıt balonu dışarıda açılır.
+
+1.217
+- Bir Sorun Oluştu (hata) sayfası geri eklendi; bilgilendirme için kullanılıyor. Gizlilik, telif ve fikir sanatları sayfaları temada yok.
+
+1.216
+- Üst şerit ve bütün kodları (ülke, şehir, saat, tarih, hava durumu, tarihte bugün) temadan tamamen kaldırıldı; konum izni ve dış servis kuralları da kalktı.
+- Tema içindeki sayfalar kaldırıldı (gizlilik, telif, fikir sanatları, hata sayfası). Gizlilik Politikası WordPress'teki kendi sayfandan gelir.
+
+1.215
+- Üst bilgi şeridi kaldırıldı: ülke, şehir, saat, tarih, hava durumu ve tarihte bugün alanları. Bu alanların dış servis istekleri de kalktı.
+
+1.214
+- Yazma paneli sabit: klavyeden bağımsız, klavye açılınca üstünde durur; yorum ve yanıt aynı panelden gönderilir; sayfa genişliğindedir.
+- Sağdaki düğmeler kapatılmadı, kenarda yer alır. Önizleme düğmesi araç çubuğunun en solundadır.
+
+1.213
+- Tek yazma paneli: yorum ve yanıt aynı form; yanıt modunda yeşil, yorumda bordo. Önizleme sol köşede ayrı balon, yazma alanını itmez. "Yorum yap" düğmesi eklendi. Yanıt balonu panelin hemen üstünde durur.
+
+1.212
+- Yorum yazma alanı tek ve ortak: yanıt verilince aynı alan kullanılır, yanıt modunda yeşile döner; yanıt balonunda ayrı form yok.
+- Klavye açılınca yorum çekmecesi klavyenin üstünde kalır.
+
+1.211
+- Yanıt balonu dokunduğunda yorum çekmecesi kapanmaz; yanıt yoksa "Cevap ver" düğmesi çıkar; yanıt formunda GIF ve görsel düğmeleri var; balon klavyenin üstünde durur.
+- Yorum çekmecesinde üstü çizili (S) simgesi kaldırıldı.
+- Yönetim paneli simgeleri yeniden yüklenir; üye panelinin üst kısmı kaydırılabilir kalır.
+
+1.210
+- Yorum sahibi kendi yorumundaki görseli değiştirebilir, kaldırabilir ya da yoksa ekleyebilir.
+
+1.209
+- Görseli kaldırılan yorumda boş kutu kalmaz; yerine kaynak sayfası bağlantısı çıkar. Metni olmayan yorum gizlenir.
+
+1.208
+- Yorum görsellerinin kaynak etiketi sol üst köşede, ilgili konu etiketi gibi görünür; kısa ad (Vikimedia) gösterir ve görselin yayınlandığı sayfaya bağlanır.
+
+1.207
+- Yanıt balonu yorum panelinin genişliğinde ve aynı sol kenardan açılır; dış katmanda durur.
+
+1.206
+- Yorum ve yanıt yazma alanları aynı düzende: profil, yazı kutusu ve gönder düğmesi tek satırda; yazı kutusu yükselmez ve genişlemez.
+- Profil resmi ve gönder düğmesi kare köşeli. Araç simgeleri renklidir; yorumlarda bordo, yanıtlarda yeşil.
+- Yanıt balonu yorum kutusunun dışında, bağımsız bir balon olarak açılır; yanıt yazma alanı yorumdaki ile aynı özelliklere sahiptir.
+- Sağdaki kenar düğmeleri yorum paneli açıkken gizlenir.
+- GIF ve görsel balonunun işaretçisi her durumda görünür.
+- Kalp tepki düğmesinde yalnızca simge yeşil.
+
+1.205
+- Tüm balonlar (yorum, yanıt, GIF ve görsel, sağ kenar düğmelerinin balonları) tek sıralamayla çalışır: sonra açılan en öne geçer.
+- Bir balona dokunulunca o balon öne alınır. Balonlar birbirinden bağımsızdır.
+- GIF ve görsel düğmelerine basınca balon açılmama sorunu giderildi.
+
+1.204
+- GIF simgesi GIF yazısıyla görünür.
+- GIF ve görsel arama balonları yorum alanının dışında, sayfanın üstünde ayrı ayrı yukarı doğru açılır; önce açılan en önde kalır.
+- Eklenen görselin sol kenarı yazı kutusuyla hizalanır.
+- Konu listesinde başlıkların üstündeki boşluk kaldırıldı; başlığın devam eden satırları soldan başlar.
+
+1.203
+- Yorum girişi ve yanındaki düğmeler kare köşeli; giriş kutusu düğmelerle aynı çerçeveyi kullanır.
+- Tepki (kalp) düğmesinin çerçevesi ve simgesi yeşil oldu.
+- En Yeni ve Popüler Konu kutuları arasında hafif boşluk eklendi.
+- Mobilde yorum paneli sayfa genişliğinde açılır.
+
+1.202
+- Konu başlığında önceki ve sonraki oklar sol ve sağ üstte sabit; başlık yazısı oklar arasında, üstten başlayıp satır kırılınca da aralarında devam eder.
+- Yorum araç çubuğu yazı kutusunun hizasında başlar. Kalın, italik, üstü çizili ve alıntı simgeleri harf olarak görünür (önceden boş kare çıkıyordu).
+- Önizleme düğmesi eklendi: yorum gönderilmeden yazılan metin, yorum olarak nasıl görüneceğiyle gösterilir.
+- Gönder düğmesi kare köşeli oldu.
+- WordPress yönetim çubuğu sayfa kaydığında da üstte sabit kalır ve çekmece ile menülerin üstünde durur.
+
+1.201
+- Yorum yazma alanı tek satır: profil resmi solda, yazı kutusu ortada, gönder düğmesi sağda. Gönder yalnızca gönder düğmesiyle çalışır; klavyede Enter yeni satır açar.
+- Biçim ve GIF / görsel simgeleri yazı kutusunun üstünde, kare simgeler halinde.
+- Yorumdaki görselin sağ üstünde kaynağın isimli bağlantısı var; adres satırı kaldırıldı. Görsel yazıyla aynı sol kenardan başlar.
+- Konu listesinde ve konu başlığında okuma listesi simgesi ile başlık arasındaki boşluk azaltıldı; başlık simgenin yanında durur.
+- Listedeki ayraçların yan ve dikey boşlukları azaltıldı.
+
+1.200
+- Yorum paneli yeniden ortada, çerçeveli açılır (alttan açılan sayfa kaldırıldı). Mobilde iki kenarda sağ düğmelerin genişliği kadar boşluk bırakır; düğmeler gizli olsa da panelin altında kalmaz.
+- GIF ve görsel simgeleri ayrı balonlar açar; her balon yalnızca kendi türünde arar.
+- Arama sonuçları yalnızca aranan kelimeleri adında içeren görselleri gösterir; alakasız rastgele görseller gelmez.
+- Yükleniyor simgesi, bekleyen alanın tam ortasında görünür.
+- Sağ kenar düğmeleri: üst, sol ve alt kenarlık açık; sağ kenarlıkta çizgi yok.
+- Konu başlığında önceki / sonraki düğmeleri üst köşelerde sabit durur; başlık düğmelerin altından, soldan başlar.
+- Yönetim paneli: simgeler WordPress'in kendi yönetim menüsündeki simgelerdir; WordPress'te simgesi olmayan öğelerde simge gösterilmez.
+
+1.199
+- Yorum yazma alanı YouTube gibi: solda profil resmi, yuvarlak yazma kutusu, kutunun içinde sağ altta GIF ve görsel simgeleri; altında yüz ifadeleri satırı (tıklayınca yazıya eklenir) ve yuvarlak gönder düğmesi. Kutu yazdıkça büyür.
+- Yorum paneli alttan yükselir; klavye açılınca tam klavyenin üstünde durur, gönder düğmesi ve görsel önizlemesi klavyenin arkasında kalmaz. WordPress yönetim çubuğunun altına girmez (üstte payı bırakılır). Panel açıkken sağ kenar düğmeleri gizlenir.
+- GIF / görsel arama balonu yazma alanının hemen üstünde, klavyenin üstünde açılır; sonuçlar balon içinde kayar.
+- Görsel ya da GIF eklenmişse yazı yazmadan da yorum gönderilebilir; "Lütfen bu alanı doldurun" uyarısı kalktı. Yazı da görsel de yoksa kısa bir uyarı çıkar. Yalnızca görselli yorumda boş yazı kutusu gösterilmez.
+
+1.198
+- Bakım sayfası: üstteki dış logo kaldırıldı (şantiye sahnesindeki logo kalır).
+- Ana sayfa listesi: yer imi başlıkla aynı satırda; başlık alta inince satır en soldan başlar. Konu aralıkları eskisi gibi 32 px defter çizgisinde.
+- %okundu rozeti çerez düğmesinin sağına taşındı, düğmeyi kapatmaz.
+- Sağ düğmeler: her düğme sabit yükseklikte (üst üste binmez), gizli düğmenin boşluğu kapanır, düğmeler bitişik dizilir.
+- Sağ kenar düğmelerinin bordo çerçeve çizgisi kaldırıldı (sayfa çerçevesine dokunulmadı).
+- Özelleştir: "Üst menü bağlantıları" en üste alındı (simge sırasıyla etiketli); temada kullanılmayan WordPress "Menüler" paneli gizlendi.
+- GIF ve görsel arama: yorum kutusundaki iki simge sitenin içinde, ANAHTARSIZ ve ücretsiz arama yapar (DuckDuckGo görsel araması, Türkiye + Türkçe; yanıt vermezse Wikimedia Commons). GIF simgesi yalnızca GIF, görsel simgesi tüm görselleri gösterir. Tıklanan sonucun görsel adresi ve kaynak sayfa adresi yoruma eklenir; yorumda "Kaynak: site" bağlantısı görünür. Brave ve Giphy anahtarı isteğe bağlıdır.
+- Kendi sayfalar: WordPress'te aynı adreste yayımlanmış sayfan varsa (telif, fikir sanatları) temadaki yedek PHP sayfası devreye girmez. Gizlilik Politikası hiç PHP ile sunulmaz.
+
+1.197
+- Sağ düğmeler: iki ayrı yerleştirme kodu birbirini bozuyordu. Eklediğim ikinci kod kaldırıldı; temanın kendi dizilimine Facebook ve listede olmayan sosyal düğmeler de katıldı. Hepsi alt alta sıralanır, üst üste binmez.
+- Yazı altındaki yorum düğmesi bordo dolgu yerine listedeki gibi düz simge + sayı oldu; yorum, kalp, faydalı/faydasız ve etiket düğmeleri büyütüldü, satır içinde kesilmez/kırılmaz.
+
+1.196
+- Site sahibi (yönetici) hesapları üye panelindeki hiçbir listede görünmez: Yorumlar sekmesinde yöneticinin yorumları ve Ekip sekmesinde yönetici satırı kaldırıldı.
+
+1.195
+- "admin" adı hiçbir yerde görünmez: yazar kutusu, yorumlar, üye paneli ve üye listesinde RBarut33 yazar. Yönetici hesabının kayıtlı görünen adı da bir kez RBarut33 olarak güncellenir.
+
+1.194
+- Başlıktaki yer imi (listeye ekle) simgesi: içi boş ve içi dolu simge alt alta dizilip dolu olan aşağı kayıyordu, başlık kutusundan taşıyordu. Şimdi tek simge gibi üst üste durur, başlık satırında ortalıdır. Normalde içi dolu koyu bordo; tıklanınca (listeye eklenince) içi sarı altın, bordo çerçeveli olur.
+- Yorumlar: geniş şerit kaldırıldı; yorum simgesi + sayı küçük düğme olarak, kalp (tepki) düğmesinin soluna alındı. Tıklayınca yorum paneli aynen açılır.
+
+1.193
+- Sağ kenar düğmeleri (Çevir, Bildirim, Hesabım, Üyeler, Takip, Facebook, YouTube, Twitch, Kick) artık sırayla ve üst üste binmeden dizilir; hangi düğme yoksa boşluk bırakmaz, kısa ekranda aralık kendiliğinden daralır.
+- Yazı altındaki kalp (tepki ver) düğmesi çerçevesiz küçük simge yerine faydalı/faydasız ile aynı kare çerçeveli, aynı yükseklikte düğme oldu; tepki seçici dar ekranda taşmaz.
+- Yorumlardaki tepki düğmeleri dokunmaya uygun yüksekliğe getirildi.
+
+1.192
+- Kayıt artık E-POSTA DOĞRULAMALI: kayıt isteğinde hesap açılmaz, doğrulama bağlantısı e-postayla gider; bağlantıya tıklanınca hesap oluşur ve şifre belirleme sayfası açılır. E-posta gönderilemezse kayıt yapılmaz ve panelde söylenir. WordPress'in kendi kayıt sayfası (wp-login.php?action=register) doğrulamayı atladığı için ana sayfaya yönlendirilir.
+- Yazı altı: kalp simgesinin sağına Jetpack "Beğen" düğmesi taşındı (aynı satır), faydalı/faydasız sağda; yazıyla yorum düğmesi arasındaki ve etiketlerin altındaki boşluklar kaldırıldı.
+- Sağ düğmeler konu sayfasında başlık oklarının bir tık altından başlar. Sosyal medya düğmeleri sayfa tamamen yüklenmeyi beklemeden oluşturulur.
+- Sağ balonlar yeniden düğmelerin SOLUNDA, eski genişlikte açılır (tam ekran genişlik geri alındı); yalnızca yükseklik uzar.
+- Kayıt ol: panel içinde çalışır (AJAX). Eskiden form WordPress'e gidip kayıttan sonra mesajsız ana sayfaya atıyordu. Şimdi "e-postanı kontrol et" ya da hata (kullanıcı adı/e-posta alınmış, geçersiz e-posta) panelde gösterilir. Şifre belirleme bağlantısı e-postayla gider.
+- Yorum paneli YouTube tarzı alttan açılan sayfa oldu: tutma çubuğu, aşağı sürükleyince kapanır, üst şeritte Yorumlar + sayı + konu başlığı, altta yuvarlak yorum kutusu ve "Konu: ..." / "... kişisine yanıt" şeridi.
+- Klavye: yorum sayfası ve sağ balonlar klavye açılınca görünen alana sığar (visualViewport); giriş kutuları 16 px (telefonda yakınlaşma yok).
+- Sağ balonlar (Çevir, Bildirim, Hesabım, Üyeler, Takip, Facebook, YouTube...) 600 px ve altında tam genişlikte açılır; içeriğe göre uzar, ekranı doldurunca iç gövdede kaydırma çubuğu çıkar.
+
+1.191
+- Sağ düğmelerin konuşma balonları: iki ayrı sarmalayıcı (rb-pn-in ve rb-pbody) birbiriyle çakışıyordu; başlık içerikle birlikte kayıyor, yükseklik ekran çözünürlüğünden bağımsız sabit kalıyordu. Tek sistem bırakıldı: başlık sabit, gövde kendi içinde kayar.
+- Balon yüksekliği içeriğe göre uzar, en çok ekranın tamamı kadar (dvh) olur; dar ekranda (600 px ve altı) düğme şeridi hariç tam genişlikte açılır. Ekran döndürme/yeniden boyutlandırmada yeniden sığdırılır.
+- Sonradan oluşturulan balonlar (E-posta, Facebook, YouTube, Twitch, Kick) da açılırken ekrana sığdırılır.
+- Sağ düğmeler (Çevir, Bildirim, Hesabım) artık 12 JS dosyasının inmesini beklemeden, HTML'e yerleştiği anda görünür. Gizlediğiniz düğmeler ilk karede gizli gelir.
+- Yeni: Görünüm > Özelleştir > "Site etiketleri (Yandex, Bing, Google…)". Yandex, Bing, Google, Pinterest, Facebook doğrulama kodları ve özel <meta>/<link> etiketleri tema dosyası düzenlenmeden girilir. Mevcut Yandex ve Bing kodları varsayılan olarak yerinde durur.
+
+1.190
+- Tüm balonlar (Hesabım, Üyeler, Bildirim, Takip, Çeviri, Facebook, YouTube/Twitch/Kick): yükseklik içeriğe göre değişir; ekran yüksekliğini aşınca yalnızca iç gövde kaydırılır, başlık sabit kalır. Kaydırma çubuğu görünür.
+- Balon artık sabit ortada değil, düğmenin hizasında açılır ve ekrandan taşmaz; içerik değişince (menü açılınca) yükseklik yeniden ayarlanır.
+
+1.189
+- Hesabım/Üyeler/Bildirim balonları: başlık (yeşil/bordo şerit) artık hep sabit; gövde içeriğe göre uzar, ekrana sığmayınca kaydırma çubuğu çıkar.
+- Eksik ikonlar (Yazılar, Medya, Temalar, Eklentiler vb. ve tüm kategori/marka ikonları) temaya yerleşik eklendi; dış kaynak gerekmez.
+- Yönetim paneli: WordPress sol menüsünden otomatik çekilir (simgeler + alt başlıklar: Ayarlar > Genel vb., Temalar, Eklentiler...). Hosting paneli ayrı harici bağlantı olarak kalır. Çekilemezse eski sabit liste görünür.
+
+1.188
+- Yorum formundaki "e-posta ile bilgilendir" kutuları zil balonundan çıkarıldı. Yalnızca giriş yapmamış ziyaretçiye, formun altında küçük ve sade kutular olarak görünür.
+- Üyeler için e-posta izni profil ayarlarına (Üyeler listesi kutusunun altına) taşındı: "Yorum yanıtı, tepki ve uyarı bildirimlerini e-postama da gönder". İzin verilmezse e-posta gitmez; verilirse aynı bildirimin kısa bir e-postası da gönderilir.
+
+1.187
+- "Okuma listesine ekle" düğmesi onarıldı (ana sayfa listesi ve konu içi): normalde içi tam bordo, listeye eklenince sarı (bordo çerçeveli). Başlık düğmenin üstüne bindiği için tıklayınca konu açılıyordu; düğme artık başlığın üstünde.
+- Yorum formu: GIF, görsel ve e-posta bildirimi ayrıntıları altta tek sıra simgeye alındı; simgeye basınca konuşma balonunda açılır, dışına basınca ya da Esc ile kapanır. Kaldır düğmesi yalnızca bağlantı varken görünür.
+- Beğeni (tepki) yorum düğmesinin sol üstüne, faydalı/faydasız sağ üstüne taşındı; aradaki boşluklar azaltıldı.
+- DESTEK başlığı ortalandı.
+- Jetpack "İlgili" yazılar kutusu kapatıldı.
+- Bakım sayfasından "Siteye dönüş hazırlanıyor…" iletisi kaldırıldı.
+
+1.186
+- Yorum paneli GIF, görsel, kaldırma ve arama düğmeleri ikon olarak gösterilir. Yazılı düğmeler kaldırıldı.
+
+1.185
+- Yorumlarda GIF ve görsel arama: Giphy, Tenor ya da Google Görseller (Özelleştir > RBarut33 Medya bölümünden servis ve anahtar girilir). Seçilen sonuç dış adresten gösterilir, dosya yüklenmez. Bağlantı yapıştırma da kalır.
+
+1.184
+- Yorumlara GIF bağlantısı eklenebilir (yalnızca https ve .gif/.webp adresleri). Dosya yüklenmez; görsel dış adresten gösterilir. Yalnızca giriş yapmış üyeler ekleyebilir.
+
+1.183
+- Yorum ve yazı tepkilerine sekiz yüz simgesi eklendi (gülümseme, kalp gözler, gözlük, düşünceli, üzgün, kızgın, öpücük, göz kırpma). Simgeler temanın içindeki ikonlar klasöründen gelir; her cihazda aynı görünür. Eski altı emoji tepkisi aynen kaldı.
+
+1.182
+- İkonlar dış CDN yerine temanın içindeki ikonlar klasöründen yüklenir (Font Awesome Free, CC BY 4.0). Dış bağlantı kaldırıldı; sayfa daha hızlı açılır.
+
+1.181
+- Konu listesi artık sayfanın tamamı yüklenmeden açılır (en geç 0,8 sn). Font Awesome dış stil dosyası sayfayı engellemez.
+
+1.180
+- Açılan balon ekranın ortasında açılır; içeriğine göre boylanır, ekrana sığmazsa gövdesi kaydırılır ve başlık yerinde kalır. Ok, balonun sağında düğmenin hizasında durur. Genişlik değişmez.
+
+1.179
+- Açılan balonun alt kenarı düğmeyle hizalanır; içerik arttıkça balon yukarı büyür. Ok düğmeyi göstermeye devam eder.
+
+1.178
+- Açılan balonlar içeriğe göre boylanır; ekranın altından taşacaksa yukarı çıkar. Başlık sabit kalır, yalnızca gövde kaydırılır.
+
+1.177
+- Bakım sayfasına inşaat sahnesi (işçiler, vinç, kepçe) ve Onarım Durumu ilerleme çubuğu geri eklendi. Bu sürümde bakım sayfası yeniden yüklenince sahne de çalışır.
+
+1.176
+- Ana sayfadaki giriş paneli artık WordPress giriş sayfasına gitmeden, panelin içinde giriş yapar (inc/member.php: rbarut33_login). Hatalı kullanıcı adı ya da şifre panelde tema renkleriyle gösterilir.
+
+1.175
+- Gizle oku düğmeyi kendi yerinde daraltır (yukarı-aşağı kaymaz). Yüklenmeyen ya da kapanan düğme tamamen yok olur; altındakiler yukarı kayıp boşluğu kapatır, düğme geri gelince eski sırasına döner.
+
+1.174
+- Sağ kenar düğmeleri gizlenince artık kaymaz; yerinde kalır. Gizle oku yalnızca açık paneli kapatır.
+
+1.173
+- Bakım sayfası yeni tasarıma göre yeniden yazıldı (inc/maintenance.php): logo, "Bakım & Onarım" etiketi, başlık, mesaj, üç bilgi kutusu ve sosyal bağlantılar. Başlık ve mesaj Özelleştir > RBarut33 Bakım Modu ekranından değiştirilebilir. İnşaat sahnesi ve ilerleme çubuğu animasyonu bu sürümde yok.
+- Sağ kenar düğmeleri sabit konumda kalır: gizlenen ya da yüklenmeyen düğme diğerlerini yukarı kaydırmaz (rb-wp-ui.js içindeki dizme kaldırıldı). Ziyaretçi düğmeleri üyeyle aynı sabit konumları kullanır.
+
+1.172
+- Sürüm güncellemesi. Bu sürümde tema dosyalarında kod değişikliği yok; WordPress.com sitesindeki şablon düzenlemeleri (üst bilgi, ana sayfa, sayfa şablonları) bu zip'e dahil değildir.
+
+1.171
+- Ziyaretçi üye girişi düğmesini ve bildirim düğmesini görür; giriş paneli ve bildirim paneli ziyaretçiye açık kalır. "Gelen bildirimler" yalnızca giriş yapmış üyeye görünür. Üyeler listesi ziyaretçiye gizli kalır; sağ kenar düğmeleri boşluk bırakmadan dizilir.
+- Bulunamayan adresler (inc/notfound.php): 404 sayfası yerine Ana sayfaya yönlendirilir. Ana sayfada "Aradığınız "…" bulunamadığı için Ana sayfaya yönlendirildiniz." uyarısı çıkar; ad, yönlendirme sayfasının gönderdiği başlıktan (?baslik=) ya da adresin son parçasından alınır.
+- Sağ kenar düğmeleri: gizlenen ya da yüklenmeyen düğme sıradan çıkar, kalanlar boşluk bırakmadan yukarı kayar; düğme geri gelince eski sırasına döner.
+- Blogger yönlendirme sayfaları hedef adrese yazı başlığını (baslik) ekler; böylece bulunamayan sayfanın adı uyarıda doğru yazılır.
+
+1.170
+- Blogger -> yeni site el sıkışması (inc/welcome.php): Blogger yönlendirmesi adrese doğrulama kodu ekler (?kaynak=blogger&t=…&b=…&k=…). Kod tutuyorsa ve bağlantı tazeyse (30 dk) sayfanın üstünde "Yeni sistemimize hoş geldiniz!" kartı açılır, adres çubuğu temizlenir. Kopyalanan eski bağlantılar kartı tekrar göstermez.
+- Otomatik adres düzeltme yönlendirmesi bu bilgiyi korur.
+
+1.169
+- Eski Blogger adresleri otomatik düzeltilir (inc/legacy-redirect.php): Blogger'ın Türkçe harfleri yediği adresler (dalında -> dalnda, koparıp -> koparp), kısaltılmış adresler ve /yıl/ay/adres.html biçimi, yayımlanmış tüm yazı ve sayfa adresleriyle karşılaştırılıp 301 ile doğru yazıya yönlendirilir. Elle liste/ayar gerekmez; yeni yazılar otomatik dizine girer.
+- Blogger yönlendirme teması: başlıktan doğru adres üretilir ve özgün Blogger adı (?b=) yeni siteye iletilir; yönlendirme ekranı bu temanın görünümüne (logo şeridi, çizgili defter sayfası, başlık şeridi, düğme, alt bilgi) uyarlandı.
+
+1.167
+- Üye panelindeki kullanıcı "Bildirimler" bağlantısı artık yalnızca giriş yapmış üyeler için üretiliyor (ziyaretçide hiç yok). Bildirim zili, takip düğmeleri ve üye girişi ziyaretçilere açık kalır.
+
+1.166
+- Yazı sonundaki "Faydalı / Gereksiz" bölümü küçültüldü: sağ köşede, başparmak yukarı / aşağı simgeli iki küçük düğme (sayılar yanında).
+
+1.165
+- Hata sayfasındaki "Ana sayfaya dön" bağlantısı, diğer sayfalardaki gibi düğme oldu (simgeli, ortalı).
+- Hata sayfasına "erişime kapalı (403)" nedeni eklendi (/hata/?neden=yasak).
+- Profil panelindeki "Yönetim paneli" bölümünün en üstüne "Ana panel (hosting)" bağlantısı eklendi (Wasmer uygulamalarım sayfası); yalnızca yöneticiler görür.
+- Servis çalışanı için ana klasörde sw.js varsa o kullanılır (yoksa eski adres).
+- Geçici teşhis: adrese ?rbdebug=1 eklenince uygulama yükleme durumu ekranın altında gösterilir.
+
+1.164
+- Yazı içi görseller: küçük görseller olduğu gibi kalır, sayfa genişliğinin belirlenen oranını (varsayılan %70, inc/image-fit.php içinde RB_IMG_FULL_RATIO) aşanlar tam genişlikte gösterilir.
+
+Modern Defter Teması – sürüm geçmişi
+(Her güncellemede style.css içindeki "Version" ve zip adı birlikte yükseltilir.)
+
+1.163
+- Bağlantılarda tek dokunuş açar, hızlı 2-3 dokunuş seçenek menüsü açar (Aç / Yeni sekmede aç / Bağlantıyı kopyala); basılı tutunca isim. Fare sağ tıkı tarayıcı menüsünü açar.
+- Görsellerde tek dokunuş tam ekran büyütür, 2-3 dokunuş (Görsel adresini kopyala / Yeni sekmede aç), basılı tutunca isim. İndirme düğmesi yok.
+- Alıntı, "yoruma yanıt" şeridi ve çip ölçüleri ortak; renkler korunur: yorum paneli bordo, yanıt paneli yeşil.
+
+1.162
+- Bağlantılarda kendi seçenek menüsü kaldırıldı; basılı tutunca isim + tarayıcının kendi menüsü (yeni sekmede aç, bağlantıyı kopyala vb.). Tek dokunuş gecikmesiz açar.
+- Yorum paneli, yanıt paneli, alıntı, "yoruma yanıt" şeridi ve alıntı çipi tek tasarımda birleştirildi.
+
+1.161
+- Görsellerde basılı tutunca isim (başlık/açıklama) görünür; tarayıcının kendi menüsü (görsel adresini kopyala, yeni sekmede aç, kaydet) engellenmez.
+- Görsel bağlantıları çok dokunuş menüsünden çıkarıldı; tek dokunuş tam ekran büyütür.
+
+1.160
+- Görsele tıklayınca tam ekran büyütme: yazı başlığı + görsel açıklaması gösterilir.
+- Yatay görsel yatay, dikey görsel dikey (tam ekran + ekran yönü kilidi; destekleyen tarayıcılarda).
+- Görsel bağlantıları artık siteyi/dosyayı açmaz.
+
+1.159
+- Yorum ve yönetici butonları simge; adı basılı tutunca görünür.
+- Bağlantılar ve menüler: tek dokunuş açar, hızlı 2-3 dokunuş seçenek menüsü açar, basılı tutunca isim.
+- PDF Olarak Kaydet / Yazdır düğmesi çalışır hale getirildi.
+- Menü sırası güncellendi; tepki düğmesi etiket satırına taşındı (bordo, çerçevesiz, kalp-artı simgesi).

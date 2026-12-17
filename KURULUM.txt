@@ -1,0 +1,16 @@
+RBarut33 WordPress paketi (WordPress 7.2 + Modern Defter teması 1.226)
+
+KURULUM
+1. Bu zipin içindekileri (klasör yok, doğrudan dosyalar) hostingde sitenin kök dizinine (htdocs / public_html) çıkarın.
+2. Siteyi açın; WordPress kurulum sihirbazı veritabanı bilgilerini ister ve wp-config.php dosyasını güvenli anahtarlarla kendisi oluşturur. (Elle yapmak isterseniz wp-config-sample.php dosyasını wp-config.php olarak kopyalayıp doldurun.)
+3. Tema ayrıca etkinleştirmek gerekmez: Modern Defter (rbarut33) paketin içinde (wp-content/themes/rbarut33) ve kurulumdan itibaren ana temadır. Tema sabitlenmiştir: başka bir temaya geçilemez ve WordPress.org güncellemesi temayı değiştiremez.
+4. E-posta için Eklentiler > WP Mail SMTP ekranından SMTP bilgilerinizi girin (pakete eklenmemiştir).
+
+NELER AYARLANDI (wp-content/mu-plugins/rbarut33-admin.php)
+- Güncellemeler açık: çekirdek (küçük+büyük), eklentiler ve çeviriler otomatik; tema güncellemesi kapalı (tasarım bozulmasın diye).
+- Reklam/tanıtım kaldırıldı: WordPress haber/etkinlik kutuları, hoş geldin paneli, WordPress logosu menüsü, WP Mail SMTP "Pro'ya geç" ve bildirimleri, tema kataloğu.
+- Giriş ve yönetim ekranı tema renklerinde (bordo/yeşil/kâğıt) ve tema simgesiyle.
+- XML-RPC, sürüm bilgisi ve gereksiz <head> bağlantıları kapalı. .htaccess: sıkıştırma, önbellek, dizin listeleme ve gizli dosya koruması.
+- Zorunlu ortam değişkeni/anahtar tanımı yok (eski RBARUT33_SECRETS_KEY gereksinimi kaldırıldı).
+Kilidi açmak için wp-config.php'ye: define('RB_THEME_UNLOCK', true);  Otomatik güncellemeyi kapatmak için: define('RB_NO_AUTO_UPDATE', true);
+
