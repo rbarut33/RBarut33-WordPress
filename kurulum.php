@@ -74,6 +74,21 @@ if (file_exists(__DIR__ . '/wp-config.php')) {
     rb33_setup_page('WordPress zaten kurulu', 'Bu web sitesinde wp-config.php bulunduğu için yeniden kurulum yapılmadı. Mevcut WordPress kurulumu korunuyor.', false);
 }
 
+// Paket henüz yüklenmemiş boş web kökünde ana adres de bakım ekranı göstersin.
+// Mevcut bir index.php dosyasının üzerine yazılmaz.
+$preinstallIndex = __DIR__ . '/index.php';
+if (!file_exists(__DIR__ . '/wp-config.php') && !file_exists($preinstallIndex)) {
+    $preinstallCode = <<<'RB33_PREINSTALL'
+<?php
+$accessFile = __DIR__ . '/.rb33-setup-access';
+$cookie = 'rb33_setup_access';
+$ownerBrowser = file_exists($accessFile) && !empty($_COOKIE[$cookie]) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', (string) $_COOKIE[$cookie]));
+?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bakımda</title><style>:root{--b:#800020;--k:#faf3e0;--m:#3e2723}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--k),#e8c98a);font-family:Georgia,serif;color:var(--m);padding:20px 16px}.box{width:min(92%,700px);margin:95px auto 0;padding:42px 30px;text-align:center;background:var(--k);border:1px solid #d2b48c;border-top:9px solid var(--b);box-shadow:0 15px 40px #3e272344}.logo{max-width:270px;max-height:130px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--b),transparent);margin:22px 0}.tag{display:inline-block;padding:9px 17px;background:var(--b);color:#fff;font-weight:bold}h1{color:var(--b)}p{font-size:17px;line-height:1.7}.login{position:fixed;z-index:50;top:12px;right:12px}.login{display:block}.login .key{font-size:21px;line-height:1;padding:0;background:transparent;color:var(--b);border:0;box-shadow:none;cursor:pointer}.login form:not([hidden]){position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(62,39,35,.28)}.login form:not([hidden]) .close{position:absolute;top:calc(50% - 30px);left:calc(50% + min(40vw, 180px) - 12px);background:transparent;border:0;color:#800020;font-size:30px;line-height:1;cursor:pointer}.login form:not([hidden]) input{width:min(80vw,360px);padding:16px;border:2px solid var(--b);border-radius:0;background:var(--k);font-size:18px;text-align:center}</style></head><body><main class="box"><img class="logo" src="https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/master/wp-content/themes/rbarut33/assets/img/logo.png" alt="RBarut33 logosu"><div class="line"></div><span class="tag">Bakım ve kurulum aşamasında</span><h1>RBarut33 hazırlanıyor</h1><p>Site şu anda bakım ve kurulum aşamasındadır.</p></main></body></html>
+RB33_PREINSTALL;
+    @file_put_contents($preinstallIndex, $preinstallCode, LOCK_EX);
+    @chmod($preinstallIndex, 0644);
+}
+
 // Kurulum başlamadan önce yalnızca şifreyi bilen kişi yükleme ekranını açabilir.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_setup_login'])) {
     if (password_verify((string) ($_POST['setup_password'] ?? ''), $rb33_login_hash)) {
@@ -146,21 +161,6 @@ if (!file_exists($ACCESS_FILE)) {
 }
 if ($accessToken !== '') {
     setcookie($ACCESS_COOKIE, $accessToken, array('expires' => time() + 7200, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Lax'));
-}
-
-// Paket henüz yüklenmemiş boş web kökünde ana adres de bakım ekranı göstersin.
-// Mevcut bir index.php dosyasının üzerine yazılmaz.
-$preinstallIndex = __DIR__ . '/index.php';
-if (!file_exists(__DIR__ . '/wp-config.php') && !file_exists($preinstallIndex)) {
-    $preinstallCode = <<<'RB33_PREINSTALL'
-<?php
-$accessFile = __DIR__ . '/.rb33-setup-access';
-$cookie = 'rb33_setup_access';
-$ownerBrowser = file_exists($accessFile) && !empty($_COOKIE[$cookie]) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', (string) $_COOKIE[$cookie]));
-?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bakımda</title><style>:root{--b:#800020;--k:#faf3e0;--m:#3e2723}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--k),#e8c98a);font-family:Georgia,serif;color:var(--m);padding:20px 16px}.box{width:min(92%,700px);margin:95px auto 0;padding:42px 30px;text-align:center;background:var(--k);border:1px solid #d2b48c;border-top:9px solid var(--b);box-shadow:0 15px 40px #3e272344}.logo{max-width:270px;max-height:130px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--b),transparent);margin:22px 0}.tag{display:inline-block;padding:9px 17px;background:var(--b);color:#fff;font-weight:bold}h1{color:var(--b)}p{font-size:17px;line-height:1.7}.login{position:fixed;z-index:50;top:12px;right:12px}.login{display:block}.login .key{font-size:21px;line-height:1;padding:0;background:transparent;color:var(--b);border:0;box-shadow:none;cursor:pointer}.login form:not([hidden]){position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(62,39,35,.28)}.login form:not([hidden]) .close{position:absolute;top:calc(50% - 30px);left:calc(50% + min(40vw, 180px) - 12px);background:transparent;border:0;color:#800020;font-size:30px;line-height:1;cursor:pointer}.login form:not([hidden]) input{width:min(80vw,360px);padding:16px;border:2px solid var(--b);border-radius:0;background:var(--k);font-size:18px;text-align:center}</style></head><body><main class="box"><img class="logo" src="https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/master/wp-content/themes/rbarut33/assets/img/logo.png" alt="RBarut33 logosu"><div class="line"></div><span class="tag">Bakım ve kurulum aşamasında</span><h1>RBarut33 hazırlanıyor</h1><p>Site şu anda bakım ve kurulum aşamasındadır.</p></main></body></html>
-RB33_PREINSTALL;
-    @file_put_contents($preinstallIndex, $preinstallCode, LOCK_EX);
-    @chmod($preinstallIndex, 0644);
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
