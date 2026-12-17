@@ -15,6 +15,8 @@ ob_start();
 $TOKEN = '';
 $LOGO_URL = 'https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/master/wp-content/themes/rbarut33/assets/img/logo.png';
 $GITHUB_URL = 'https://api.github.com/repos/rbarut33/RBarut33-WordPress/zipball/master';
+$ACCESS_FILE = __DIR__ . '/.rb33-setup-access';
+$ACCESS_COOKIE = 'rb33_setup_access';
 
 function rb33_setup_page($title, $message, $error = false)
 {
@@ -56,6 +58,18 @@ function rb33_setup_page($title, $message, $error = false)
 
 if (file_exists(__DIR__ . '/wp-config.php')) {
     rb33_setup_page('Kurulum zaten başlatılmış', 'Bu web sitesinde wp-config.php dosyası bulundu. Güvenlik nedeniyle ikinci kez kurulum yapılmadı.', true);
+}
+
+// Kurulum dosyasını açan tarayıcıya özel erişim bileti verilir; IP kontrolü kullanılmaz.
+if (!file_exists($ACCESS_FILE)) {
+    try { $accessToken = bin2hex(random_bytes(32)); } catch (Exception $e) { $accessToken = hash('sha256', uniqid('', true) . mt_rand()); }
+    @file_put_contents($ACCESS_FILE, hash('sha256', $accessToken), LOCK_EX);
+    @chmod($ACCESS_FILE, 0600);
+} else {
+    $accessToken = isset($_COOKIE[$ACCESS_COOKIE]) ? (string) $_COOKIE[$ACCESS_COOKIE] : '';
+}
+if ($accessToken !== '') {
+    setcookie($ACCESS_COOKIE, $accessToken, array('expires' => time() + 7200, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Lax'));
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
@@ -148,8 +162,13 @@ if ($installTheme) {
 $bootstrapIndex = <<<'RB33_INDEX'
 <?php
 if (!file_exists(__DIR__ . '/wp-config.php')) {
+    $accessFile = __DIR__ . '/.rb33-setup-access';
+    $accessCookie = isset($_COOKIE['rb33_setup_access']) ? (string) $_COOKIE['rb33_setup_access'] : '';
+    $ownerBrowser = $accessCookie !== '' && file_exists($accessFile) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', $accessCookie));
+    if (!$ownerBrowser) {
     ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bakımda</title><style>:root{--bordo:#800020;--krem:#faf3e0;--yesil:#006400}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--krem),#e8c98a);font-family:Georgia,serif;color:#3e2723}.box{width:min(92%,650px);padding:42px 30px;text-align:center;background:#faf3e0;border:1px solid #d2b48c;border-top:9px solid var(--bordo);border-radius:0;box-shadow:0 15px 40px #3e272344}.logo{max-width:270px;max-height:130px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:22px 0}h1{color:var(--bordo)}p{font-size:17px;line-height:1.7}.tag{display:inline-block;padding:9px 17px;background:var(--bordo);color:#fff;font-weight:bold}</style></head><body><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><div class="line"></div><span class="tag">Bakım ve kurulum aşamasında</span><h1>RBarut33 hazırlanıyor</h1><p>WordPress kurulumu henüz tamamlanmadı. Yönetici kurulum ekranından veritabanı bilgilerini tamamladıktan sonra site burada yayınlanacaktır.</p></main></body></html><?php
     exit;
+    }
 }
 define('WP_USE_THEMES', true);
 require __DIR__ . '/wp-blog-header.php';
