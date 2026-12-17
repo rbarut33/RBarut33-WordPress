@@ -79,3 +79,56 @@ function rbarut33_wp_die_handler($message, $title = '', $args = array()) {
     ));
 }
 add_filter('wp_die_handler', 'rbarut33_wp_die_handler');
+
+/* ---------- RBarut33 sistem ayarları: MCP, arama doğrulama ve yönetim görünümü ---------- */
+function rbarut33_system_defaults() {
+    return array(
+        'google_verification' => '',
+        'yandex_verification' => '',
+        'bing_verification' => '',
+        'mcp_endpoint' => '',
+        'mcp_token' => '',
+        'mcp_permissions' => "site.read\ncontent.read",
+    );
+}
+function rbarut33_system_settings() {
+    return wp_parse_args((array) get_option('rbarut33_system_settings', array()), rbarut33_system_defaults());
+}
+function rbarut33_system_sanitize($input) {
+    $d = rbarut33_system_defaults();
+    return array(
+        'google_verification' => sanitize_text_field($input['google_verification'] ?? $d['google_verification']),
+        'yandex_verification' => sanitize_text_field($input['yandex_verification'] ?? $d['yandex_verification']),
+        'bing_verification' => sanitize_text_field($input['bing_verification'] ?? $d['bing_verification']),
+        'mcp_endpoint' => esc_url_raw($input['mcp_endpoint'] ?? $d['mcp_endpoint']),
+        'mcp_token' => sanitize_text_field($input['mcp_token'] ?? $d['mcp_token']),
+        'mcp_permissions' => sanitize_textarea_field($input['mcp_permissions'] ?? $d['mcp_permissions']),
+    );
+}
+function rbarut33_system_settings_register() {
+    register_setting('rbarut33_system_group', 'rbarut33_system_settings', array('sanitize_callback' => 'rbarut33_system_sanitize'));
+}
+add_action('admin_init', 'rbarut33_system_settings_register');
+function rbarut33_system_settings_menu() {
+    add_options_page('RBarut33 Sistem Ayarları', 'RBarut33 Sistem', 'manage_options', 'rbarut33-system', 'rbarut33_system_settings_page');
+}
+add_action('admin_menu', 'rbarut33_system_settings_menu');
+function rbarut33_system_settings_page() {
+    if (!current_user_can('manage_options')) return;
+    $s = rbarut33_system_settings();
+    ?><div class="wrap"><h1>RBarut33 Sistem Ayarları</h1><p>Bu ayarlar temadan bağımsız WordPress sisteminde tutulur.</p><form method="post" action="options.php"><?php settings_fields('rbarut33_system_group'); ?><h2>Arama motoru doğrulama</h2><p>Google, Yandex veya Bing’in verdiği doğrulama kodunun yalnızca içerik kısmını girin. Kodlar sitenin üst bölümüne otomatik eklenir.</p><table class="form-table"><tr><th>Google doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[google_verification]" value="<?php echo esc_attr($s['google_verification']); ?>" placeholder="google-site-verification kodu"></td></tr><tr><th>Yandex doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[yandex_verification]" value="<?php echo esc_attr($s['yandex_verification']); ?>" placeholder="Yandex doğrulama kodu"></td></tr><tr><th>Bing doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[bing_verification]" value="<?php echo esc_attr($s['bing_verification']); ?>" placeholder="Bing doğrulama kodu"></td></tr></table><h2>MCP adaptörü</h2><p>MCP sunucusunun adresini ve erişim yetkilerini buradan tanımlayabilirsiniz. Token yalnızca bağlantı için kullanılır; tema dosyalarına yazılmaz.</p><table class="form-table"><tr><th>MCP sunucu adresi</th><td><input class="regular-text code" type="url" name="rbarut33_system_settings[mcp_endpoint]" value="<?php echo esc_attr($s['mcp_endpoint']); ?>" placeholder="https://mcp.example.com"></td></tr><tr><th>MCP erişim anahtarı</th><td><input class="regular-text code" type="password" name="rbarut33_system_settings[mcp_token]" value="<?php echo esc_attr($s['mcp_token']); ?>" autocomplete="new-password"></td></tr><tr><th>İzin verilen yetkiler</th><td><textarea class="large-text code" rows="5" name="rbarut33_system_settings[mcp_permissions]" placeholder="site.read&#10;content.read"><?php echo esc_textarea($s['mcp_permissions']); ?></textarea><p class="description">Her satıra bir yetki yazın. Başlangıçta yalnızca okuma yetkileri önerilir.</p></td></tr></table><?php submit_button('Sistem ayarlarını kaydet'); ?></form></div><?php
+}
+function rbarut33_system_verification_tags() {
+    $s = rbarut33_system_settings();
+    if ($s['google_verification'] !== '') echo '<meta name="google-site-verification" content="' . esc_attr($s['google_verification']) . '">' . "\n";
+    if ($s['yandex_verification'] !== '') echo '<meta name="yandex-verification" content="' . esc_attr($s['yandex_verification']) . '">' . "\n";
+    if ($s['bing_verification'] !== '') echo '<meta name="msvalidate.01" content="' . esc_attr($s['bing_verification']) . '">' . "\n";
+}
+add_action('wp_head', 'rbarut33_system_verification_tags', 2);
+function rbarut33_admin_branding() {
+    $logo = get_option('rbarut33_site_logo_url', '');
+    $home = esc_url(home_url('/'));
+    echo '<style>#wpadminbar{background:#800020!important}#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#800020!important}#adminmenu a:hover,#adminmenu .current a{color:#800020!important}.rbarut33-admin-brand img{height:26px;width:auto;vertical-align:middle;margin-top:-4px}.rbarut33-admin-brand{display:flex!important;align-items:center;gap:7px}</style>';
+    if ($logo) echo '<script>document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("wp-admin-bar-wp-logo");if(n){n.innerHTML="<a class=\\"ab-item rbarut33-admin-brand\\" href=' . json_encode($home) . '><img src=' . json_encode(esc_url($logo)) . ' alt=\\"RBarut33\\"><span>Siteye git</span></a>";}});</script>';
+}
+add_action('admin_head', 'rbarut33_admin_branding');
