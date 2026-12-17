@@ -18,12 +18,15 @@ $LOGO_URL = 'https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/maste
 $GITHUB_URL = 'https://api.github.com/repos/rbarut33/RBarut33-WordPress/zipball/master';
 $ACCESS_FILE = __DIR__ . '/.rb33-setup-access';
 $ACCESS_COOKIE = 'rb33_setup_access';
+$SETUP_AUTH_FILE = __DIR__ . '/.rb33-owner-auth';
 $INITIAL_PASSWORD_HASH = '$2y$12$4TwcW9xR0jtEPKPXdkFEf.Romd04nab2rbugYM8by6V468VmcSvDK';
 
 // Dosyalar tamamen yeniden yüklendiyse eski tarayıcı oturumunu geçersiz kıl.
 // Böylece yeni kurulumda anahtar simgesi ve şifre ekranı tekrar zorunlu olur.
 $rb33_fresh_setup = !file_exists($ACCESS_FILE) && !file_exists(__DIR__ . '/wp-config.php');
 $rb33_file_version = (string) @filemtime(__FILE__);
+$rb33_saved_auth = file_exists($SETUP_AUTH_FILE) ? json_decode((string) @file_get_contents($SETUP_AUTH_FILE), true) : array();
+$rb33_login_hash = (is_array($rb33_saved_auth) && !empty($rb33_saved_auth['hash'])) ? (string) $rb33_saved_auth['hash'] : $INITIAL_PASSWORD_HASH;
 if ($rb33_fresh_setup || empty($_SESSION['rb33_setup_file_version']) || $_SESSION['rb33_setup_file_version'] !== $rb33_file_version) {
     unset($_SESSION['rb33_setup_owner'], $_SESSION['rb33_owner']);
     $_SESSION['rb33_setup_file_version'] = $rb33_file_version;
@@ -73,7 +76,7 @@ if (file_exists(__DIR__ . '/wp-config.php')) {
 
 // Kurulum başlamadan önce yalnızca şifreyi bilen kişi yükleme ekranını açabilir.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_setup_login'])) {
-    if (password_verify((string) ($_POST['setup_password'] ?? ''), $INITIAL_PASSWORD_HASH)) {
+    if (password_verify((string) ($_POST['setup_password'] ?? ''), $rb33_login_hash)) {
         $_SESSION['rb33_setup_owner'] = true;
     } else {
         $_SESSION['rb33_setup_error'] = 'Şifre hatalı. Başlangıç şifresini kontrol edin.';
@@ -94,7 +97,7 @@ if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack'
     $securityError = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_security_continue'])) {
         $choice = (string) ($_POST['security_choice'] ?? '');
-        $authFile = __DIR__ . '/.rb33-owner-auth';
+        $authFile = $SETUP_AUTH_FILE;
         $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
         if (!is_array($auth) || empty($auth['hash'])) $auth = array('hash' => $INITIAL_PASSWORD_HASH, 'changed' => false, 'auto_remove' => false);
         if ($choice === 'change') {
@@ -249,7 +252,7 @@ $accessOk = file_exists($accessFile) && !empty($_COOKIE[$accessCookie]) && hash_
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
 if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => '$2y$12$4TwcW9xR0jtEPKPXdkFEf.Romd04nab2rbugYM8by6V468VmcSvDK', 'changed' => false, 'auto_remove' => false); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
 if (file_exists(__DIR__ . '/wp-config.php')) {
-    if (!empty($auth['auto_remove'])) { @unlink(__DIR__ . '/kurulum.php'); @unlink(__DIR__ . '/.rb33-setup-access'); @unlink(__DIR__ . '/.rb33-owner-auth'); }
+    if (!empty($auth['auto_remove'])) { @unlink(__DIR__ . '/kurulum.php'); @unlink(__DIR__ . '/.rb33-setup-access'); }
     define('WP_USE_THEMES', true);
     require __DIR__ . '/wp-blog-header.php';
     exit;
