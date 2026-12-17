@@ -89,6 +89,33 @@ if (empty($_SESSION['rb33_setup_owner'])) {
     exit;
 }
 
+// İlk girişten sonra kurulum başlamadan önce güvenlik tercihi zorunlu olarak sorulur.
+if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack'])) {
+    $securityError = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_security_continue'])) {
+        $choice = (string) ($_POST['security_choice'] ?? '');
+        $authFile = __DIR__ . '/.rb33-owner-auth';
+        $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
+        if (!is_array($auth) || empty($auth['hash'])) $auth = array('hash' => $INITIAL_PASSWORD_HASH, 'changed' => false, 'auto_remove' => false);
+        if ($choice === 'change') {
+            $newPassword = trim((string) ($_POST['security_password'] ?? ''));
+            if (strlen($newPassword) < 8) $securityError = 'Yeni şifre en az 8 karakter olmalıdır.';
+            else { $auth['hash'] = password_hash($newPassword, PASSWORD_DEFAULT); $auth['changed'] = true; $auth['auto_remove'] = false; }
+        } elseif ($choice === 'remove') {
+            $auth['auto_remove'] = true;
+        } else $securityError = 'Devam etmek için iki işlemden birini seçin.';
+        if ($securityError === '') {
+            @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600);
+            $_SESSION['rb33_security_ack'] = true;
+        }
+    }
+    if (empty($_SESSION['rb33_security_ack'])) {
+        ?>
+        <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 ilk giriş ayarı</title><style>:root{--b:#800020;--k:#faf3e0;--m:#3e2723}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--k),#e8c98a);font-family:Georgia,serif;color:var(--m);padding:20px 16px}.alert{width:min(92%,680px);margin:20px auto;background:var(--k);border:1px solid #d2b48c;border-top:9px solid var(--b);padding:30px;box-shadow:0 15px 40px #3e272344}.alert h1,.alert h2{color:var(--b);margin-top:0}.alert p{line-height:1.65}.choice{display:block;border:1px solid #d2b48c;padding:16px;margin:14px 0;cursor:pointer}.choice input{margin-right:10px}.choice strong{color:var(--b)}.newpass{display:none;margin:10px 0 0 25px}.choice.change:has(input:checked) .newpass{display:block}.newpass input{width:100%;padding:12px;border:1px solid var(--b);border-radius:0;font-size:16px}.continue{padding:13px 24px;background:var(--b);color:#fff;border:0;border-radius:0;font:700 16px Georgia,serif;cursor:pointer}.error{color:#8b0000;background:#fff0f0;border:1px solid #b66;padding:10px;margin:12px 0}</style></head><body><main class="alert"><h1>İlk giriş uyarısı</h1><p>Kurulum başlamadan önce aşağıdaki iki işlemden birini seçin.</p><?php if ($securityError): ?><div class="error"><?php echo htmlspecialchars($securityError, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?><form method="post"><label class="choice change"><input type="radio" name="security_choice" value="change" required> <strong>Şifreyi değiştirerek kuruluma devam et</strong><div class="newpass"><input type="text" name="security_password" placeholder="Yeni şifrenizi yazın" autocomplete="off" autocapitalize="off" spellcheck="false"></div></label><label class="choice"><input type="radio" name="security_choice" value="remove"> <strong>Kurulum bitince kurulum.php dosyasını kaldırarak devam et</strong></label><button class="continue" name="rb33_security_continue" value="1">Devam et</button></form></main></body></html><?php
+        exit;
+    }
+}
+
 // Kurulum dosyasını açan tarayıcıya özel erişim bileti verilir; IP kontrolü kullanılmaz.
 if (!file_exists($ACCESS_FILE)) {
     try { $accessToken = bin2hex(random_bytes(32)); } catch (Exception $e) { $accessToken = hash('sha256', uniqid('', true) . mt_rand()); }
@@ -147,8 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
         <h1>WordPress kurulumu</h1>
         <p class="intro">RBarut33 WordPress dosyalarını bu web sitesine yüklemek üzeresiniz. Seçiminizi yaptıktan sonra yükleme başlayacak ve WordPress kurulum ekranına aktarılacaksınız.</p>
         <form method="post">
-            <div class="option"><label><input type="checkbox" name="rb33_core" value="1" checked disabled><span><strong>WordPress çekirdek paketini yükle</strong><br>WordPress kurulum dosyaları zorunlu olarak aktarılır.</span></label><small>Bu seçenek zorunludur ve kaldırılamaz.</small></div><div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>İsterseniz bu seçimi kaldırabilirsiniz. Tema zorunlu olarak etkinleştirilmez; bakım modu açık kalır.</small></div><div class="option"><strong>Kurulum güvenliği</strong><br><small>İsterseniz yeni bir kurulum şifresi yazın veya WordPress kurulumu tamamlanınca kurulum dosyasının otomatik kaldırılmasını seçin.</small><p><input type="password" name="new_password" placeholder="Yeni şifre (isteğe bağlı)" minlength="8"><br><label><input type="checkbox" name="auto_remove" value="1"> WordPress kurulumu tamamlanınca kurulum.php dosyasını otomatik kaldır</label></p></div>
-            <div class="button-wrap"><button class="button" type="submit" name="rb33_install" value="1">WordPress dosyalarını yükle</button></div>
+            <div class="option"><label><input type="checkbox" name="rb33_core" value="1" checked disabled><span><strong>WordPress çekirdek paketini yükle</strong><br>WordPress kurulum dosyaları zorunlu olarak aktarılır.</span></label><small>Bu seçenek zorunludur ve kaldırılamaz.</small></div><div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>İsterseniz bu seçimi kaldırabilirsiniz. Tema zorunlu olarak etkinleştirilmez; bakım modu açık kalır.</small></div><div class="button-wrap"><button class="button" type="submit" name="rb33_install" value="1">WordPress dosyalarını yükle</button></div>
         </form>
         <p class="note">Mevcut wp-config.php dosyası korunur; kurulum tamamlandıktan sonra bu kurulum dosyasını silin.</p>
     </main></body></html>
@@ -160,9 +186,7 @@ $installTheme = !empty($_POST['rb33_theme']);
 $authFile = __DIR__ . '/.rb33-owner-auth';
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
 if (!is_array($auth) || empty($auth['hash'])) $auth = array('hash' => $INITIAL_PASSWORD_HASH, 'changed' => false, 'auto_remove' => false);
-$newPassword = trim((string) ($_POST['new_password'] ?? ''));
-if ($newPassword !== '') { if (strlen($newPassword) < 8) rb33_setup_page('Şifre çok kısa', 'Yeni şifre en az 8 karakter olmalıdır.', true); $auth['hash'] = password_hash($newPassword, PASSWORD_DEFAULT); $auth['changed'] = true; }
-$auth['auto_remove'] = !empty($_POST['auto_remove']);
+// Şifre ve otomatik kaldırma tercihi ilk giriş uyarısında kaydedilir.
 @file_put_contents($authFile, json_encode($auth), LOCK_EX);
 @chmod($authFile, 0600);
 $headers = array('User-Agent: WP-Setup', 'Accept: application/vnd.github+json');
