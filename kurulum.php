@@ -11,6 +11,7 @@
  */
 
 ob_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 
 $TOKEN = '';
 $LOGO_URL = 'https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/master/wp-content/themes/rbarut33/assets/img/logo.png';
@@ -58,7 +59,25 @@ function rb33_setup_page($title, $message, $error = false)
 }
 
 if (file_exists(__DIR__ . '/wp-config.php')) {
-    rb33_setup_page('Kurulum zaten başlatılmış', 'Bu web sitesinde wp-config.php dosyası bulundu. Güvenlik nedeniyle ikinci kez kurulum yapılmadı.', true);
+    rb33_setup_page('WordPress zaten kurulu', 'Bu web sitesinde wp-config.php bulunduğu için yeniden kurulum yapılmadı. Mevcut WordPress kurulumu korunuyor.', false);
+}
+
+// Kurulum başlamadan önce yalnızca şifreyi bilen kişi yükleme ekranını açabilir.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_setup_login'])) {
+    if (hash_equals($INITIAL_PASSWORD, (string) ($_POST['setup_password'] ?? ''))) {
+        $_SESSION['rb33_setup_owner'] = true;
+    } else {
+        $_SESSION['rb33_setup_error'] = 'Şifre hatalı. Başlangıç şifresini kontrol edin.';
+    }
+}
+if (empty($_SESSION['rb33_setup_owner'])) {
+    $loginError = $_SESSION['rb33_setup_error'] ?? '';
+    unset($_SESSION['rb33_setup_error']);
+    ?>
+    <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RBarut33 kurulum girişi</title>
+    <style>:root{--bordo:#800020;--krem:#faf3e0;--kahve:#3e2723}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--krem),#e8c98a);font-family:Georgia,serif;color:var(--kahve);padding:20px 16px}.panel{width:min(94%,560px);margin:0 auto;background:#faf3e0;border:1px solid #d2b48c;border-top:9px solid var(--bordo);padding:34px 28px;text-align:center}.logo{display:block;max-width:270px;max-height:130px;margin:0 auto 20px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px 0 25px}h1{color:var(--bordo);margin:0 0 12px}p{line-height:1.6}.error{color:#8b0000;background:#fff0f0;border:1px solid #b66;padding:12px;margin:16px 0}input{width:100%;padding:13px;border:1px solid var(--bordo);border-radius:0;font-size:16px;margin:8px 0 14px}.button{background:var(--bordo);color:#fff;border:0;border-radius:0;padding:13px 28px;font:700 16px Georgia,serif;cursor:pointer}</style></head>
+    <body><main class="panel"><img class="logo" src="<?php echo htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8'); ?>" alt="RBarut33 logosu"><div class="line"></div><h1>RBarut33 kurulum girişi</h1><p>Kurulum ekranını açmak için yalnızca şifrenizi girin.</p><?php if ($loginError): ?><div class="error"><?php echo htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?><form method="post"><input type="password" name="setup_password" placeholder="Kurulum şifresi" required autofocus><button class="button" name="rb33_setup_login" value="1">Giriş yap</button></form></main></body></html><?php
+    exit;
 }
 
 // Kurulum dosyasını açan tarayıcıya özel erişim bileti verilir; IP kontrolü kullanılmaz.
@@ -169,6 +188,9 @@ $bootstrapIndex = <<<'RB33_INDEX'
 <?php
 session_start();
 $authFile = __DIR__ . '/.rb33-owner-auth';
+$accessFile = __DIR__ . '/.rb33-setup-access';
+$accessCookie = 'rb33_setup_access';
+$accessOk = file_exists($accessFile) && !empty($_COOKIE[$accessCookie]) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', (string) $_COOKIE[$accessCookie]));
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
 if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => password_hash('R.Barut33', PASSWORD_DEFAULT), 'changed' => false); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
 $notice = '';
@@ -183,9 +205,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $notice = (in_array(false, $results, true) ? 'Bazı dosyalar silinemedi. Hosting dosya izinlerini kontrol edin.' : 'Kurulum dosyası ve erişim kilidi kaldırıldı.');
     }
 }
-$owner = !empty($_SESSION['rb33_owner']);
+$owner = !empty($_SESSION['rb33_owner']) && $accessOk;
 if (!$owner) {
-    ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bakımda</title><style>:root{--bordo:#800020;--krem:#faf3e0;--yesil:#006400}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--krem),#e8c98a);font-family:Georgia,serif;color:#3e2723}.box{width:min(92%,650px);padding:42px 30px;text-align:center;background:#faf3e0;border:1px solid #d2b48c;border-top:9px solid var(--bordo);border-radius:0;box-shadow:0 15px 40px #3e272344}.logo{max-width:270px;max-height:130px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:22px 0}h1{color:var(--bordo)}p{font-size:17px;line-height:1.7}.tag{display:inline-block;padding:9px 17px;background:var(--bordo);color:#fff;font-weight:bold}.login{position:fixed;top:14px;right:14px;background:#faf3e0;border:1px solid #800020;padding:10px;box-shadow:0 4px 14px #3e272344}.login input{padding:8px;border:1px solid #800020;border-radius:0}.login button,.action{padding:8px 12px;background:#800020;color:#fff;border:0;border-radius:0;cursor:pointer}</style></head><body><form class="login" method="post"><input type="password" name="password" placeholder="Kurulum şifresi" required><button name="rb33_login" value="1">Giriş</button></form><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><div class="line"></div><span class="tag">Bakım ve kurulum aşamasında</span><h1>RBarut33 hazırlanıyor</h1><p>Site şu anda bakım ve kurulum aşamasındadır.</p><?php if ($notice): ?><p><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?></main></body></html><?php
+    ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bakımda</title><style>:root{--bordo:#800020;--krem:#faf3e0;--yesil:#006400}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--krem),#e8c98a);font-family:Georgia,serif;color:#3e2723}.box{width:min(92%,650px);padding:42px 30px;text-align:center;background:#faf3e0;border:1px solid #d2b48c;border-top:9px solid var(--bordo);border-radius:0;box-shadow:0 15px 40px #3e272344}.logo{max-width:270px;max-height:130px}.line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:22px 0}h1{color:var(--bordo)}p{font-size:17px;line-height:1.7}.tag{display:inline-block;padding:9px 17px;background:var(--bordo);color:#fff;font-weight:bold}.login{position:fixed;top:14px;right:14px;background:#faf3e0;border:1px solid #800020;padding:10px;box-shadow:0 4px 14px #3e272344}.login input{padding:8px;border:1px solid #800020;border-radius:0}.login button,.action{padding:8px 12px;background:#800020;color:#fff;border:0;border-radius:0;cursor:pointer}</style></head><body><?php if ($accessOk): ?><form class="login" method="post"><input type="password" name="password" placeholder="Kurulum şifresi" required><button name="rb33_login" value="1">Giriş</button></form><?php endif; ?><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><div class="line"></div><span class="tag">Bakım ve kurulum aşamasında</span><h1>RBarut33 hazırlanıyor</h1><p>Site şu anda bakım ve kurulum aşamasındadır.</p><?php if ($notice): ?><p><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?></main></body></html><?php
     exit;
 }
 ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 kurulum yönetimi</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf3e0;color:#3e2723;font-family:Georgia,serif}.box{width:min(94%,700px);padding:35px;background:#fff;border:2px solid #800020;border-radius:0;text-align:center}.logo{max-width:240px;max-height:110px}.button,input{padding:10px;border:1px solid #800020;border-radius:0}.button{background:#800020;color:#fff;cursor:pointer;margin:5px}.notice{padding:12px;background:#f5e3bd;margin:15px 0}</style></head><body><main class="box"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"><h1>Kurulum yönetimi</h1><?php if ($notice): ?><p class="notice"><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?><p>Kurulum dosyasına erişim açıldı. WordPress kurulumu tamamlanana kadar ana sayfa bakımda kalır.</p><?php if (!file_exists(__DIR__ . '/wp-config.php')): ?><p><a class="button" href="/wp-admin/install.php">WordPress kurulumuna geç</a></p><?php endif; ?><form method="post"><h2>Şifreyi değiştir</h2><input type="password" name="new_password" placeholder="Yeni şifre" minlength="8" required><button class="button" name="rb33_change" value="1">Şifreyi değiştir</button></form><form method="post" onsubmit="return confirm('Kurulum dosyası ve erişim kilidi kaldırılsın mı?');"><button class="button" name="rb33_delete" value="1">Kurulum dosyasını kaldır</button></form><p>Kurulum tamamlanınca dosyanın kaldırılması önerilir.</p></main></body></html><?php
