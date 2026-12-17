@@ -18,7 +18,7 @@ $LOGO_URL = 'https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/maste
 $GITHUB_URL = 'https://api.github.com/repos/rbarut33/RBarut33-WordPress/zipball/master';
 $ACCESS_FILE = __DIR__ . '/.rb33-setup-access';
 $ACCESS_COOKIE = 'rb33_setup_access';
-$INITIAL_PASSWORD_HASH = '$2b$12$8cybZH3rfnIL77zhzk85huhyq4jrOEyYiG2V7MBkQHDK1zNfRYVf2';
+$INITIAL_PASSWORD_HASH = '$2y$12$4TwcW9xR0jtEPKPXdkFEf.Romd04nab2rbugYM8by6V468VmcSvDK';
 
 // Dosyalar tamamen yeniden yüklendiyse eski tarayıcı oturumunu geçersiz kıl.
 // Böylece yeni kurulumda anahtar simgesi ve şifre ekranı tekrar zorunlu olur.
@@ -216,7 +216,7 @@ $accessFile = __DIR__ . '/.rb33-setup-access';
 $accessCookie = 'rb33_setup_access';
 $accessOk = file_exists($accessFile) && !empty($_COOKIE[$accessCookie]) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', (string) $_COOKIE[$accessCookie]));
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
-if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => '$2b$12$8cybZH3rfnIL77zhzk85huhyq4jrOEyYiG2V7MBkQHDK1zNfRYVf2', 'changed' => false, 'auto_remove' => false); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
+if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => '$2y$12$4TwcW9xR0jtEPKPXdkFEf.Romd04nab2rbugYM8by6V468VmcSvDK', 'changed' => false, 'auto_remove' => false); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
 if (file_exists(__DIR__ . '/wp-config.php')) {
     if (!empty($auth['auto_remove'])) { @unlink(__DIR__ . '/kurulum.php'); @unlink(__DIR__ . '/.rb33-setup-access'); @unlink(__DIR__ . '/.rb33-owner-auth'); }
     define('WP_USE_THEMES', true);
