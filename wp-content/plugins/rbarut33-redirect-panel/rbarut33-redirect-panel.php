@@ -66,7 +66,7 @@ function rb33_sanitize($in) {
     );
 }
 function rb33_menu() {
-    add_menu_page('RBarut33 Yönlendirme', 'Yönlendirme Paneli', 'manage_options', 'rb33-redirect', 'rb33_page', 'dashicons-randomize', 3);
+    add_options_page('RBarut33 Yönlendirme', 'RBarut33 Yönlendirme', 'manage_options', 'rb33-redirect', 'rb33_page');
 }
 add_action('admin_menu', 'rb33_menu');
 function rb33_page() {
@@ -85,3 +85,9 @@ function rb33_customizer($wp_customize) {
     $wp_customize->add_control(RB33_OPTION . '[delay]', array('section' => 'rb33_redirect_section', 'label' => 'Geri sayım (saniye)', 'type' => 'number', 'input_attrs' => array('min' => 0, 'max' => 30)));
 }
 add_action('customize_register', 'rb33_customizer');
+
+function rb33_admin_colors() {
+    echo '<style>#adminmenu .toplevel_page_rb33-redirect>a,.wrap h1{color:#800020!important}#adminmenu .wp-submenu a:hover,#adminmenu .current a{color:#800020!important}#wpadminbar{background:#800020}</style>';
+}
+add_action('admin_head', 'rb33_admin_colors');
+
