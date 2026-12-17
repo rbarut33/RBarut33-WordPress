@@ -12,7 +12,7 @@
 ob_start();
 
 $TOKEN = '';
-$LOGO_URL = 'https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/master/wp-content/themes/rbarut33/assets/img/logo.png';
+$LOGO_URL = '/wp-content/themes/rbarut33/assets/img/logo.png';
 
 if (file_exists(__DIR__ . '/wp-config.php')) {
     http_response_code(403);
@@ -190,31 +190,41 @@ if (!wp_setup_copy_recursive($sourceDir, __DIR__)) {
 exec('rm -rf ' . escapeshellarg($tmpDir));
 
 http_response_code(200);
-header('Refresh: 3; url=/');
+header('Refresh: 5; url=/');
 ?>
 <!doctype html>
 <html lang="tr">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="refresh" content="3;url=/">
+    <meta http-equiv="refresh" content="5;url=/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kurulum tamamlandı</title>
+    <title>RBarut33 kurulumu tamamlandı</title>
     <style>
-        body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ed;color:#24211e;font-family:Arial,sans-serif}
-        .box{width:min(92%,520px);box-sizing:border-box;text-align:center;background:#fff;padding:38px 28px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.12)}
-        .logo{max-width:220px;max-height:120px;object-fit:contain;margin:0 auto 20px;display:block}
-        h1{margin:0 0 12px;color:#800020;font-size:28px}
-        p{line-height:1.6;margin:8px 0}
-        a{color:#800020;font-weight:700}
+        :root{--bordo:#800020;--yesil:#006400;--krem:#faf3e0;--kahve:#3e2723;--cizgi:#d2b48c}
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--krem),#e8c98a);color:var(--kahve);font-family:Georgia,'Times New Roman',serif}
+        body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 15%,rgba(128,0,32,.11),transparent 34%),radial-gradient(circle at 85% 85%,rgba(0,100,0,.10),transparent 36%)}
+        .box{position:relative;width:min(92%,650px);text-align:center;background:rgba(250,243,224,.96);padding:46px 34px 38px;border:1px solid var(--cizgi);border-top:8px solid var(--bordo);border-radius:8px;box-shadow:0 15px 40px rgba(62,39,35,.22)}
+        .logo{max-width:260px;max-height:140px;object-fit:contain;margin:0 auto 22px;display:block}
+        .rule{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px auto 24px;max-width:420px}
+        h1{margin:0 0 10px;color:var(--bordo);font-size:clamp(26px,5vw,40px);font-weight:700}
+        p{line-height:1.7;margin:9px 0;font-size:17px}
+        .status{display:inline-block;margin:12px 0;padding:9px 18px;border-radius:999px;background:rgba(0,100,0,.10);color:var(--yesil);font-weight:700}
+        a{display:inline-block;margin-top:17px;padding:12px 24px;border-radius:5px;background:var(--bordo);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 4px 10px rgba(128,0,32,.25)}
+        a:hover{background:var(--yesil)}
+        small{display:block;margin-top:22px;color:#6d5b52}
     </style>
 </head>
 <body>
     <main class="box">
         <img class="logo" src="<?php echo htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8'); ?>" alt="RBarut33 logosu">
+        <div class="rule"></div>
         <h1>Kurulum tamamlandı</h1>
-        <p>WordPress dosyaları başarıyla yerleştirildi.</p>
-        <p>3 saniye içinde ana sayfaya yönlendirileceksiniz.</p>
-        <p><a href="/">Hemen devam et</a></p>
+        <div class="status">WordPress dosyaları başarıyla yerleştirildi</div>
+        <p>RBarut33 tasarımınız ve görselleriniz hazır.</p>
+        <p>5 saniye içinde ana sayfaya yönlendirileceksiniz.</p>
+        <a href="/">Hemen devam et</a>
+        <small>Kurulum tamamlandıktan sonra bu dosyayı sunucudan silin.</small>
     </main>
 </body>
 </html>
