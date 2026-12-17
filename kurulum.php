@@ -27,7 +27,7 @@ $rb33_fresh_setup = !file_exists($ACCESS_FILE) && !file_exists(__DIR__ . '/wp-co
 $rb33_file_version = (string) @filemtime(__FILE__);
 $rb33_saved_auth = file_exists($SETUP_AUTH_FILE) ? json_decode((string) @file_get_contents($SETUP_AUTH_FILE), true) : array();
 $rb33_login_hash = (is_array($rb33_saved_auth) && !empty($rb33_saved_auth['hash'])) ? (string) $rb33_saved_auth['hash'] : $INITIAL_PASSWORD_HASH;
-if ($rb33_fresh_setup || empty($_SESSION['rb33_setup_file_version']) || $_SESSION['rb33_setup_file_version'] !== $rb33_file_version) {
+if (empty($_SESSION['rb33_setup_file_version']) || $_SESSION['rb33_setup_file_version'] !== $rb33_file_version) {
     unset($_SESSION['rb33_setup_owner'], $_SESSION['rb33_owner']);
     $_SESSION['rb33_setup_file_version'] = $rb33_file_version;
 }
