@@ -4,7 +4,7 @@
  *
  * Kullanım:
  * 1. Bu dosyayı hosting'in web root dizinine kurulum.php adıyla yükle.
- * 2. https://siten.com/kurulum.php?k=SIFRE adresini çağır.
+ * 2. https://siten.com/kurulum.php adresini çağır.
  * 3. WordPress kurulum sihirbazı açılır; veritabanı bilgilerini gir.
  * 4. İş bitince bu dosyayı sunucudan sil.
  */
@@ -12,6 +12,7 @@
 ob_start();
 
 $TOKEN = '';
+$LOGO_URL = 'https://raw.githubusercontent.com/rbarut33/RBarut33-WordPress/master/wp-content/themes/rbarut33/assets/img/logo.png';
 
 if (file_exists(__DIR__ . '/wp-config.php')) {
     http_response_code(403);
@@ -188,8 +189,35 @@ if (!wp_setup_copy_recursive($sourceDir, __DIR__)) {
 @unlink($zipFile);
 exec('rm -rf ' . escapeshellarg($tmpDir));
 
-header('Location: /');
-echo 'Kurulum tamam, yönlendiriliyor...';
-
+http_response_code(200);
+header('Refresh: 3; url=/');
+?>
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="3;url=/">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kurulum tamamlandı</title>
+    <style>
+        body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ed;color:#24211e;font-family:Arial,sans-serif}
+        .box{width:min(92%,520px);box-sizing:border-box;text-align:center;background:#fff;padding:38px 28px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.12)}
+        .logo{max-width:220px;max-height:120px;object-fit:contain;margin:0 auto 20px;display:block}
+        h1{margin:0 0 12px;color:#800020;font-size:28px}
+        p{line-height:1.6;margin:8px 0}
+        a{color:#800020;font-weight:700}
+    </style>
+</head>
+<body>
+    <main class="box">
+        <img class="logo" src="<?php echo htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8'); ?>" alt="RBarut33 logosu">
+        <h1>Kurulum tamamlandı</h1>
+        <p>WordPress dosyaları başarıyla yerleştirildi.</p>
+        <p>3 saniye içinde ana sayfaya yönlendirileceksiniz.</p>
+        <p><a href="/">Hemen devam et</a></p>
+    </main>
+</body>
+</html>
+<?php
 ob_end_flush();
 exit;
