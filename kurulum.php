@@ -23,8 +23,10 @@ $INITIAL_PASSWORD = 'R.Barut33';
 // Dosyalar tamamen yeniden yüklendiyse eski tarayıcı oturumunu geçersiz kıl.
 // Böylece yeni kurulumda anahtar simgesi ve şifre ekranı tekrar zorunlu olur.
 $rb33_fresh_setup = !file_exists($ACCESS_FILE) && !file_exists(__DIR__ . '/wp-config.php');
-if ($rb33_fresh_setup) {
+$rb33_file_version = (string) @filemtime(__FILE__);
+if ($rb33_fresh_setup || empty($_SESSION['rb33_setup_file_version']) || $_SESSION['rb33_setup_file_version'] !== $rb33_file_version) {
     unset($_SESSION['rb33_setup_owner'], $_SESSION['rb33_owner']);
+    $_SESSION['rb33_setup_file_version'] = $rb33_file_version;
 }
 
 function rb33_setup_page($title, $message, $error = false)
