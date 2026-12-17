@@ -168,9 +168,10 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--kitap-renk);line-height:1.2;ma
   background-size: 28px 28px; animation: seri .8s linear infinite; will-change: transform; }
 @keyframes seri { from { transform: translateX(0); } to { transform: translateX(28px); } }
 @media (prefers-reduced-motion: reduce) { .dolu::before { animation: none; } }
-</style>
+.rb33-setup-key{position:fixed;z-index:20;top:14px;right:14px;background:var(--sayfa-renk);border:1px solid var(--kitap-renk);padding:7px;box-shadow:0 4px 14px rgba(62,39,35,.22);display:flex;gap:6px;align-items:center}.rb33-key-button{font-size:20px;line-height:1;padding:5px 8px;background:var(--sayfa-renk);color:var(--kitap-renk);border:1px solid var(--kitap-renk);cursor:pointer}.rb33-setup-key form{display:flex;gap:5px}.rb33-setup-key input{padding:8px;border:1px solid var(--kitap-renk);border-radius:0}.rb33-setup-key form button{padding:8px 12px;background:var(--kitap-renk);color:#fff;border:0;border-radius:0;cursor:pointer}</style>
 </head>
 <body>
+<?php if (file_exists(ABSPATH . 'kurulum.php')) : ?><div class="rb33-setup-key"><button type="button" class="rb33-key-button" onclick="var f=this.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()" aria-label="Kurulum girişini aç">🔑</button><form method="post" action="/kurulum.php" hidden><input type="password" name="setup_password" placeholder="Kurulum şifresi" required><button name="rb33_setup_login" value="1">Giriş</button></form></div><?php endif; ?>
 <div class="ana-kapsayici">
   <div class="sahne-kutu" id="sahneKutu">
     <svg id="zemin" viewBox="0 0 640 246" aria-hidden="true"></svg>
