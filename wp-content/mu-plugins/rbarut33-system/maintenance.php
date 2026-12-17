@@ -171,7 +171,7 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--kitap-renk);line-height:1.2;ma
 .rb33-setup-key{position:absolute;z-index:20;top:4px;right:4px}.rb33-key-button{font-size:21px;line-height:1;padding:0;background:transparent;color:var(--kitap-renk);border:0;box-shadow:none;cursor:pointer}.rb33-setup-key form:not([hidden]){position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(62,39,35,.28)}.rb33-setup-key form:not([hidden]) .rb33-login-frame{display:flex;align-items:center;gap:6px;padding:8px;background:var(--sayfa-renk);border:2px solid var(--kitap-renk)}.rb33-setup-key form input{width:min(58vw,300px);padding:13px;border:1px solid var(--kitap-renk);border-radius:0;background:#fff;font-size:18px}.rb33-setup-key form .rb33-clear,.rb33-setup-key form .rb33-close{padding:10px 12px;background:var(--kitap-renk);color:#fff;border:0;border-radius:0;font-size:16px;line-height:1;cursor:pointer}</style>
 </head>
 <body>
-<div class="ana-kapsayici">?>
+<div class="ana-kapsayici">
   <div class="sahne-kutu" id="sahneKutu">
     <svg id="zemin" viewBox="0 0 640 246" aria-hidden="true"></svg>
     <svg id="sahne" viewBox="0 0 640 246" role="img" aria-label="Site bakımda ve onarılıyor: işçiler çalışıyor, vinç ve kepçe iş başında"></svg>
