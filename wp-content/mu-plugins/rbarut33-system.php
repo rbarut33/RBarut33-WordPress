@@ -148,6 +148,11 @@ function rbarut33_admin_branding() {
     if ($logo) echo '<script>document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("wp-admin-bar-wp-logo");if(n){n.innerHTML="<a class=\\"ab-item rbarut33-admin-brand\\" href=' . json_encode($home) . '><img src=' . json_encode(esc_url($logo)) . ' alt=\\"RBarut33\\"><span>Siteye git</span></a>";}});</script>';
 }
 add_action('admin_head', 'rbarut33_admin_branding');
+function rbarut33_setup_password_admin_notice() {
+    if (!current_user_can('manage_options') || !file_exists(ABSPATH . '.rb33-owner-auth')) return;
+    echo '<div class="notice notice-info is-dismissible"><p><strong>RBarut33 kurulum erişimi:</strong> Kurulum şifresini Ayarlar → RBarut33 Sistem bölümündeki <strong>Kurulum erişim şifresi</strong> alanından değiştirebilirsiniz. Eski şifre gösterilmez.</p></div>';
+}
+add_action('admin_notices', 'rbarut33_setup_password_admin_notice');
 
 function rbarut33_square_admin_ui() {
     echo '<style>
