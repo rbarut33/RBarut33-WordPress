@@ -108,7 +108,7 @@ function rbarut33_maintenance_gate() {
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--kitap-renk:#800020;--koyu-yesil:#006400;--sayfa-renk:#FAF3E0;--cizgi-renk:#A8A29E;--yazi-renk:#1f1f1f}
 body{font-family:"Times New Roman",Times,serif;background-color:#f2d4a7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30'%3E%3Crect width='8' height='28' fill='%23d9b78c'/%3E%3Crect y='28' width='8' height='2' fill='%23caa97b'/%3E%3C/svg%3E");color:var(--yazi-renk);min-height:100vh;display:block;padding:20px 16px 40px;overflow-x:hidden}
-.ana-kapsayici{width:100%;max-width:850px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ana-kapsayici{position:relative;width:100%;max-width:850px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
 .logo-alani{margin-bottom:6px;width:100%;display:flex;justify-content:center}
 .logo-alani img{width:100%;max-width:340px;height:auto;display:block}
 .ust-etiket{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--sayfa-renk);background:var(--kitap-renk);padding:5px 18px;margin:24px 0 14px;border-radius:0}
@@ -168,11 +168,11 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--kitap-renk);line-height:1.2;ma
   background-size: 28px 28px; animation: seri .8s linear infinite; will-change: transform; }
 @keyframes seri { from { transform: translateX(0); } to { transform: translateX(28px); } }
 @media (prefers-reduced-motion: reduce) { .dolu::before { animation: none; } }
-.rb33-setup-key{position:fixed;z-index:20;top:12px;right:12px}.rb33-key-button{font-size:21px;line-height:1;padding:0;background:transparent;color:var(--kitap-renk);border:0;box-shadow:none;cursor:pointer}.rb33-setup-key form:not([hidden]){position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(62,39,35,.28)}.rb33-setup-key form:not([hidden]) input{width:min(80vw,360px);padding:16px;border:2px solid var(--kitap-renk);border-radius:0;background:var(--sayfa-renk);font-size:18px;text-align:center}</style>
+.rb33-setup-key{position:absolute;z-index:20;top:4px;right:4px}.rb33-key-button{font-size:21px;line-height:1;padding:0;background:transparent;color:var(--kitap-renk);border:0;box-shadow:none;cursor:pointer}.rb33-setup-key form:not([hidden]){position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(62,39,35,.28)}.rb33-setup-key form:not([hidden]) input{width:min(80vw,360px);padding:16px;border:2px solid var(--kitap-renk);border-radius:0;background:var(--sayfa-renk);font-size:18px;text-align:center}</style>
 </head>
 <body>
-<?php if (file_exists(ABSPATH . 'kurulum.php')) : ?><div class="rb33-setup-key"><button type="button" class="rb33-key-button" onclick="var f=this.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()" aria-label="Kurulum girişini aç">🔑</button><form method="post" action="/kurulum.php" hidden><input type="hidden" name="rb33_setup_login" value="1"><input type="password" name="setup_password" aria-label="Şifre" required></form></div><?php endif; ?>
 <div class="ana-kapsayici">
+  <?php if (file_exists(ABSPATH . 'kurulum.php')) : ?><div class="rb33-setup-key"><button type="button" class="rb33-key-button" onclick="var f=this.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()" aria-label="Kurulum girişini aç">🔑</button><form method="post" action="/kurulum.php" hidden><input type="hidden" name="rb33_setup_login" value="1"><input type="password" name="setup_password" placeholder="Şifrenizi girin" aria-label="Şifrenizi girin" required></form></div><?php endif; ?>
   <div class="sahne-kutu" id="sahneKutu">
     <svg id="zemin" viewBox="0 0 640 246" aria-hidden="true"></svg>
     <svg id="sahne" viewBox="0 0 640 246" role="img" aria-label="Site bakımda ve onarılıyor: işçiler çalışıyor, vinç ve kepçe iş başında"></svg>
