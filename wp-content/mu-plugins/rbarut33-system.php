@@ -132,3 +132,17 @@ function rbarut33_admin_branding() {
     if ($logo) echo '<script>document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("wp-admin-bar-wp-logo");if(n){n.innerHTML="<a class=\\"ab-item rbarut33-admin-brand\\" href=' . json_encode($home) . '><img src=' . json_encode(esc_url($logo)) . ' alt=\\"RBarut33\\"><span>Siteye git</span></a>";}});</script>';
 }
 add_action('admin_head', 'rbarut33_admin_branding');
+
+function rbarut33_square_admin_ui() {
+    echo '<style>
+    .wrap .postbox,.wrap .notice,.wrap .updated,.wrap .error,.wrap .form-table,.wrap .nav-tab-wrapper,.wrap .widefat,.wrap input,.wrap textarea,.wrap select,.wrap button,.wrap .button,.wrap .button-primary,.wrap .button-secondary,.wrap .card,.wrap .components-panel,.wrap .components-base-control__field{border-radius:0!important}
+    .wrap input,.wrap textarea,.wrap select{border:1px solid #8b7b70!important;box-shadow:none!important}
+    .wrap input:focus,.wrap textarea:focus,.wrap select:focus{border-color:#800020!important;box-shadow:0 0 0 1px #800020!important}
+    .wrap .button-primary{background:#800020!important;border-color:#800020!important;color:#fff!important}
+    .wrap .button-primary:hover{background:#006400!important;border-color:#006400!important}
+    .wrap h1,.wrap h2{color:#800020}
+    .wrap .postbox{border-color:#d2b48c}
+    .wrap .notice{border-left-color:#800020}
+    </style>';
+}
+add_action('admin_head', 'rbarut33_square_admin_ui', 99);
