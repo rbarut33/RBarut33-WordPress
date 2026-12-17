@@ -198,7 +198,7 @@ function rb33_copy_tree($source, $destination, $relative = '') {
 }
 if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
 $authFile = __DIR__ . '/.rb33-owner-auth';
-if (!file_exists($authFile)) {
+if (!file_exists(__DIR__ . '/wp-config.php')) {
     @file_put_contents($authFile, json_encode(array('hash' => $INITIAL_PASSWORD_HASH, 'changed' => false, 'auto_remove' => false)), LOCK_EX);
     @chmod($authFile, 0600);
 }
