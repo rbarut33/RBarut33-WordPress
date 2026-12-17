@@ -228,7 +228,7 @@ require_once get_template_directory() . '/inc/search.php';
 require_once get_template_directory() . '/inc/image-fit.php';
 require_once get_template_directory() . '/inc/pages.php';
 // Eski adres yönlendirmesi WordPress mu-plugin sisteminden yüklenir.
-require_once get_template_directory() . '/inc/notfound.php';
+// 404 ve hata ekranı WordPress mu-plugin sisteminden yüklenir; tema içinde tekrar yüklenmez.
 require_once get_template_directory() . '/inc/welcome.php';
 require_once get_template_directory() . '/inc/reactions.php';
 require_once get_template_directory() . '/inc/gif.php';

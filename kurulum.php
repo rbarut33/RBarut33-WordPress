@@ -33,7 +33,7 @@ function rb33_setup_page($title, $message, $error = false)
         <style>
             :root{--bordo:#800020;--yesil:#006400;--krem:#faf3e0;--kahve:#3e2723;--cizgi:#d2b48c}
             *{box-sizing:border-box}
-            body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--krem),#e8c98a);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:22px}
+            body{margin:0;min-height:100vh;display:block;overflow-x:hidden;background:linear-gradient(135deg,var(--krem),#e8c98a);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
             .panel{width:min(94%,680px);background:rgba(250,243,224,.98);border:1px solid var(--cizgi);border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22);text-align:center}
             .logo{display:block;max-width:270px;max-height:130px;margin:0 auto 20px;object-fit:contain}
             .line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px 0 25px}
@@ -84,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
         <style>
             :root{--bordo:#800020;--yesil:#006400;--krem:#faf3e0;--kahve:#3e2723;--cizgi:#d2b48c}
             *{box-sizing:border-box}
-            body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--krem),#e8c98a);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:22px}
-            .panel{width:min(94%,700px);background:rgba(250,243,224,.98);border:1px solid var(--cizgi);border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22)}
+            body{margin:0;min-height:100vh;display:block;overflow-x:hidden;background:linear-gradient(135deg,var(--krem),#e8c98a);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
+            .panel{width:min(94%,700px);margin:0 auto;background:rgba(250,243,224,.98);border:1px solid var(--cizgi);border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22)}
             .logo{display:block;max-width:270px;max-height:130px;margin:0 auto 20px;object-fit:contain}
             .line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px 0 25px}
             h1{color:var(--bordo);text-align:center;font-size:clamp(25px,5vw,40px);margin:0 0 12px}
@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
         <h1>WordPress kurulumu</h1>
         <p class="intro">RBarut33 WordPress dosyalarını bu web sitesine yüklemek üzeresiniz. Seçiminizi yaptıktan sonra yükleme başlayacak ve WordPress kurulum ekranına aktarılacaksınız.</p>
         <form method="post">
-            <div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>Tema zorunlu olarak etkinleştirilmez. Kurulumdan sonra WordPress yönetiminden etkinleştirebilirsiniz. Bakım modu açık kalır.</small></div>
+            <div class="option"><label><input type="checkbox" name="rb33_core" value="1" checked disabled><span><strong>WordPress çekirdek paketini yükle</strong><br>WordPress kurulum dosyaları zorunlu olarak aktarılır.</span></label><small>Bu seçenek zorunludur ve kaldırılamaz.</small></div><div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>İsterseniz bu seçimi kaldırabilirsiniz. Tema zorunlu olarak etkinleştirilmez; bakım modu açık kalır.</small></div>
             <div class="button-wrap"><button class="button" type="submit" name="rb33_install" value="1">WordPress dosyalarını yükle</button></div>
         </form>
         <p class="note">Mevcut wp-config.php dosyası korunur; kurulum tamamlandıktan sonra bu kurulum dosyasını silin.</p>
