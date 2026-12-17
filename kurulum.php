@@ -190,7 +190,7 @@ function rb33_copy_tree($source, $destination, $relative = '') {
 if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
 $authFile = __DIR__ . '/.rb33-owner-auth';
 if (!file_exists($authFile)) {
-    @file_put_contents($authFile, json_encode(array('hash' => password_hash($INITIAL_PASSWORD, PASSWORD_DEFAULT), 'changed' => false, 'auto_remove' => true)), LOCK_EX);
+    @file_put_contents($authFile, json_encode(array('hash' => password_hash($INITIAL_PASSWORD, PASSWORD_DEFAULT), 'changed' => false, 'auto_remove' => false)), LOCK_EX);
     @chmod($authFile, 0600);
 }
 if ($installTheme) {
@@ -207,7 +207,7 @@ $accessFile = __DIR__ . '/.rb33-setup-access';
 $accessCookie = 'rb33_setup_access';
 $accessOk = file_exists($accessFile) && !empty($_COOKIE[$accessCookie]) && hash_equals(trim((string) @file_get_contents($accessFile)), hash('sha256', (string) $_COOKIE[$accessCookie]));
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
-if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => password_hash('R.Barut33', PASSWORD_DEFAULT), 'changed' => false, 'auto_remove' => true); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
+if (!is_array($auth) || empty($auth['hash'])) { $auth = array('hash' => password_hash('R.Barut33', PASSWORD_DEFAULT), 'changed' => false, 'auto_remove' => false); @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600); }
 if (file_exists(__DIR__ . '/wp-config.php')) {
     if (!empty($auth['auto_remove'])) { @unlink(__DIR__ . '/kurulum.php'); @unlink(__DIR__ . '/.rb33-setup-access'); @unlink(__DIR__ . '/.rb33-owner-auth'); }
     define('WP_USE_THEMES', true);
