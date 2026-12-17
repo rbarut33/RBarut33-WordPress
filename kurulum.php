@@ -12,7 +12,7 @@
 ob_start();
 
 $TOKEN = '';
-$LOGO_URL = '/wp-content/themes/rbarut33/assets/img/logo.png';
+$LOGO_URL = '/wp-content/uploads/rbarut33-logo.png';
 
 if (file_exists(__DIR__ . '/wp-config.php')) {
     http_response_code(403);
@@ -184,6 +184,18 @@ if (!wp_setup_copy_recursive($sourceDir, __DIR__)) {
 
     http_response_code(500);
     exit('Dosyalar kopyalanamadı');
+}
+
+// Logo, temaya bağlı kalmadan WordPress medya/uploads alanında tutulur.
+$logoSource = __DIR__ . '/wp-content/themes/rbarut33/assets/img/logo.png';
+$logoDirectory = __DIR__ . '/wp-content/uploads';
+$logoTarget = $logoDirectory . '/rbarut33-logo.png';
+if (is_file($logoSource)) {
+    if (!is_dir($logoDirectory)) {
+        @mkdir($logoDirectory, 0755, true);
+    }
+    @copy($logoSource, $logoTarget);
+    @chmod($logoTarget, 0644);
 }
 
 @unlink($zipFile);
