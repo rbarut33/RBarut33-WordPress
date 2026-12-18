@@ -63,7 +63,6 @@ function rbarut33_redirect_admin_page() {
 }
 add_action('admin_menu', function () {
     add_options_page('Yönlendirme', 'Yönlendirme', 'manage_options', 'rb33-redirect', 'rbarut33_redirect_admin_page');
-    add_menu_page('Yönlendirme', 'Yönlendirme', 'manage_options', 'rb33-redirect', 'rbarut33_redirect_admin_page', 'dashicons-randomize', 59);
 }, 25);
 
 require_once __DIR__ . '/rbarut33-system/redirect-page.php';
