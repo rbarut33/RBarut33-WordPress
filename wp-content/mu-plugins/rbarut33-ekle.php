@@ -106,6 +106,25 @@ function rb33_add_wordpress_results($section, $query) {
     return plugins_api('query_plugins', $args);
 }
 
+function rb33_add_upload_package() {
+    $is_theme = sanitize_key(wp_unslash($_POST['rb33_upload_section'] ?? 'themes')) === 'themes';
+    $capability = $is_theme ? 'install_themes' : 'install_plugins';
+    if (!current_user_can($capability)) wp_die('Bu işlem için yetkiniz bulunmuyor.');
+    check_admin_referer('rb33_add_upload');
+    if (empty($_FILES['rb33_package']['name'])) wp_die('Yüklenecek ZIP dosyasını seçin.');
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+    $upload = wp_handle_upload($_FILES['rb33_package'], array('test_form'=>false,'mimes'=>array('zip'=>'application/zip,application/x-zip-compressed,multipart/x-zip')));
+    if (isset($upload['error'])) wp_die(esc_html($upload['error']));
+    $skin = new Automatic_Upgrader_Skin();
+    $upgrader = $is_theme ? new Theme_Upgrader($skin) : new Plugin_Upgrader($skin);
+    $installed = $upgrader->install($upload['file']);
+    if (file_exists($upload['file'])) @unlink($upload['file']);
+    $target = admin_url($is_theme ? 'themes.php?page=rb33-theme-add' : 'plugins.php?page=rb33-plugin-add');
+    wp_safe_redirect(add_query_arg('rb33_uploaded', $installed ? '1' : '0', $target));
+    exit;
+}
+add_action('admin_post_rb33_add_upload_package','rb33_add_upload_package');
 function rb33_add_page() {
     $page = isset($_GET['page']) ? sanitize_key($_GET['page']) : 'rb33-theme-add';
     $section = $page === 'rb33-plugin-add' ? 'plugins' : 'themes';
@@ -159,8 +178,19 @@ function rb33_add_page() {
         </div>
         <?php if ($query !== '' && $platform === 'wordpress') : ?><div class="rb33-language-filter"><label for="rb33-add-language">Dil</label><select id="rb33-add-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div><?php endif; ?>
         <button class="button button-primary" type="submit">Ara</button>
-        <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">Yükle</a>
+        <button class="button" type="button" id="rb33-toggle-upload" aria-expanded="false">Yükle</button>
       </form>
+      <section id="rb33-inline-upload" hidden class="rb33-inline-upload">
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" enctype="multipart/form-data">
+          <?php wp_nonce_field('rb33_add_upload'); ?>
+          <input type="hidden" name="action" value="rb33_add_upload_package">
+          <input type="hidden" name="rb33_upload_section" value="<?php echo esc_attr($section); ?>">
+          <label for="rb33-package-file">ZIP dosyası</label>
+          <input id="rb33-package-file" type="file" name="rb33_package" accept=".zip,application/zip" required>
+          <button class="button button-primary" type="submit">Seçilen dosyayı yükle</button>
+        </form>
+      </section>
+      <?php if (isset($_GET['rb33_uploaded'])) : ?><div class="notice notice-<?php echo $_GET['rb33_uploaded'] === '1' ? 'success' : 'warning'; ?>"><p><?php echo $_GET['rb33_uploaded'] === '1' ? 'Paket başarıyla yüklendi.' : 'Paket yüklenemedi; WordPress dosya ve klasör izinlerini kontrol edin.'; ?></p></div><?php endif; ?>
       <h2 class="rb33-add-results-title"><?php echo $query === '' ? ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
       <?php if (is_wp_error($results)) : ?>
         <div class="notice notice-warning"><p><?php echo esc_html($results->get_error_message()); ?></p></div>
@@ -256,6 +286,8 @@ function rb33_add_page() {
       <?php endif; ?>
     </div>
     <style>
+      .rb33-inline-upload{margin:0 0 22px;padding:16px;background:#f4ead5;border-left:4px solid #006400}.rb33-inline-upload[hidden]{display:none}.rb33-inline-upload form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rb33-inline-upload label{display:flex;flex-direction:column;gap:6px;color:#800020;font-weight:700}
+      #rb33-toggle-upload[aria-expanded="true"]{background:#006400;color:#fff}
       .rb33-add-wrap{max-width:1180px}
       .rb33-add-search{display:grid;grid-template-columns:minmax(150px,190px) minmax(160px,1fr) auto auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
       .rb33-platform-select,.rb33-platform-query,.rb33-language-filter,.rb33-price-filter{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -278,5 +310,8 @@ rb33-add-results-title{margin:18px 0;color:#800020}
       @media(max-width:680px){.rb33-add-search{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:12px}.rb33-add-search .button{grid-column:1/-1;width:100%}}
       @media(max-width:390px){.rb33-add-search{grid-template-columns:1fr}.rb33-add-search .button{grid-column:auto}.rb33-add-results{grid-template-columns:1fr}}
     </style>
+    <script>
+    (function(){var b=document.getElementById('rb33-toggle-upload'),p=document.getElementById('rb33-inline-upload');if(!b||!p)return;b.addEventListener('click',function(){var open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');if(open){var f=p.querySelector('input[type=file]');if(f)f.focus();}});})();
+    </script>
     <?php
 }
