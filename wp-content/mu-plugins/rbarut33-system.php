@@ -14,6 +14,7 @@ if (is_file($rb33_legacy_redirect)) {
 }
 require_once __DIR__ . '/rbarut33-system/maintenance.php';
 require_once __DIR__ . '/rbarut33-system/fonts.php';
+require_once __DIR__ . '/rbarut33-dosya.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
 
