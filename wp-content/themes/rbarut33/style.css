@@ -6516,17 +6516,3 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) body .toc-it
 /* v1.226: WordPress'in kendi yüz ifadeleri (wp-includes/images/smilies) ve yükleniyor gif'i */
 img.wp-smiley, img.emoji { display: inline-block !important; width: 1.15em !important; height: 1.15em !important; margin: 0 .1em !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; vertical-align: -.2em; background: none !important; }
 .rb-wp-spin { display: block; margin: 8px auto; width: 20px; height: 20px; }
-
-
-/* RBarut33 görsel düzeltmeleri: bordo zemin üzerinde okunabilir kontrast ve kare arayüz. */
-:root{--rb-bordo:#800020;--rb-bordo-koyu:#520014;--rb-krem:#faf3e0;--rb-yesil:#006400}
-.header-container #logo-container img{border-radius:0!important;object-fit:contain}
-.header-container #logo-container{border-radius:0!important;background:transparent!important}
-.header-buttons .bookmark-tab,
-.header-buttons .bookmark-tab:hover,
-.header-buttons .bookmark-tab:focus-visible,
-.header-buttons .bookmark-tab:active{border-radius:0!important}
-.header-buttons .bookmark-tab:hover{background:var(--rb-bordo-koyu)!important;color:#fff!important;border-color:var(--rb-bordo-koyu)!important}
-.header-buttons .bookmark-tab:hover i,.header-buttons .bookmark-tab:hover svg path{color:#fff!important;stroke:#fff!important}
-button:hover,input[type=submit]:hover,.button:hover,.wp-block-button__link:hover{background-color:var(--rb-bordo-koyu)!important;color:#fff!important;border-color:var(--rb-bordo-koyu)!important}
-#loginform input,#loginform input[type=submit],.login form input,.login form input[type=submit]{border-radius:0!important}
