@@ -113,9 +113,7 @@ function rb33_fonts_admin_page() {
     if (isset($_GET['saved'])) echo '<div class="notice notice-success"><p>Yazı tipi tercihi kaydedildi.</p></div>';
     if (isset($_GET['deleted'])) echo '<div class="notice notice-success"><p>Yazı tipi dosyası silindi.</p></div>';
 
-    echo '<section class="rb33-font-panel"><h2>Yazı tipi platformu</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-    wp_nonce_field('rb33_font_choice');
-    echo '<input type="hidden" name="action" value="rb33_font_choice"></form>';
+    echo '<section class="rb33-font-panel"><h2>Yazı tipi platformu</h2>';
     echo '<label for="rb33-font-platform">Yazı tipi platformu</label><select id="rb33-font-platform"><option value="installed">Yüklü yazı tipleri</option><option value="google">Google Fonts</option><option value="upload">Dosyadan yükle</option></select>';
     echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-font-panel="installed">'; wp_nonce_field('rb33_font_choice'); echo '<input type="hidden" name="action" value="rb33_font_choice"><p><label for="rb33-local-font">Yüklü yazı tipleri</label><select id="rb33-local-font" name="font_file"><option value="">Varsayılan yazı tipi</option>';
     foreach ($fonts as $font) {
@@ -166,7 +164,7 @@ function rb33_fonts_enqueue() {
             break;
         }
     } elseif ($google !== '') {
-        wp_enqueue_style('rb33-google-font', 'https://fonts.googleapis.com/css2?family=' . rawurlencode(str_replace(' ', '+', $google)) . '&display=swap', array(), null);
+        wp_enqueue_style('rb33-google-font', 'https://fonts.googleapis.com/css2?family=' . rawurlencode($google) . '&display=swap', array(), null);
         $css .= "body,button,input,select,textarea{font-family:'" . esc_attr($google) . "',serif!important}";
     }
     if ($local !== '' && $css !== '') $css .= "body,button,input,select,textarea{font-family:'RB33SelectedFont',serif!important}";
