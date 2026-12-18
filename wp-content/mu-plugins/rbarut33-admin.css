@@ -84,7 +84,7 @@ li:has(> a[href*="wpmailsmtp.com/lite-upgrade"]) { display: none !important; }
 
 /* v1.226: WordPress'in kendi seçicileri daha güçlü olduğu için başlık düğmeleri (Yükle / Ekle) mavi kalıyordu */
 body.wp-admin .wrap .page-title-action, body.wp-admin .wrap a.page-title-action, body.wp-admin .wrap .upload-view-toggle, body.wp-admin .wrap .add-new-h2 {
-  color: var(--rb-bordo) !important; border: 1.5px solid var(--rb-bordo) !important; background: var(--rb-kagit) !important; border-radius: 8px !important; box-shadow: none !important; }
+  color: var(--rb-bordo) !important; border: 0 !important; background: var(--rb-kagit) !important; border-radius: 0 !important; box-shadow: none !important; }
 body.wp-admin .wrap .page-title-action:hover, body.wp-admin .wrap .page-title-action:focus, body.wp-admin .wrap .upload-view-toggle:hover, body.wp-admin .wrap .upload-view-toggle:focus {
   color: #fff !important; background: var(--rb-yesil) !important; border-color: var(--rb-yesil) !important; }
 body.wp-admin .wrap .page-title-action .dashicons, body.wp-admin .wrap .page-title-action i, body.wp-admin .wrap .page-title-action svg { color: inherit !important; fill: currentColor; }
@@ -104,7 +104,7 @@ body.show-upload-view .upload-theme, body.show-upload-view .upload-plugin { disp
 /* üst menü: temanın ayraç sekmeleri */
 #wpadminbar{background:#800020;border-bottom:0}
 #wpadminbar #wp-toolbar > ul > li > .ab-item{border:0;border-radius:0;background:#800020;color:#fff;margin-right:4px;box-sizing:border-box}
-#wpadminbar #wp-toolbar > ul > li > .ab-item:before,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon:before,#wpadminbar #wp-toolbar > ul > li > .ab-item:after,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-label{color:#800020!important}
+#wpadminbar #wp-toolbar > ul > li > .ab-item:before,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon:before,#wpadminbar #wp-toolbar > ul > li > .ab-item:after,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-label{color:#fff!important}
 #wpadminbar #wp-toolbar > ul > li:hover > .ab-item,#wpadminbar #wp-toolbar > ul > li.hover > .ab-item{background:#006400;color:#fff}
 
 /* düzenli sayfa içi: kutular, yazı akışı, yükleme ve içe aktarma ekranları */
