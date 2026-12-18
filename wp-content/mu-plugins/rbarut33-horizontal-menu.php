@@ -1,161 +1,187 @@
 <?php
 /**
  * Plugin Name: RBarut33 Yatay Menü ve Hesap Alanı
- * Description: Yatay yönetim kısayollarını kullanıcıya bırakan boş menü düzenleyicisi; hesap bağlantılarını sol menünün altına taşır.
+ * Description: Web ve yönetim üst menülerini hazır sayfa seçenekleri ve sıra numaralarıyla yönetir.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-/* Yatay menü başlangıçta bilerek boştur. Menü bağlantılarını site yöneticisi ekler. */
-function rb33_horizontal_menu_items() {
-    $items = get_option( 'rb33_horizontal_menu_items', array() );
-    return is_array( $items ) ? $items : array();
+/* Hazır bağlantı kataloğu: kullanıcı yalnızca görünmesini istediği satıra sıra numarası verir. */
+function rb33_horizontal_menu_catalog() {
+    return array(
+        'web' => array(
+            'home'       => array( 'label' => 'Ana sayfa', 'url' => home_url( '/' ) ),
+            'blog'       => array( 'label' => 'Yazılar', 'url' => get_post_type_archive_link( 'post' ) ?: home_url( '/' ) ),
+            'pages'      => array( 'label' => 'Sayfalar', 'url' => home_url( '/?post_type=page' ) ),
+            'categories' => array( 'label' => 'Kategoriler', 'url' => home_url( '/?cat=1' ) ),
+            'tags'       => array( 'label' => 'Etiketler', 'url' => home_url( '/?tag=' ) ),
+            'comments'   => array( 'label' => 'Yorumlar', 'url' => home_url( '/#comments' ) ),
+            'admin'      => array( 'label' => 'Admin arayüzü', 'url' => admin_url() ),
+            'profile'    => array( 'label' => 'Profilim', 'url' => admin_url( 'profile.php' ) ),
+        ),
+        'admin' => array(
+            'dashboard'    => array( 'label' => 'Admin ana sayfa', 'url' => admin_url() ),
+            'site'         => array( 'label' => 'Web sitesi', 'url' => home_url( '/' ) ),
+            'posts'        => array( 'label' => 'Yazılar', 'url' => admin_url( 'edit.php' ) ),
+            'add_post'     => array( 'label' => 'Yeni yazı', 'url' => admin_url( 'post-new.php' ) ),
+            'media'        => array( 'label' => 'Medya', 'url' => admin_url( 'upload.php' ) ),
+            'pages'        => array( 'label' => 'Sayfalar', 'url' => admin_url( 'edit.php?post_type=page' ) ),
+            'comments'     => array( 'label' => 'Yorumlar', 'url' => admin_url( 'edit-comments.php' ) ),
+            'appearance'   => array( 'label' => 'Görünüm', 'url' => admin_url( 'themes.php' ) ),
+            'themes'       => array( 'label' => 'Temalar', 'url' => admin_url( 'themes.php' ) ),
+            'theme_custom' => array( 'label' => 'Tema özelleştirme', 'url' => admin_url( 'customize.php' ) ),
+            'plugins'      => array( 'label' => 'Eklentiler', 'url' => admin_url( 'plugins.php' ) ),
+            'users'        => array( 'label' => 'Kullanıcılar', 'url' => admin_url( 'users.php' ) ),
+            'tools'        => array( 'label' => 'Araçlar', 'url' => admin_url( 'tools.php' ) ),
+            'settings'     => array( 'label' => 'Ayarlar', 'url' => admin_url( 'options-general.php' ) ),
+            'redirect'     => array( 'label' => 'Yönlendirme', 'url' => admin_url( 'options-general.php?page=rb33-redirect' ) ),
+            'mcp'          => array( 'label' => 'MCP bağlantısı', 'url' => admin_url( 'options-general.php?page=rbarut33-system' ) ),
+            'menu_manager' => array( 'label' => 'Yatay Menü Yönetimi', 'url' => admin_url( 'options-general.php?page=rb33-horizontal-menu' ) ),
+            'profile'      => array( 'label' => 'Profilim', 'url' => admin_url( 'profile.php' ) ),
+        ),
+    );
+}
+
+function rb33_horizontal_menu_orders( $panel ) {
+    $all = get_option( 'rb33_horizontal_menu_orders', array() );
+    return isset( $all[ $panel ] ) && is_array( $all[ $panel ] ) ? $all[ $panel ] : array();
+}
+
+function rb33_horizontal_menu_ordered_items( $panel ) {
+    $catalog = rb33_horizontal_menu_catalog();
+    $options = $catalog[ $panel ] ?? array();
+    $orders = rb33_horizontal_menu_orders( $panel );
+    $selected = array();
+    foreach ( $options as $key => $item ) {
+        $number = isset( $orders[ $key ] ) ? absint( $orders[ $key ] ) : 0;
+        if ( $number > 0 ) {
+            $item['key'] = $key;
+            $item['order'] = $number;
+            $selected[] = $item;
+        }
+    }
+    usort( $selected, function ( $a, $b ) {
+        if ( $a['order'] === $b['order'] ) { return strcmp( $a['label'], $b['label'] ); }
+        return $a['order'] <=> $b['order'];
+    } );
+    return $selected;
 }
 
 add_action( 'admin_menu', function () {
-    add_options_page(
-        'Yatay Menü Yönetimi',
-        'Yatay Menü Yönetimi',
-        'manage_options',
-        'rb33-horizontal-menu',
-        'rb33_horizontal_menu_settings_page'
-    );
+    add_options_page( 'Yatay Menü Yönetimi', 'Yatay Menü Yönetimi', 'manage_options', 'rb33-horizontal-menu', 'rb33_horizontal_menu_settings_page' );
 
-    /* Hesap bağlantısı sol dikey menünün en altına alınır. */
-    add_menu_page(
-        'Hesap ve Çıkış',
-        'Hesap',
-        'read',
-        'profile.php',
-        '',
-        'dashicons-admin-users',
-        999
-    );
+    /* Hesap ve çıkış sol dikey menünün en altındadır. */
+    add_menu_page( 'Hesap ve Çıkış', 'Hesap', 'read', 'profile.php', '', 'dashicons-admin-users', 999 );
     remove_submenu_page( 'users.php', 'profile.php' );
-    /* Alt menüye doğrudan güvenli WordPress çıkış adresi eklenir. */
     global $submenu;
     if ( ! isset( $submenu['profile.php'] ) ) { $submenu['profile.php'] = array(); }
     $submenu['profile.php'][] = array( 'Çıkış yap', 'read', wp_logout_url( admin_url() ) );
 }, 9999 );
 
 add_action( 'admin_bar_menu', function ( $bar ) {
-    /* Profil yalnızca yönetim ekranında sağ üstten kaldırılır; sol menüde Hesap altında yer alır. */
-    if ( is_admin() ) { $bar->remove_node( 'my-account' ); }
-
-    $items = rb33_horizontal_menu_items();
-    if ( ! current_user_can( 'manage_options' ) || empty( $items ) ) { return; }
-
-    $bar->add_node( array(
-        'id'    => 'rb33-horizontal-shortcuts',
-        'title' => '<span class="ab-icon dashicons dashicons-menu" aria-hidden="true"></span><span class="ab-label">Kısayollar</span>',
-        'href'  => admin_url( 'options-general.php?page=rb33-horizontal-menu' ),
-        'meta'  => array( 'class' => 'rb33-horizontal-shortcuts' ),
-    ) );
-
-    foreach ( $items as $index => $item ) {
-        if ( empty( $item['label'] ) || empty( $item['url'] ) ) { continue; }
+    if ( is_admin() ) {
+        $bar->remove_node( 'my-account' );
         $bar->add_node( array(
-            'id'     => 'rb33-horizontal-link-' . (int) $index,
-            'parent' => 'rb33-horizontal-shortcuts',
-            'title'  => esc_html( $item['label'] ),
-            'href'   => esc_url( $item['url'] ),
-            'meta'   => array( 'class' => 'rb33-horizontal-link' ),
+            'id' => 'rb33-admin-panel',
+            'title' => '<span class="ab-icon dashicons dashicons-dashboard" aria-hidden="true"></span><span class="ab-label">Admin paneli</span>',
+            'href' => admin_url(),
         ) );
+        foreach ( rb33_horizontal_menu_ordered_items( 'admin' ) as $item ) {
+            $bar->add_node( array(
+                'id' => 'rb33-admin-' . sanitize_key( $item['key'] ),
+                'parent' => 'rb33-admin-panel',
+                'title' => esc_html( $item['label'] ),
+                'href' => esc_url( $item['url'] ),
+            ) );
+        }
+    } elseif ( is_user_logged_in() && current_user_can( 'manage_options' ) ) {
+        $bar->add_node( array(
+            'id' => 'rb33-web-panel',
+            'title' => '<span class="ab-icon dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><span class="ab-label">Web paneli</span>',
+            'href' => home_url( '/' ),
+        ) );
+        foreach ( rb33_horizontal_menu_ordered_items( 'web' ) as $item ) {
+            $bar->add_node( array(
+                'id' => 'rb33-web-' . sanitize_key( $item['key'] ),
+                'parent' => 'rb33-web-panel',
+                'title' => esc_html( $item['label'] ),
+                'href' => esc_url( $item['url'] ),
+            ) );
+        }
     }
 }, 1000 );
 
 function rb33_horizontal_menu_save() {
-    if ( ! current_user_can( 'manage_options' ) ) {
-        wp_die( 'Bu işlem için yetkiniz yok.', 'Yetki gerekli', array( 'response' => 403 ) );
-    }
+    if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Bu işlem için yetkiniz yok.', 'Yetki gerekli', array( 'response' => 403 ) ); }
     check_admin_referer( 'rb33_horizontal_menu_save' );
+    $catalog = rb33_horizontal_menu_catalog();
+    $saved = array( 'web' => array(), 'admin' => array() );
 
-    $raw = isset( $_POST['rb33_menu'] ) && is_array( $_POST['rb33_menu'] )
-        ? wp_unslash( $_POST['rb33_menu'] )
-        : array();
-    $clean = array();
-
-    foreach ( $raw as $item ) {
-        if ( ! is_array( $item ) ) { continue; }
-        $label = sanitize_text_field( $item['label'] ?? '' );
-        $url   = esc_url_raw( trim( (string) ( $item['url'] ?? '' ) ), array( 'http', 'https' ) );
-        if ( $label === '' || $url === '' ) { continue; }
-        $scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
-        if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) { continue; }
-        $clean[] = array( 'label' => $label, 'url' => $url );
+    foreach ( array( 'web', 'admin' ) as $panel ) {
+        $raw = isset( $_POST[ 'rb33_' . $panel ] ) && is_array( $_POST[ 'rb33_' . $panel ] ) ? wp_unslash( $_POST[ 'rb33_' . $panel ] ) : array();
+        foreach ( $catalog[ $panel ] as $key => $item ) {
+            $number = isset( $raw[ $key ] ) ? absint( $raw[ $key ] ) : 0;
+            if ( $number > 0 ) { $saved[ $panel ][ $key ] = min( 999, $number ); }
+        }
     }
-
-    update_option( 'rb33_horizontal_menu_items', array_values( $clean ), false );
+    update_option( 'rb33_horizontal_menu_orders', $saved, false );
     wp_safe_redirect( add_query_arg( array( 'page' => 'rb33-horizontal-menu', 'updated' => '1' ), admin_url( 'options-general.php' ) ) );
     exit;
 }
 add_action( 'admin_post_rb33_horizontal_menu_save', 'rb33_horizontal_menu_save' );
 
+function rb33_horizontal_menu_render_panel( $panel, $title, $description ) {
+    $catalog = rb33_horizontal_menu_catalog()[ $panel ];
+    $orders = rb33_horizontal_menu_orders( $panel );
+    echo '<section class="rb33-menu-order-panel"><h2>' . esc_html( $title ) . '</h2><p>' . esc_html( $description ) . '</p>';
+    echo '<table class="widefat striped"><thead><tr><th>Sayfa / bağlantı seçeneği</th><th style="width:180px">Görünme sırası</th></tr></thead><tbody>';
+    foreach ( $catalog as $key => $item ) {
+        $value = isset( $orders[ $key ] ) ? absint( $orders[ $key ] ) : '';
+        echo '<tr><td><strong>' . esc_html( $item['label'] ) . '</strong><br><code>' . esc_html( $item['url'] ) . '</code></td>';
+        echo '<td><input type="number" min="0" max="999" step="1" name="rb33_' . esc_attr( $panel ) . '[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '" placeholder="0 = gizli" /></td></tr>';
+    }
+    echo '</tbody></table><p class="description">0 veya boş: gizli. 1, 2, 3…: soldan sağa bu sırayla görünür. Aynı numara verilirse adlarına göre sıralanır.</p></section>';
+}
+
 function rb33_horizontal_menu_settings_page() {
     if ( ! current_user_can( 'manage_options' ) ) { return; }
-    $items = rb33_horizontal_menu_items();
     ?>
     <div class="wrap rb33-horizontal-menu-wrap">
       <h1>Yatay Menü Yönetimi</h1>
-      <p>Üst yatay yönetim çubuğunda görünmesini istediğiniz sayfaların bağlantılarını buradan kendiniz ekleyin. Liste başlangıçta boştur; sizin eklemediğiniz hiçbir sayfa bağlantısı otomatik olarak eklenmez.</p>
-      <?php if ( isset( $_GET['updated'] ) ) : ?>
-        <div class="notice notice-success is-dismissible"><p>Yatay menü ayarları kaydedildi.</p></div>
-      <?php endif; ?>
-      <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="rb33-horizontal-menu-form">
-        <input type="hidden" name="action" value="rb33_horizontal_menu_save">
-        <?php wp_nonce_field( 'rb33_horizontal_menu_save' ); ?>
-        <div class="rb33-horizontal-menu-panel">
-          <h2>Menü bağlantıları ve görünme sırası</h2>
-          <p>Her satıra bir sayfa adı ve tam bağlantı adresi girin. Satırları yukarı/aşağı taşıyarak üst menüdeki sıralamayı belirleyin.</p>
-          <div id="rb33-horizontal-menu-rows">
-            <?php foreach ( $items as $i => $item ) : ?>
-              <div class="rb33-horizontal-menu-row">
-                <label><span>Görünen ad</span><input type="text" name="rb33_menu[<?php echo (int) $i; ?>][label]" value="<?php echo esc_attr( $item['label'] ?? '' ); ?>" placeholder="Örn. Tema ayarları"></label>
-                <label><span>Sayfa bağlantısı</span><input type="url" name="rb33_menu[<?php echo (int) $i; ?>][url]" value="<?php echo esc_attr( $item['url'] ?? '' ); ?>" placeholder="https://..."></label>
-                <div class="rb33-horizontal-menu-actions">
-                  <button type="button" class="button rb33-row-up" aria-label="Yukarı taşı">↑</button>
-                  <button type="button" class="button rb33-row-down" aria-label="Aşağı taşı">↓</button>
-                  <button type="button" class="button rb33-row-remove">Kaldır</button>
-                </div>
-              </div>
-            <?php endforeach; ?>
-          </div>
-          <button type="button" class="button" id="rb33-horizontal-menu-add">+ Bağlantı ekle</button>
-        </div>
-        <?php submit_button( 'Menü sırasını kaydet' ); ?>
+      <p>İki üst paneli ayrı ayrı düzenleyin. Bağlantı eklemek için adres yazmanız gerekmez; hazır seçeneklerden istediğinize sıra numarası vermeniz yeterlidir.</p>
+      <?php if ( isset( $_GET['updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p>Menü sıraları kaydedildi.</p></div><?php endif; ?>
+      <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+        <input type="hidden" name="action" value="rb33_horizontal_menu_save"><?php wp_nonce_field( 'rb33_horizontal_menu_save' ); ?>
+        <?php rb33_horizontal_menu_render_panel( 'web', '1. Web paneli', 'Sitede, giriş yapmış yöneticiye görünen üst çubukta kullanılacak bağlantılar.' ); ?>
+        <?php rb33_horizontal_menu_render_panel( 'admin', '2. Admin paneli', 'WordPress yönetim ekranının üst çubuğunda kullanılacak bağlantılar.' ); ?>
+        <?php submit_button( 'Sıralamayı kaydet' ); ?>
       </form>
     </div>
-    <script>
-    (function(){
-      var list=document.getElementById('rb33-horizontal-menu-rows');
-      var add=document.getElementById('rb33-horizontal-menu-add');
-      if(!list||!add)return;
-      function renumber(){Array.prototype.forEach.call(list.children,function(row,i){row.querySelectorAll('input').forEach(function(input){input.name=input.name.replace(/rb33_menu\[\d+\]/,'rb33_menu['+i+']');});});}
-      function bind(row){
-        row.querySelector('.rb33-row-remove').addEventListener('click',function(){row.remove();renumber();});
-        row.querySelector('.rb33-row-up').addEventListener('click',function(){if(row.previousElementSibling){list.insertBefore(row,row.previousElementSibling);renumber();}});
-        row.querySelector('.rb33-row-down').addEventListener('click',function(){if(row.nextElementSibling){list.insertBefore(row.nextElementSibling,row);renumber();}});
-      }
-      Array.prototype.forEach.call(list.children,bind);
-      add.addEventListener('click',function(){
-        var i=list.children.length;
-        var row=document.createElement('div');row.className='rb33-horizontal-menu-row';
-        row.innerHTML='<label><span>Görünen ad</span><input type="text" name="rb33_menu['+i+'][label]" placeholder="Örn. Tema ayarları"></label><label><span>Sayfa bağlantısı</span><input type="url" name="rb33_menu['+i+'][url]" placeholder="https://..."></label><div class="rb33-horizontal-menu-actions"><button type="button" class="button rb33-row-up" aria-label="Yukarı taşı">↑</button><button type="button" class="button rb33-row-down" aria-label="Aşağı taşı">↓</button><button type="button" class="button rb33-row-remove">Kaldır</button></div>';
-        list.appendChild(row);bind(row);row.querySelector('input').focus();
-      });
-    })();
-    </script>
     <?php
 }
 
 add_action( 'admin_head', function () {
     echo '<style>
-    .rb33-horizontal-menu-wrap .rb33-horizontal-menu-panel{max-width:1050px;margin-top:20px;padding:20px;background:#fffaf0;border:1px solid #d2b48c}
-    .rb33-horizontal-menu-wrap .rb33-horizontal-menu-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(240px,2fr) auto;gap:12px;align-items:end;padding:14px 0;border-bottom:1px solid #e3d5c4}
-    .rb33-horizontal-menu-wrap .rb33-horizontal-menu-row label{display:flex;flex-direction:column;gap:6px;font-weight:600}
-    .rb33-horizontal-menu-wrap .rb33-horizontal-menu-row input{width:100%;min-height:38px}
-    .rb33-horizontal-menu-wrap .rb33-horizontal-menu-actions{display:flex;gap:5px;flex-wrap:wrap}
-    .rb33-horizontal-menu-wrap .rb33-horizontal-menu-actions .button{min-height:36px}
-    #rb33-horizontal-menu-add{margin-top:15px}
-    @media(max-width:782px){.rb33-horizontal-menu-wrap .rb33-horizontal-menu-row{grid-template-columns:1fr}.rb33-horizontal-menu-wrap .rb33-horizontal-menu-actions{justify-content:flex-start}}
+    .rb33-horizontal-menu-wrap .rb33-menu-order-panel{max-width:1100px;margin:22px 0;padding:18px;background:#fffaf0;border:1px solid #d2b48c}
+    .rb33-horizontal-menu-wrap .rb33-menu-order-panel h2{margin-top:0;color:#800020}
+    .rb33-horizontal-menu-wrap .rb33-menu-order-panel td{vertical-align:middle;padding:10px}
+    .rb33-horizontal-menu-wrap .rb33-menu-order-panel td code{white-space:normal;overflow-wrap:anywhere}
+    .rb33-horizontal-menu-wrap .rb33-menu-order-panel input[type=number]{width:100%;max-width:130px;min-height:38px}
+    @media(max-width:782px){.rb33-horizontal-menu-wrap .rb33-menu-order-panel{padding:10px}.rb33-horizontal-menu-wrap .rb33-menu-order-panel th:last-child{width:105px!important}}
     </style>';
 }, 100 );
+
+/* Dikey yönetim menüsü ilk kullanımda simge modunda açılır; WordPress'in kendi aç/kapat düğmesi tercihi saklar. */
+add_action( 'admin_footer', function () {
+    ?>
+    <script>
+    (function(){
+      if(!document.body || !window.getUserSetting || !window.setUserSetting)return;
+      var saved=window.getUserSetting('mfold');
+      if(saved===undefined || saved===null || saved===''){
+        document.body.classList.add('folded');
+        window.setUserSetting('mfold','f');
+      }
+    })();
+    </script>
+    <?php
+}, 1 );
