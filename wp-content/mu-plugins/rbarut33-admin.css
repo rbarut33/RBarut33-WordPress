@@ -125,3 +125,49 @@ body.show-upload-view .upload-theme, body.show-upload-view .upload-plugin { disp
   .form-table td, .form-table th { display:block; width:auto; padding-left:12px; padding-right:12px; }
   .wrap input[type=text], .wrap input[type=url], .wrap input[type=email], .wrap select, .wrap textarea { max-width:100%; box-sizing:border-box; }
 }
+
+/* Kurulum ekranının aynı kompozisyonu: bordo dış zemin, krem ana panel, bordo üst şerit. */
+body.wp-admin,
+body.wp-admin #wpcontent,
+body.wp-admin #wpbody,
+body.wp-admin #wpbody-content,
+body.wp-admin #wpfooter{background:#800020!important;color:#3e2723!important}
+body.wp-admin #wpbody-content > .wrap{
+  width:min(94%,1180px)!important;
+  max-width:none!important;
+  margin:20px auto 28px!important;
+  padding:30px 32px 38px!important;
+  box-sizing:border-box!important;
+  background:#faf3e0!important;
+  border:1px solid #d2b48c!important;
+  border-top:9px solid #800020!important;
+  border-radius:0!important;
+  box-shadow:0 15px 40px rgba(62,39,35,.28)!important;
+}
+body.wp-admin #wpfooter{color:#fff!important;padding:12px 20px!important}
+body.wp-admin #wpfooter a{color:#f2d29a!important}
+body.wp-admin .wrap .postbox,
+body.wp-admin .wrap .stuffbox,
+body.wp-admin .wrap .card,
+body.wp-admin .wrap .notice,
+body.wp-admin .wrap .wp-filter,
+body.wp-admin .wrap .widefat,
+body.wp-admin .wrap .form-table,
+body.wp-admin .wrap .upload-plugin,
+body.wp-admin .wrap .upload-theme,
+body.wp-admin .wrap #dashboard-widgets .postbox{
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body.wp-admin .wrap .postbox-header{background:#faf3e0!important;border-bottom:1px solid #d2b48c!important}
+body.wp-admin .wrap .notice{background:#fffaf0!important;border-left:4px solid #800020!important}
+body.wp-admin .wrap h1{font-size:clamp(25px,4vw,38px)!important;margin-top:0!important}
+body.wp-admin .wrap h1,
+body.wp-admin .wrap h2,
+body.wp-admin .wrap h3{color:#800020!important}
+body.wp-admin .wrap input,
+body.wp-admin .wrap select,
+body.wp-admin .wrap textarea{border-radius:0!important;background:#fffdf6!important;color:#1f1f1f!important}
+@media screen and (max-width:782px){
+  body.wp-admin #wpbody-content > .wrap{width:calc(100% - 20px)!important;margin:10px auto 20px!important;padding:24px 16px 28px!important}
+}
