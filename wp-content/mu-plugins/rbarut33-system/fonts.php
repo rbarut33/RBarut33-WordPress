@@ -46,7 +46,7 @@ function rb33_fonts_remote_catalog($api_key, $provider) {
 }
 
 function rb33_fonts_admin_menu() {
-    add_theme_page('Yazı Tipleri', 'Yazı Tipleri', 'manage_options', 'rb33-fonts', 'rb33_fonts_admin_page');
+    add_theme_page('Font', 'Font', 'manage_options', 'rb33-fonts', 'rb33_fonts_admin_page');
 }
 add_action('admin_menu', 'rb33_fonts_admin_menu', 30);
 
@@ -174,7 +174,7 @@ function rb33_fonts_admin_page() {
         $catalog = rb33_fonts_remote_catalog($api_key, $source);
     }
     $search = isset($_GET['font_search']) ? sanitize_text_field(wp_unslash($_GET['font_search'])) : '';
-    echo '<div class="wrap rb33-fonts-wrap"><h1>Yazı Tipleri</h1><p>Platform seçin; platformun kataloğundaki yazı tiplerini dil desteğine göre filtreleyin. Türkçe içerikler için <strong>Latin Extended (latin-ext)</strong> desteği aranır.</p>';
+    echo '<div class="wrap rb33-fonts-wrap"><h1>Font</h1><p>Platform seçin; platformun kataloğundaki yazı tiplerini dil desteğine göre filtreleyin. Türkçe içerikler için <strong>Latin Extended (latin-ext)</strong> desteği aranır.</p>';
     if ($notice === 'uploaded') echo '<div class="notice notice-success"><p>Yazı tipi dosyası yüklendi.</p></div>';
     if ($notice === 'error') echo '<div class="notice notice-error"><p>Yazı tipi yüklenemedi. WOFF, WOFF2, TTF veya OTF dosyası kullanın.</p></div>';
     if ($notice === 'missing') echo '<div class="notice notice-warning"><p>Önce yazı tipi dosyası seçin.</p></div>';
