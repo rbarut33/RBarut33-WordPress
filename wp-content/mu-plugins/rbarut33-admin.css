@@ -171,3 +171,15 @@ body.wp-admin .wrap textarea{border-radius:0!important;background:#fffdf6!import
 @media screen and (max-width:782px){
   body.wp-admin #wpbody-content > .wrap{width:calc(100% - 20px)!important;margin:10px auto 20px!important;padding:24px 16px 28px!important}
 }
+
+/* wp-admin/install.php kurulum sihirbazı da kurulum.php ile aynı panel dilini kullansın. */
+body.wp-core-ui:not(.wp-admin):not(.login){background:#800020!important;color:#3e2723!important;font-family:"Times New Roman",Times,serif}
+body.wp-core-ui:not(.wp-admin):not(.login) #setup,
+body.wp-core-ui:not(.wp-admin):not(.login) #setup-content{
+  background:#faf3e0!important;border:1px solid #d2b48c!important;border-top:9px solid #800020!important;border-radius:0!important;box-shadow:0 15px 40px rgba(62,39,35,.28)!important;padding:30px!important
+}
+body.wp-core-ui:not(.wp-admin):not(.login) input,
+body.wp-core-ui:not(.wp-admin):not(.login) select,
+body.wp-core-ui:not(.wp-admin):not(.login) button{border-radius:0!important}
+body.wp-core-ui:not(.wp-admin):not(.login) .button-primary{background:#800020!important;border:0!important;color:#fff!important}
+body.wp-core-ui:not(.wp-admin):not(.login) .button-primary:hover{background:#006400!important;color:#fff!important}
