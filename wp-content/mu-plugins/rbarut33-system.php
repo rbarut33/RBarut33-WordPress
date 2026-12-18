@@ -230,7 +230,6 @@ function rbarut33_status_admin_bar($bar) {
     } elseif (get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres')) {
         $bar->add_node(array('id' => 'rb33-status-redirect', 'title' => '<span class="rb33-status-icon" title="Yönlendirme açık" aria-label="Yönlendirme açık">↪</span>', 'href' => admin_url('customize.php'), 'meta' => array('title' => 'Yönlendirme açık')));
     }
-    $bar->add_node(array('id' => 'rb33-design-shortcut', 'title' => '<span class="rb33-status-icon" title="RBarut33 Tasarım" aria-label="RBarut33 Tasarım">✦</span>', 'href' => admin_url('options-general.php?page=rbarut33-system'), 'meta' => array('title' => 'RBarut33 Tasarım ayarları')));
 }
 add_action('admin_bar_menu', 'rbarut33_status_admin_bar', 90);
 
