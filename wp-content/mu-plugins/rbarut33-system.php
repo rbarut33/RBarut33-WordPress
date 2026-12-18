@@ -345,6 +345,8 @@ function rbarut33_mcp_permissions_array($value) {
     $items = array_map(function ($item) { return trim((string) $item); }, (array) $items);
     return array_values(array_intersect(array_keys(rbarut33_mcp_permission_catalog()), $items));
 }
+require_once __DIR__ . '/rbarut33-system/mcp-oauth.php';
+
 function rbarut33_mcp_permission_allowed($permission) {
     $current = rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']);
     $oauth = $GLOBALS['rbarut33_mcp_oauth_auth'] ?? false;
@@ -357,7 +359,7 @@ function rbarut33_mcp_authenticate(WP_REST_Request $request) {
     $header = (string) $request->get_header('authorization');
     $token = (string) $request->get_header('x-rbarut33-mcp-token');
     if (!$token && stripos($header, 'Bearer ') === 0) $token = trim(substr($header, 7));
-    $oauth = function_exists('rbarut33_oauth_authenticate_token') ? rbarut33_oauth_authenticate_token($token) : false;
+    $oauth = rbarut33_oauth_authenticate_token($token);
     if ($oauth) {
         $GLOBALS['rbarut33_mcp_oauth_auth'] = $oauth;
         return true;
@@ -368,6 +370,7 @@ function rbarut33_mcp_authenticate(WP_REST_Request $request) {
     }
     return new WP_Error('mcp_forbidden', 'Geçerli MCP erişim belirteci gerekli.', array('status' => 401));
 }
+
 function rbarut33_mcp_tools() {
     return array(
         'site_info' => array('title' => 'Site bilgilerini oku', 'permission' => 'site.read', 'description' => 'RBarut33 sitesinin adı, adresi ve açıklamasını döndürür.', 'inputSchema' => array('type' => 'object', 'properties' => array())),
@@ -404,26 +407,44 @@ function rbarut33_mcp_call_tool($name, $args) {
     return new WP_Error('mcp_unknown_tool', 'Bilinmeyen MCP aracı.');
 }
 function rbarut33_mcp_endpoint(WP_REST_Request $request) {
-    $auth = rbarut33_mcp_authenticate($request);
-    if (is_wp_error($auth)) return $auth;
     $body = json_decode((string) $request->get_body(), true);
     if (!is_array($body)) return rbarut33_mcp_error(null, -32700, 'Geçerli JSON gönderilmedi.');
     $id = $body['id'] ?? null;
     $method = (string) ($body['method'] ?? '');
     $params = is_array($body['params'] ?? null) ? $body['params'] : array();
-    if ($method === 'initialize') return rbarut33_mcp_result($id, array('protocolVersion' => '2025-11-25', 'capabilities' => array('tools' => array()), 'serverInfo' => array('name' => 'RBarut33 MCP', 'version' => '1.0.0')));
+
+    // MCP keşfi ve araç listesi kimlik doğrulamasından önce yapılır; araçların kendisi OAuth ile korunur.
+    if ($method === 'initialize') return rbarut33_mcp_result($id, array(
+        'protocolVersion' => '2025-11-25',
+        'capabilities' => array('tools' => array('listChanged' => false)),
+        'serverInfo' => array('name' => 'RBarut33 MCP', 'version' => '1.1.0')
+    ));
     if ($method === 'notifications/initialized') return new WP_REST_Response(null, 202);
     if ($method === 'ping') return rbarut33_mcp_result($id, array());
     if ($method === 'tools/list') {
         $tools = array();
-        foreach (rbarut33_mcp_tools() as $name => $tool) if (rbarut33_mcp_permission_allowed($tool['permission'])) $tools[] = array('name' => $name, 'title' => $tool['title'], 'description' => $tool['description'], 'inputSchema' => $tool['inputSchema']);
+        foreach (rbarut33_mcp_tools() as $name => $tool) {
+            if (!rbarut33_mcp_permission_allowed($tool['permission'])) continue;
+            $tools[] = array(
+                'name' => $name, 'title' => $tool['title'], 'description' => $tool['description'],
+                'inputSchema' => $tool['inputSchema'],
+                'securitySchemes' => array(array('type' => 'oauth2', 'scopes' => array($tool['permission'])))
+            );
+        }
         return rbarut33_mcp_result($id, array('tools' => $tools));
+    }
+
+    $auth = rbarut33_mcp_authenticate($request);
+    if (is_wp_error($auth)) {
+        $response = new WP_REST_Response(array('error' => $auth->get_error_code(), 'message' => $auth->get_error_message()), 401);
+        $response->header('WWW-Authenticate', 'Bearer resource_metadata="' . home_url('/.well-known/oauth-protected-resource') . '", scope="site.read content.read"');
+        return $response;
     }
     if ($method === 'tools/call') {
         $name = sanitize_key($params['name'] ?? '');
         $tools = rbarut33_mcp_tools();
         if (!isset($tools[$name])) return rbarut33_mcp_error($id, -32602, 'Bu MCP aracı bulunamadı veya etkin değil.');
-        if (!rbarut33_mcp_permission_allowed($tools[$name]['permission'])) return rbarut33_mcp_error($id, -32003, 'Bu araç için WordPress Yapay zekâ MCP ayarlarında yetki verilmemiş.');
+        if (!rbarut33_mcp_permission_allowed($tools[$name]['permission'])) return rbarut33_mcp_error($id, -32003, 'Bu araç için MCP ayarlarında yetki verilmemiş.');
         $value = rbarut33_mcp_call_tool($name, is_array($params['arguments'] ?? null) ? $params['arguments'] : array());
         if (is_wp_error($value)) return rbarut33_mcp_error($id, -32602, $value->get_error_message());
         return rbarut33_mcp_result($id, array('content' => array(array('type' => 'text', 'text' => wp_json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))), 'structuredContent' => $value, 'isError' => false));
@@ -431,7 +452,10 @@ function rbarut33_mcp_endpoint(WP_REST_Request $request) {
     return rbarut33_mcp_error($id, -32601, 'MCP yöntemi desteklenmiyor.');
 }
 add_action('rest_api_init', function () {
-    register_rest_route('rbarut33/v1', '/mcp', array('methods' => 'POST', 'callback' => 'rbarut33_mcp_endpoint', 'permission_callback' => '__return_true'));
+    register_rest_route('rbarut33/v1', '/mcp', array(
+        array('methods' => 'POST', 'callback' => 'rbarut33_mcp_endpoint', 'permission_callback' => '__return_true'),
+        array('methods' => 'GET', 'callback' => function () { return new WP_REST_Response(null, 405); }, 'permission_callback' => '__return_true')
+    ));
 });
 
 function rbarut33_system_settings_page() {
