@@ -10,7 +10,7 @@ add_action('admin_head-themes.php', function () {
     if (!current_user_can('install_themes')) return;
     $upload_url = esc_url(admin_url('themes.php?page=rb33-theme-upload'));
     echo '<style>.rb33-theme-upload-title{display:inline-flex;align-items:center;min-height:30px;margin:0 0 0 8px;padding:0 12px;background:#800020;border:1px solid #800020;border-radius:3px;color:#fff;text-decoration:none;font-weight:600;vertical-align:middle}.rb33-theme-upload-title:hover{background:#006400;border-color:#006400;color:#fff}</style>';
-    echo '<script>(function(){function add(){var h=document.querySelector(".wrap h1");if(!h||h.querySelector(".rb33-theme-upload-title"))return;var a=document.createElement("a");a.className="rb33-theme-upload-title";a.href="' . $upload_url . '";a.textContent="Tema Yükle";h.appendChild(a);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script>';
+    echo '<script>(function(){function add(){var h=document.querySelector(".wrap h1");if(!h||h.querySelector(".rb33-theme-upload-title"))return;var a=document.createElement("a");a.className="rb33-theme-upload-title";a.href="' . $upload_url . '";a.textContent="Yükle";h.appendChild(a);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script>';
 });
 
 function rb33_add_menu() {
@@ -151,7 +151,7 @@ function rb33_add_page() {
     if (!in_array($platform, $allowed_platforms, true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
     $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : 'all';
-    $heading = $upload_only ? ($is_theme ? 'Tema Yükle' : 'Eklenti Yükle') : ($is_theme ? 'Tema Ekle' : 'Eklenti Ekle');
+    $heading = $upload_only ? 'Yükle' : 'Ekle';
     if ($upload_only) {
         $results = array();
     } elseif ($platform === 'wordpress') {
@@ -177,7 +177,7 @@ function rb33_add_page() {
     ?>
     <div class="wrap rb33-add-wrap">
       <h1><?php echo esc_html($heading); ?></h1>
-      <p class="description"><?php echo $upload_only ? 'ZIP biçimindeki tema paketini seçerek doğrudan kurabilirsiniz.' : ($is_theme ? 'Platformu seçin; temalar aşağıda listelensin.' : 'Platformu seçin; eklentiler aşağıda listelensin.'); ?></p>
+      <p class="description"><?php echo $upload_only ? 'ZIP dosyasını seçerek yükleyebilirsiniz.' : ($is_theme ? 'Platformu seçin; temalar aşağıda listelensin.' : 'Platformu seçin; eklentiler aşağıda listelensin.'); ?></p>
       <?php if (!$upload_only) : ?><form method="get" class="rb33-add-search">
         <input type="hidden" name="page" value="<?php echo esc_attr($page); ?>">
         <?php if (!empty($_GET['embedded'])) : ?><input type="hidden" name="embedded" value="1"><?php endif; ?>
