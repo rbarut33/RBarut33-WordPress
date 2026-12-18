@@ -688,3 +688,72 @@ html.wp-toolbar{padding-top:46px!important}
     padding:0 6px!important;
   }
 }
+
+
+/* Profil açılır penceresi: ekran sınırları içinde, sağa hizalı ve taşmasız. */
+#wpadminbar #wp-admin-bar-my-account {
+  position:relative!important;
+}
+#wpadminbar #wp-admin-bar-my-account > .ab-sub-wrapper,
+#wpadminbar #wp-admin-bar-my-account > .ab-sub-wrapper > #wp-admin-bar-user-actions {
+  box-sizing:border-box!important;
+  width:280px!important;
+  min-width:0!important;
+  max-width:calc(100vw - 24px)!important;
+}
+#wpadminbar #wp-admin-bar-my-account > .ab-sub-wrapper {
+  position:absolute!important;
+  top:100%!important;
+  right:0!important;
+  left:auto!important;
+  margin:0!important;
+  transform:none!important;
+  overflow:hidden!important;
+  border-radius:0 0 8px 8px!important;
+  z-index:100100!important;
+}
+#wpadminbar #wp-admin-bar-my-account #wp-admin-bar-user-info,
+#wpadminbar #wp-admin-bar-my-account #wp-admin-bar-user-actions {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+}
+#wpadminbar #wp-admin-bar-my-account #wp-admin-bar-user-info > .ab-item,
+#wpadminbar #wp-admin-bar-my-account #wp-admin-bar-user-actions > .ab-item {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+#wpadminbar #wp-admin-bar-my-account #wp-admin-bar-user-info img.avatar {
+  max-width:64px!important;
+  height:auto!important;
+  flex:0 0 auto!important;
+}
+@media screen and (max-width:782px) {
+  #wpadminbar.mobile #wp-admin-bar-my-account {
+    position:relative!important;
+    margin-left:auto!important;
+  }
+  #wpadminbar.mobile #wp-admin-bar-my-account > .ab-sub-wrapper {
+    position:absolute!important;
+    top:100%!important;
+    right:4px!important;
+    left:auto!important;
+    width:min(280px, calc(100vw - 16px))!important;
+    min-width:0!important;
+    max-width:calc(100vw - 16px)!important;
+    max-height:calc(100vh - 56px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+  }
+  #wpadminbar.mobile #wp-admin-bar-my-account #wp-admin-bar-user-actions,
+  #wpadminbar.mobile #wp-admin-bar-my-account #wp-admin-bar-user-info {
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+}
