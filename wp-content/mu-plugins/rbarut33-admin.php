@@ -40,16 +40,7 @@ add_filter( 'auto_update_theme', function ( $update, $item = null ) {
     if ( is_object( $item ) && isset( $item->theme ) && 'rbarut33' === $item->theme ) { return false; }
     return true;
 }, 10, 2 );
-/* ---------------------------------------------------------------- Yükle / Ekle ayrı ---------- */
-/* "Yükle": dosya yükleme alanı doğrudan açılır. "Ekle": WordPress kataloğu; yalnızca arama çubuğu, öneri/reklam listesi yok. */
-add_action( 'admin_menu', function () {
-    if ( current_user_can( 'install_themes' ) ) {
-        add_submenu_page( 'themes.php', 'Tema yükle', 'Tema yükle', 'install_themes', 'theme-install.php?tab=upload' );
-    }
-    if ( current_user_can( 'install_plugins' ) ) {
-        add_submenu_page( 'plugins.php', 'Eklenti yükle', 'Eklenti yükle', 'install_plugins', 'plugin-install.php?tab=upload' );
-    }
-}, 99 );
+/* WordPress'in kendi Görünüm > Temalar ve Eklentiler > Yeni ekle menüleri kullanılır. */
 
 /* Kurulumda tema seçilmediyse boş/kırık tema kartı yerine açık yönlendirme göster. */
 add_action( 'admin_notices', function () {
