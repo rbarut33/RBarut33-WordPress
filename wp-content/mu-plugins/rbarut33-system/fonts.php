@@ -148,12 +148,22 @@ function rb33_fonts_save() {
 }
 add_action('admin_post_rb33_font_save', 'rb33_fonts_save');
 
+function rb33_fonts_save_catalog_key() {
+    if (!current_user_can('manage_options')) wp_die('Bu işlem için yetkiniz bulunmuyor.');
+    check_admin_referer('rb33_font_catalog_key');
+    $key = isset($_POST['catalog_key']) ? sanitize_text_field(wp_unslash($_POST['catalog_key'])) : '';
+    if ($key !== '') update_option('rb33_font_google_api_key', $key);
+    wp_safe_redirect(admin_url('themes.php?page=rb33-fonts&font_platform=google')); exit;
+}
+add_action('admin_post_rb33_font_catalog_key', 'rb33_fonts_save_catalog_key');
+
+
 function rb33_fonts_admin_page() {
     if (!current_user_can('manage_options')) return;
     $fonts = rb33_fonts_list();
     $source = isset($_GET['font_platform']) && in_array(sanitize_key(wp_unslash($_GET['font_platform'])), array('google','bunny'), true) ? sanitize_key(wp_unslash($_GET['font_platform'])) : (string) get_option('rb33_font_source', 'local');
     $local = (string) get_option('rb33_font_local_file', '');
-    $api_key = isset($_GET['catalog_key']) ? sanitize_text_field(wp_unslash($_GET['catalog_key'])) : (string) get_option('rb33_font_google_api_key', '');
+    $api_key = (string) get_option('rb33_font_google_api_key', '');
     $family = (string) get_option('rb33_font_remote_family', '');
     $fontshare_css = (string) get_option('rb33_fontshare_css', '');
     $adobe_kit = (string) get_option('rb33_adobe_kit', '');
@@ -220,12 +230,11 @@ function rb33_fonts_admin_page() {
     echo '<label for="rb33-font-language">Dil desteği filtresi</label><select id="rb33-font-language" name="font_language"><option value="all" ' . selected($language, 'all', false) . '>Tüm diller</option><option value="tr" ' . selected($language, 'tr', false) . '>Türkçe (Latin Extended)</option></select>';
     echo '<p><button class="button button-primary">Platform ve yazı tipi tercihini kaydet</button></p></form></section>';
 
-    echo '<section class="rb33-font-panel"><h2>Platform kataloğunu getir</h2><p>Google Fonts ve Bunny Fonts aile listeleri Google Fonts metaverisi üzerinden alınır. API anahtarını bu alana girip “Kataloğu getir” düğmesini kullanın; katalog seçtiğiniz platform bölümünde açılır.</p><form method="get"><input type="hidden" name="page" value="rb33-fonts"><input type="hidden" name="font_platform" value="google"><input type="hidden" name="load_catalog" value="1"><label for="rb33-catalog-key">Google Fonts API anahtarı</label><input type="password" id="rb33-catalog-key" name="catalog_key" value="' . esc_attr($api_key) . '"><button class="button">Kataloğu getir</button></form>';
-    if (isset($_GET['load_catalog']) && isset($_GET['catalog_key'])) {
-        $temp_catalog = rb33_fonts_remote_catalog(sanitize_text_field(wp_unslash($_GET['catalog_key'])), 'google');
-        if (is_wp_error($temp_catalog)) echo '<p>' . esc_html($temp_catalog->get_error_message()) . '</p>';
-        else echo '<p>' . esc_html(number_format_i18n(count($temp_catalog))) . ' yazı tipi ailesi bulundu. Anahtarı yukarıdaki platform formuna da kaydedin.</p>';
-    }
+    echo '<section class="rb33-font-panel"><h2>Platform kataloğunu getir</h2><p>Google Fonts ve Bunny Fonts aile listeleri Google Fonts metaverisi üzerinden alınır. API anahtarını kaydedin; ardından platform kataloğu seçtiğiniz yazı tipi bölümünde listelenir.</p><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+wp_nonce_field('rb33_font_catalog_key');
+echo '<input type="hidden" name="action" value="rb33_font_catalog_key"><label for="rb33-catalog-key">Google Fonts API anahtarı</label><input type="password" id="rb33-catalog-key" name="catalog_key" value="' . esc_attr($api_key) . '" autocomplete="off"><button class="button">API anahtarını kaydet ve kataloğu aç</button></form>';
+if (is_wp_error($catalog)) echo '<p class="description">' . esc_html($catalog->get_error_message()) . '</p>';
+';
     echo '</section>';
 
     echo '<section class="rb33-font-panel"><h2>Yazı tipi dosyası yükle</h2><p>Dosyalar yalnızca <code>wp-content/uploads/rbarut33-fonts/</code> klasörüne kaydedilir.</p><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">';
