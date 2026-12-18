@@ -27,6 +27,34 @@ function rb33_catalog_github_results($section, $platform, $query) {
     return $items;
 }
 
+/** WordPress.org dil paketlerini her tema/eklenti için ayrı sorgular ve önbelleğe alır. */
+function rb33_catalog_language_names($section, $slug, $version) {
+    if (!$slug || !$version) return array();
+    $type = $section === 'themes' ? 'themes' : 'plugins';
+    $key = 'rb33_catalog_lang_' . md5($type . '|' . $slug . '|' . $version);
+    $names = get_transient($key);
+    if (false !== $names) return $names;
+    if (!function_exists('translations_api')) {
+        $api_file = ABSPATH . 'wp-admin/includes/translation-install.php';
+        if (is_file($api_file)) require_once $api_file;
+    }
+    if (!function_exists('translations_api')) return array();
+    $result = translations_api($type, array('slug' => $slug, 'version' => $version));
+    $names = array();
+    if (!is_wp_error($result) && !empty($result['translations']) && is_array($result['translations'])) {
+        foreach ($result['translations'] as $translation) {
+            $native = isset($translation['native_name']) ? $translation['native_name'] : '';
+            $english = isset($translation['english_name']) ? $translation['english_name'] : '';
+            $code = isset($translation['language']) ? $translation['language'] : '';
+            $label = $native ?: ($english ?: $code);
+            if ($label !== '') $names[] = $label . ($code !== '' ? ' (' . $code . ')' : '');
+        }
+    }
+    $names = array_values(array_unique($names));
+    set_transient($key, $names, 12 * HOUR_IN_SECONDS);
+    return $names;
+}
+
 function rb33_catalog_wordpress_results($section, $query) {
     $args = array('browse' => 'popular', 'per_page' => 24);
     if (trim($query) !== '') {
@@ -83,6 +111,9 @@ function rb33_catalog_page() {
               $slug = isset($item->slug) ? $item->slug : '';
               $name = isset($item->name) ? $item->name : '';
               $description = isset($item->description) ? wp_strip_all_tags($item->description) : '';
+              $item_version = isset($item->version) ? (string) $item->version : '';
+              $language_names = rb33_catalog_language_names($section, $slug, $item_version);
+              $language_text = $language_names ? implode(', ', array_slice($language_names, 0, 8)) : 'WordPress.org dil paketi listesinde bilgi bulunamadı.';
               $image = '';
               $target = '';
               $install = '';
@@ -102,6 +133,7 @@ function rb33_catalog_page() {
                 <div class="rb33-catalog-item-body">
                   <h3><?php echo esc_html($name); ?></h3>
                   <p><?php echo esc_html(wp_trim_words($description, 24)); ?></p>
+                  <p class="rb33-catalog-languages"><strong>Dil desteği:</strong> <?php echo esc_html($language_text); ?></p>
                   <div class="rb33-catalog-item-actions">
                     <a class="button <?php echo !$is_theme ? 'thickbox' : ''; ?>" href="<?php echo esc_url($target); ?>" <?php echo $is_theme ? 'target="_blank" rel="noopener"' : ''; ?>>Ayrıntılar</a>
                     <a class="button button-primary" href="<?php echo esc_url($install); ?>">Kur</a>
@@ -119,6 +151,7 @@ function rb33_catalog_page() {
                 <div class="rb33-catalog-item-body">
                   <h3><?php echo esc_html($name); ?></h3>
                   <p><?php echo esc_html(wp_trim_words((string) $description, 24)); ?></p>
+                  <p class="rb33-catalog-languages"><strong>Dil desteği:</strong> Depo kaydında doğrulanmış dil paketi bilgisi bulunmuyor.</p>
                   <div class="rb33-catalog-item-actions"><a class="button button-primary" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener">Depoyu Aç</a></div>
                 </div>
               </article>
@@ -142,7 +175,7 @@ function rb33_catalog_page() {
       .rb33-catalog-item .rb33-catalog-placeholder{height:150px;display:flex;align-items:center;justify-content:center;background:#f2e5ca;color:#800020;font-weight:700}
       .rb33-catalog-item-body{display:flex;flex:1;flex-direction:column;padding:14px;gap:8px}
       .rb33-catalog-item h3{margin:0;color:#800020;font-size:17px}
-      .rb33-catalog-item p{margin:0;line-height:1.45}
+      .rb33-catalog-item p{margin:0;line-height:1.45}.rb33-catalog-item .rb33-catalog-languages{padding:8px;background:#f4ead5;border-left:3px solid #006400;font-size:12px;line-height:1.4;color:#3b3026}
       .rb33-catalog-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
       .rb33-catalog-item-actions .button-primary{background:#800020;border-color:#800020}
       .rb33-catalog-item-actions .button-primary:hover{background:#006400;border-color:#006400}
