@@ -277,3 +277,30 @@ body.wp-admin #wpfooter,
   #dashboard-widgets {grid-template-columns:minmax(0,1fr)!important;gap:10px}
   #dashboard-widgets .postbox-container {width:100%!important}
 }
+
+
+/* Güncelleme ekranı: WordPress ve RBarut33 bölümleri karışmaz; gereksiz üst yardım sekmeleri kaldırılır. */
+body.update-core-php #contextual-help-link-wrap,
+body.update-core-php #screen-options-link-wrap,
+body.update-core-php .wrap > p:first-of-type {
+  display:none!important;
+}
+body.update-core-php #rb33-update-panel {
+  width:min(100% - 24px,1180px);
+  margin:14px auto 24px!important;
+  box-sizing:border-box;
+}
+body.update-core-php #rb33-update-panel img {
+  display:block;
+  max-width:100%;
+  max-height:82px;
+  height:auto;
+  object-fit:contain;
+}
+body.update-core-php .wrap > h1 {
+  max-width:1180px;
+  margin:14px auto 12px!important;
+  padding:0 20px;
+  box-sizing:border-box;
+  color:#800020!important;
+}
