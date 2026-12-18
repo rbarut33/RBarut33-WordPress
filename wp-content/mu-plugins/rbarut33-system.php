@@ -167,7 +167,7 @@ function rbarut33_system_sanitize($input) {
     $d = rbarut33_system_defaults();
     $input = is_array($input) ? $input : array();
     $previous = rbarut33_system_settings();
-    $enabled = array_key_exists('mcp_enabled', $input) ? !empty($input['mcp_enabled']) : !empty($previous['mcp_enabled']);
+    $enabled = !empty($input['mcp_enabled']);
     $token = sanitize_text_field($input['mcp_token'] ?? '');
     // Boş bırakılan anahtar korunur; ilk etkinleştirmede güvenli anahtar otomatik üretilir.
     if ($token === '') {
@@ -204,21 +204,13 @@ function rbarut33_mcp_connection_section() {
     $openai = "MCP Server URL: " . $endpoint . "\nAuthentication: OAuth 2.1 (automatic discovery)";
     ?>
     <section class="rb33-mcp-connections">
-      <h2>Yapay zekâ bağlantıları</h2>
-      <p>Bu tek MCP bağlantı alanıdır. Claude ve ChatGPT düğmeleri kendi sayfalarını yeni sekmede açar; mevcut WordPress yönetim sayfanız açık kalır. Bağlantı bilgileri de aynı anda kopyalanır.</p>
+      <h2>Bağlantı seçenekleri</h2>
+      <p>Bu alandan MCP bağlantı seçeneklerini yönetebilirsiniz. Claude ve ChatGPT düğmeleri kendi sayfalarını yeni sekmede açar; mevcut WordPress yönetim sayfanız açık kalır. Bağlantı bilgileri de aynı anda kopyalanır.</p>
       <div class="rb33-mcp-status">
         <p><strong>MCP sunucu adresi:</strong> <code><?php echo esc_html($endpoint); ?></code></p>
         <p><strong>OAuth keşif adresleri:</strong> <code><?php echo esc_html(home_url('/.well-known/oauth-protected-resource')); ?></code> · <code><?php echo esc_html(home_url('/.well-known/oauth-authorization-server')); ?></code></p>
         <p><strong>Durum:</strong> <?php echo !empty($settings['mcp_enabled']) && $token !== '' ? '<span class="rb33-mcp-on">Etkin</span>' : '<span class="rb33-mcp-off">Kapalı</span>'; ?></p>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-          <input type="hidden" name="action" value="rb33_toggle_mcp">
-          <?php wp_nonce_field('rb33_toggle_mcp_action'); ?>
-          <?php if (!empty($settings['mcp_enabled'])) : ?>
-            <button class="button" type="submit" name="enabled" value="0">MCP sunucusunu kapat</button>
-          <?php else : ?>
-            <button class="button button-primary" type="submit" name="enabled" value="1">MCP sunucusunu etkinleştir</button>
-          <?php endif; ?>
-        </form>
+<p class="description">Etkinleştirme ve kapatma işlemi yukarıdaki MCP ayarından yapılır.</p>
       </div>
       <?php
       rbarut33_mcp_connection_card('Claude', 'Claude bağlantı ayarlarını yeni sekmede açar; MCP sunucu adresini kopyalar.', $claude, 'Claude ile bağlan', 'https://claude.ai/settings/connectors');
@@ -286,7 +278,7 @@ function rbarut33_setup_password_reset() {
 }
 add_action('admin_init', 'rbarut33_setup_password_reset');
 function rbarut33_system_settings_menu() {
-    add_options_page('Genel Sistem Ayarları', 'RBarut33 Sistem', 'manage_options', 'rbarut33-system', 'rbarut33_system_settings_page');
+    add_options_page('Yapay Zekâ MCP', 'Yapay Zekâ MCP', 'manage_options', 'rbarut33-system', 'rbarut33_system_settings_page');
 }
 add_action('admin_menu', 'rbarut33_system_settings_menu');
 function rbarut33_mcp_permission_catalog() {
