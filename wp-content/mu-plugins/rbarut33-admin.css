@@ -467,3 +467,51 @@ body.settings_page_rb33-maintenance .wrap label:has(> input[name="rb_bakim_acik"
   #wpadminbar #wp-toolbar > ul > li{margin-top:0!important;margin-bottom:0!important}
   #adminmenuwrap{padding-top:0!important;margin-top:0!important}
 }
+
+/* Son hizalama düzeltmesi: araç çubuğu ve profil aynı 44px satırında kalır. */
+#wpadminbar{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  margin:0!important;padding:0!important;height:46px!important;min-height:46px!important;
+}
+#wpadminbar #wp-toolbar{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+}
+#wpadminbar #wp-admin-bar-root-default{
+  display:flex!important;align-items:center!important;flex:1 1 auto!important;
+  float:none!important;height:44px!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#wpadminbar #wp-admin-bar-top-secondary{
+  display:flex!important;align-items:center!important;flex:0 0 auto!important;
+  float:none!important;position:static!important;height:44px!important;
+  margin:0 0 0 auto!important;padding:0!important;min-width:max-content!important;
+}
+#wpadminbar #wp-admin-bar-top-secondary > li{
+  display:flex!important;align-items:center!important;float:none!important;
+  height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+}
+#wpadminbar #wp-admin-bar-my-account{
+  display:flex!important;align-items:center!important;align-self:center!important;
+  order:0!important;float:none!important;margin:0!important;padding:0!important;
+  height:44px!important;min-height:44px!important;
+}
+#wpadminbar #wp-admin-bar-my-account > .ab-item{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:static!important;transform:none!important;height:44px!important;min-height:44px!important;
+  margin:0!important;padding:0 8px!important;line-height:44px!important;
+}
+#wpadminbar #wp-admin-bar-my-account img.avatar{
+  display:block!important;position:relative!important;top:0!important;transform:none!important;
+  float:none!important;flex:0 0 26px!important;width:26px!important;height:26px!important;
+  min-width:26px!important;margin:0!important;vertical-align:middle!important;
+}
+#wpadminbar #wp-toolbar > ul{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+html.wp-toolbar{padding-top:46px!important}
+@media(max-width:782px){
+  #wpadminbar,#wpadminbar #wp-toolbar,#wpadminbar #wp-admin-bar-root-default,
+  #wpadminbar #wp-admin-bar-top-secondary,#wpadminbar #wp-admin-bar-top-secondary > li,
+  #wpadminbar #wp-admin-bar-my-account{height:44px!important;min-height:44px!important}
+  html.wp-toolbar{padding-top:46px!important}
+}
+
+/* Kurulum ilerlemesi, ilk kurulum panelinin genişliğini ve konumunu aynen korur. */
