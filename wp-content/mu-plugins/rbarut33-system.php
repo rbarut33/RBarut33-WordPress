@@ -163,10 +163,6 @@ add_action('template_redirect', 'rbarut33_system_404_screen', 100);
 
 
 function rbarut33_wp_die_handler($message, $title = '', $args = array()) {
-    if (is_admin() && !wp_doing_ajax()) {
-        _default_wp_die_handler($message, $title, $args);
-        return;
-    }
     $status = isset($args['response']) && is_numeric($args['response']) ? (int) $args['response'] : 500;
     $clean = wp_strip_all_tags((string) $message);
     rbarut33_error_screen($status, $title ? wp_strip_all_tags($title) : 'WordPress sistem hatası', $clean ?: 'WordPress beklenmeyen bir hata ile karşılaştı.', array(
@@ -175,7 +171,14 @@ function rbarut33_wp_die_handler($message, $title = '', $args = array()) {
         'WordPress’in bu hata için verdiği resmi yardım konusunu inceleyin; DNS, SSL veya hosting şüphesi varsa hosting sağlayıcınızın hata kayıtlarını da kontrol edin.',
     ));
 }
-add_filter('wp_die_handler', 'rbarut33_wp_die_handler');
+/* wp_die_handler filtresi bir hata ekranı çalıştırmaz; kullanılacak callback adını döndürür. */
+function rbarut33_select_wp_die_handler($default_handler) {
+    if (is_admin() && !wp_doing_ajax()) {
+        return $default_handler;
+    }
+    return 'rbarut33_wp_die_handler';
+}
+add_filter('wp_die_handler', 'rbarut33_select_wp_die_handler');
 
 /* ---------- RBarut33 sistem ayarları: MCP, arama doğrulama ve yönetim görünümü ---------- */
 function rbarut33_system_defaults() {
