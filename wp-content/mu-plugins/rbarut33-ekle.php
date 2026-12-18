@@ -1,6 +1,6 @@
 <?php
 /**
- * RBarut33 tema ve eklenti katalogları.
+ * RBarut33 tema ve eklenti ekleme ekranları.
  * Kurulu içerikler WordPress'in kendi ekranlarında; ekleme ve yükleme ayrı akışlardadır.
  */
 if (!defined('ABSPATH')) { exit; }
@@ -63,7 +63,6 @@ function rb33_add_codeberg_results($section, $query) {
     return $items;
 }
 
-/** GitHub'da yalnızca açık kaynak lisansı doğrulanmış depolar ücretsiz olarak sınıflandırılır. */
 /** WordPress.org dil paketlerini her tema/eklenti için ayrı sorgular ve önbelleğe alır. */
 function rb33_add_language_names($section, $slug, $version) {
     if (!$slug || !$version) return array();
@@ -120,7 +119,7 @@ function rb33_add_page() {
     $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : (get_locale() === 'tr_TR' ? 'tr_TR' : 'all');
     $heading = $is_theme ? 'Tema Ekle' : 'Eklenti Ekle';
     if ($platform === 'wordpress') {
-        if ($section === 'themes' && !function_exists('themes_api')) require_once ABSPATH . 'wp-admin/includes/theme-install.php';
+        if ($section === 'themes' && !function_exists('themes_api')) require_once ABSPATH . 'wp-admin/includes/theme.php';
         if ($section === 'plugins' && !function_exists('plugins_api')) require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
         $results = rb33_add_wordpress_results($section, $query);
     }
@@ -167,7 +166,7 @@ function rb33_add_page() {
         <div class="notice notice-warning"><p><?php echo esc_html($results->get_error_message()); ?></p></div>
       <?php elseif (empty($results)) : ?>
         <p><?php
-          echo 'Bu platformda seçilen filtreye uygun sonuç bulunamadı.';
+          echo 'Bu platformda sonuç bulunamadı.';
         ?></p>
       <?php else : ?>
         <div class="rb33-add-results">
