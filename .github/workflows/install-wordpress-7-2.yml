@@ -1,4 +1,4 @@
-name: Install official WordPress 7.2
+name: Package WordPress from this repository
 
 on:
   workflow_dispatch:
@@ -7,80 +7,36 @@ on:
       - master
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  replace-core:
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+  package:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Checkout this repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: master
+          fetch-depth: 1
 
-      - name: Download and install the official WordPress 7.2 package
-        shell: bash
+      - name: Verify WordPress installation files
         run: |
-          set -euo pipefail
-          work="$(mktemp -d)"
-          trap 'rm -rf "$work"' EXIT
+          test -f index.php
+          test -f wp-load.php
+          test -f wp-settings.php
+          test -f wp-admin/index.php
+          test -f wp-includes/version.php
+          test -d wp-content
+          grep -q "\\$wp_version" wp-includes/version.php
 
-          # Preserve the complete existing themes and their CSS/assets.
-          if [ -d wp-content/themes ]; then
-            tar -czf "$work/themes.tar.gz" -C wp-content themes
-          fi
-
-          # Preserve media files if the repository contains them.
-          if [ -d wp-content/uploads ]; then
-            tar -czf "$work/uploads.tar.gz" -C wp-content uploads
-          fi
-
-          # Preserve hosting configuration if it is tracked in this repository.
-          if [ -f wp-config.php ]; then
-            cp -p wp-config.php "$work/wp-config.php"
-          fi
-          if [ -f .htaccess ]; then
-            cp -p .htaccess "$work/htaccess"
-          fi
-
-          curl --fail --location --retry 3 --retry-delay 2 \
-            https://wordpress.org/wordpress-7.2.zip \
-            --output "$work/wordpress-7.2.zip"
-          unzip -q "$work/wordpress-7.2.zip" -d "$work"
-
-          # Replace the old application files with the official package.
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
-          cp -a "$work/wordpress/." .
-
-          # Restore the existing themes without altering their CSS or assets.
-          mkdir -p wp-content
-          if [ -f "$work/themes.tar.gz" ]; then
-            tar -xzf "$work/themes.tar.gz" -C wp-content
-          fi
-          if [ -f "$work/uploads.tar.gz" ]; then
-            tar -xzf "$work/uploads.tar.gz" -C wp-content
-          fi
-          if [ -f "$work/wp-config.php" ]; then
-            cp -p "$work/wp-config.php" wp-config.php
-          fi
-          if [ -f "$work/htaccess" ]; then
-            cp -p "$work/htaccess" .htaccess
-          fi
-
-          # Remove the former custom/MCP must-use plugin system.
-          rm -rf wp-content/mu-plugins
-
-      - name: Commit the replacement
-        shell: bash
+      - name: Create installation ZIP from repository files
         run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No repository changes to commit."
-            exit 0
-          fi
-          git commit -m "Replace custom installation with official WordPress 7.2 [skip ci]"
-          git push
+          git archive --format=zip --output=wordpress-install.zip HEAD
+
+      - name: Publish downloadable installation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-install
+          path: wordpress-install.zip
+          if-no-files-found: error
+          retention-days: 30
