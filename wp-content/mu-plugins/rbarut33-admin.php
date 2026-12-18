@@ -222,8 +222,8 @@ function rb33_delete_theme_request() {
     }
     $remaining = array_diff( array_keys( wp_get_themes() ), array( 'rbarut33-system-fallback' ) );
     if ( empty( $remaining ) ) {
-        update_option( 'rbmu_yon_acik', false );
-        update_option( 'rb_bakim_acik', true );
+        $redirect_on = function_exists( 'rbarut33_feature_enabled' ) && rbarut33_feature_enabled( get_option( 'rbmu_yon_acik', false ) );
+        update_option( 'rb_bakim_acik', ! $redirect_on );
     }
     wp_safe_redirect( add_query_arg( array( 'rb33_theme_deleted' => 1 ), admin_url( 'themes.php' ) ) );
     exit;
