@@ -40,7 +40,7 @@ add_filter( 'auto_update_theme', function ( $update, $item = null ) {
     if ( is_object( $item ) && isset( $item->theme ) && 'rbarut33' === $item->theme ) { return false; }
     return true;
 }, 10, 2 );
-/* WordPress'in kendi Görünüm > Temalar ve Eklentiler > Yeni ekle menüleri kullanılır. */
+/* Tema ve eklentiler için tek RBarut33 Ekle ekranı kullanılır. */
 
 
 /* Gereksiz arka plan istekleri: tarayıcı uyarısı, PHP uyarısı, etkinlik/haber akışı */
