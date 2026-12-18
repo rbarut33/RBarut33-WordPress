@@ -100,10 +100,14 @@ function rb33_add_wordpress_results($section, $query) {
     }
     if ($section === 'themes') {
         $args['fields'] = array('description' => true, 'sections' => false, 'rating' => true, 'ratings' => true, 'downloaded' => true, 'downloadlink' => true, 'last_updated' => true, 'preview_url' => true, 'screenshot_url' => true);
-        return themes_api('query_themes', $args);
+        $response = themes_api('query_themes', $args);
+        if (is_wp_error($response)) return $response;
+        return (is_object($response) && isset($response->themes) && is_array($response->themes)) ? $response->themes : array();
     }
     $args['fields'] = array('description' => true, 'sections' => false, 'rating' => true, 'ratings' => true, 'downloaded' => true, 'last_updated' => true, 'icons' => true, 'active_installs' => true, 'downloadlink' => true);
-    return plugins_api('query_plugins', $args);
+    $response = plugins_api('query_plugins', $args);
+    if (is_wp_error($response)) return $response;
+    return (is_object($response) && isset($response->plugins) && is_array($response->plugins)) ? $response->plugins : array();
 }
 
 function rb33_add_upload_package() {
@@ -135,7 +139,7 @@ function rb33_add_page() {
     $platform = isset($_GET['platform']) ? sanitize_key($_GET['platform']) : 'wordpress';
     if (!in_array($platform, $allowed_platforms, true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
-    $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : (get_locale() === 'tr_TR' ? 'tr_TR' : 'all');
+    $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : 'all';
     $heading = $is_theme ? 'Tema Ekle' : 'Eklenti Ekle';
     if ($platform === 'wordpress') {
         if ($section === 'themes' && !function_exists('themes_api')) require_once ABSPATH . 'wp-admin/includes/theme.php';
@@ -207,9 +211,10 @@ function rb33_add_page() {
               $name = isset($item->name) ? $item->name : '';
               $description = isset($item->description) ? wp_strip_all_tags($item->description) : '';
               $item_version = isset($item->version) ? (string) $item->version : '';
-              $language_names = rb33_add_language_names($section, $slug, $item_version);
-              if ($query !== '' && $language_filter === 'tr_TR' && $platform === 'wordpress' && !array_filter($language_names, function($language_name) { return stripos($language_name, 'tr_TR') !== false; })) continue;
-              $language_text = $language_names ? implode(', ', array_slice($language_names, 0, 8)) : 'WordPress.org dil paketi listesinde bilgi bulunamadı.';
+              $language_names = ($language_filter === 'tr_TR') ? rb33_add_language_names($section, $slug, $item_version) : array();
+              $has_turkish = (bool) array_filter($language_names, function($language_name) { return stripos($language_name, 'tr_TR') !== false; });
+              if ($language_filter === 'tr_TR' && $language_names && !$has_turkish) continue;
+              $language_text = $language_names ? implode(', ', array_slice($language_names, 0, 8)) : ($language_filter === 'tr_TR' ? 'Dil bilgisi alınamadı; sonuç listesi korunmuştur.' : 'Dil bilgisi ayrıntılar bölümünden kontrol edilebilir.');
               $image = '';
               $target = '';
               $install = '';
