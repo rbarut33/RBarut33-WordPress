@@ -99,7 +99,8 @@ function rbarut33_maintenance_admin_save() {
         $value = trim((string) wp_unslash($_POST['rb_bakim_sosyal_' . $key] ?? ''));
         update_option('rb_bakim_sosyal_' . $key, $value === '' ? '' : esc_url_raw($value));
     }
-    wp_safe_redirect(add_query_arg('rb33_maintenance_saved', '1', admin_url('options-general.php?page=rb33-maintenance')));
+    set_transient('rb33_maintenance_saved_' . get_current_user_id(), 1, MINUTE_IN_SECONDS);
+    wp_safe_redirect(admin_url('options-general.php?page=rb33-maintenance'));
     exit;
 }
 add_action('admin_init', 'rbarut33_maintenance_admin_save');
@@ -122,7 +123,7 @@ function rbarut33_maintenance_admin_page() {
     <div class="wrap">
       <h1>Bakım Modu</h1>
       <p>Bakım sayfasının mevcut RBarut33 tasarımı korunur. Bu ekrandan bakım durumunu, metinleri ve iletişim bağlantılarını düzenleyebilirsiniz. Özelleştir ekranındaki mevcut ayarlar da çalışmaya devam eder.</p>
-      <?php if (isset($_GET['rb33_maintenance_saved']) && $_GET['rb33_maintenance_saved'] === '1') : ?><div class="notice notice-success is-dismissible"><p>Bakım modu ayarları kaydedildi.</p></div><?php endif; ?>
+      <?php if (get_transient('rb33_maintenance_saved_' . get_current_user_id())) : delete_transient('rb33_maintenance_saved_' . get_current_user_id()); ?><div class="notice notice-success is-dismissible"><p>Bakım modu ayarları kaydedildi.</p></div><?php endif; ?>
       <form method="post">
         <?php wp_nonce_field('rb33_save_maintenance_action'); ?>
         <table class="form-table" role="presentation">
