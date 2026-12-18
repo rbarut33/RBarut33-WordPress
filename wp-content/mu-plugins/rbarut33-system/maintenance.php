@@ -118,7 +118,7 @@ function rbarut33_maintenance_admin_page() {
     <div class="wrap">
       <h1>Bakım Modu</h1>
       <p>Bakım sayfasının mevcut RBarut33 tasarımı korunur. Bu ekrandan bakım durumunu, metinleri ve iletişim bağlantılarını düzenleyebilirsiniz. Özelleştir ekranındaki mevcut ayarlar da çalışmaya devam eder.</p>
-      <?php settings_errors('rb33_maintenance'); ?>
+      <?php if (isset($_GET['rb33_maintenance_saved']) && $_GET['rb33_maintenance_saved'] === '1') : ?><div class="notice notice-success is-dismissible"><p>Bakım modu ayarları kaydedildi.</p></div><?php endif; ?>
       <form method="post">
         <?php wp_nonce_field('rb33_save_maintenance_action'); ?>
         <table class="form-table" role="presentation">
