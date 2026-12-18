@@ -4,6 +4,7 @@
  * Kurulu içerikler WordPress'in kendi ekranlarında; ekleme ve yükleme ayrı akışlardadır.
  */
 if (!defined('ABSPATH')) { exit; }
+if (get_option('rb33_envato_api_token', false) !== false) delete_option('rb33_envato_api_token');
 
 function rb33_catalog_menu() {
     add_submenu_page('themes.php', 'Tema Ekle', 'Tema Ekle', 'install_themes', 'rb33-theme-catalog', 'rb33_catalog_page');
