@@ -73,6 +73,16 @@ function rbarut33_maintenance_customizer($wp_customize) {
         'label'   => 'Tahmini bitiş (isteğe bağlı)',
         'description' => 'Doldurursan sayfada geri sayım görünür.',
     ));
+    foreach (array(
+        'micup' => array('MicUp bağlantısı', 'https://micup.gg/invite/NZVBy1Vz'),
+        'facebook' => array('Facebook bağlantısı', 'https://www.facebook.com/RBarut33Web'),
+        'x' => array('X bağlantısı', 'https://x.com/RBarut33'),
+        'email' => array('İletişim e-posta adresi', 'mailto:rbarut33@gmail.com'),
+    ) as $key => $social) {
+        $setting = 'rb_bakim_sosyal_' . $key;
+        $wp_customize->add_setting($setting, array('default' => $social[1], 'type' => 'option', 'sanitize_callback' => 'esc_url_raw'));
+        $wp_customize->add_control($setting, array('section' => 'rbarut33_bakim', 'type' => 'url', 'label' => $social[0], 'description' => 'Boş bırakırsanız bakım sayfasında gösterilmez.'));
+    }
 }
 add_action('customize_register', 'rbarut33_maintenance_customizer');
 
@@ -91,6 +101,12 @@ function rbarut33_maintenance_gate() {
     $baslik = get_option('rb_bakim_baslik', 'Bakımdayız, Onarımdayız');
     $mesaj  = get_option('rb_bakim_mesaj', 'Şu anda sitemizde planlı bir bakım, onarım ve iyileştirme çalışması yürütüyoruz. Daha hızlı, daha temiz ve daha keyifli bir deneyim için kısa bir süreliğine kapılarımızı kapattık. Anlayışınız için teşekkür ederiz.');
     $bitis  = get_option('rb_bakim_bitis', '');
+    $sosyal = array(
+        'micup' => get_option('rb_bakim_sosyal_micup', 'https://micup.gg/invite/NZVBy1Vz'),
+        'facebook' => get_option('rb_bakim_sosyal_facebook', 'https://www.facebook.com/RBarut33Web'),
+        'x' => get_option('rb_bakim_sosyal_x', 'https://x.com/RBarut33'),
+        'email' => get_option('rb_bakim_sosyal_email', 'mailto:rbarut33@gmail.com'),
+    );
 
     if (!$onizleme) { status_header(503); header('Retry-After: 3600'); }
     nocache_headers();
@@ -209,10 +225,10 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--kitap-renk);line-height:1.2;ma
     <div class="duyuru-baslik">📢 Bizimle iletişime geçin</div>
     <div class="duyuru-not">Konu hakkında detaylı bilgi almak ya da iletişime geçmek için bu platformlardan bize ulaşabilirsiniz.</div>
     <div class="sosyal">
-      <a href="https://micup.gg/invite/NZVBy1Vz" target="_blank" rel="noopener" aria-label="Micup" title="Micup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865f2"/><path fill="#fff" d="M6 6h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3v-3H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg></a>
-      <a href="https://www.facebook.com/RBarut33Web" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877f2"/><path fill="#fff" d="M13.2 20v-6.6h2.3l.4-2.8h-2.7V9c0-.8.3-1.3 1.4-1.3h1.4V5.2c-.3 0-1.1-.1-2.1-.1-2.1 0-3.4 1.3-3.4 3.5v1.9H8.2v2.8h2.3V20z"/></svg></a>
-      <a href="https://x.com/RBarut33" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#111111"/><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></a>
-      <a href="mailto:rbarut33@gmail.com" aria-label="Gmail" title="Gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#ea4335"/><path d="M5 8l7 5.2L19 8M5 8h14v9H5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <?php if ($sosyal['micup']) : ?><a href="<?php echo esc_url($sosyal['micup']); ?>" target="_blank" rel="noopener" aria-label="Micup" title="Micup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865f2"/><path fill="#fff" d="M6 6h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3v-3H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg></a><?php endif; ?>
+      <?php if ($sosyal['facebook']) : ?><a href="<?php echo esc_url($sosyal['facebook']); ?>" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877f2"/><path fill="#fff" d="M13.2 20v-6.6h2.3l.4-2.8h-2.7V9c0-.8.3-1.3 1.4-1.3h1.4V5.2c-.3 0-1.1-.1-2.1-.1-2.1 0-3.4 1.3-3.4 3.5v1.9H8.2v2.8h2.3V20z"/></svg></a><?php endif; ?>
+      <?php if ($sosyal['x']) : ?><a href="<?php echo esc_url($sosyal['x']); ?>" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#111111"/><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></a><?php endif; ?>
+      <?php if ($sosyal['email']) : ?><a href="<?php echo esc_url($sosyal['email']); ?>" aria-label="Gmail" title="Gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#ea4335"/><path d="M5 8l7 5.2L19 8M5 8h14v9H5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><?php endif; ?>
     </div>
     Bu, sitemizin bakım duyurusudur · <b>RBarut33</b>
   </div>

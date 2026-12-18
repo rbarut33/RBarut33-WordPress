@@ -8,6 +8,26 @@ require_once __DIR__ . '/rbarut33-system/maintenance.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
 
+/* Yönlendirme, ayrı bir eklenti değil RBarut33 sistem özelliğidir. */
+add_action('customize_register', function ($c) {
+    $c->add_section('rbmu_yon', array('title' => 'RBarut33 Yönlendirme', 'priority' => 31));
+    $c->add_setting('rbmu_yon_acik', array('type' => 'option', 'default' => '', 'capability' => 'manage_options', 'sanitize_callback' => function ($v) { return $v ? '1' : ''; }));
+    $c->add_control('rbmu_yon_acik', array('section' => 'rbmu_yon', 'type' => 'checkbox', 'label' => 'Yönlendirmeyi aç', 'description' => 'Ziyaretçileri aynı yol korunarak yeni kök adrese gönderir. Yönetici ve editörler yönlendirilmez.'));
+    $c->add_setting('rbmu_yon_adres', array('type' => 'option', 'default' => '', 'capability' => 'manage_options', 'sanitize_callback' => 'esc_url_raw'));
+    $c->add_control('rbmu_yon_adres', array('section' => 'rbmu_yon', 'type' => 'url', 'label' => 'Yeni kök adres', 'description' => 'Örnek: https://yenisite.com'));
+});
+add_action('template_redirect', function () {
+    if (!get_option('rbmu_yon_acik') || current_user_can('manage_options') || is_customize_preview()) return;
+    $hedef = untrailingslashit((string) get_option('rbmu_yon_adres'));
+    $host = wp_parse_url($hedef, PHP_URL_HOST);
+    if (!$host || 0 === strcasecmp($host, (string) wp_parse_url(home_url(), PHP_URL_HOST))) return;
+    $istek = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
+    $taban = untrailingslashit((string) wp_parse_url(home_url(), PHP_URL_PATH));
+    if ('' !== $taban && 0 === strpos($istek, $taban . '/')) $istek = substr($istek, strlen($taban));
+    wp_redirect(esc_url_raw(add_query_arg('kaynak', 'yonlendirme', $hedef . $istek)), 302);
+    exit;
+}, 0);
+
 function rbarut33_theme_switch_notice() {
     set_transient('rbarut33_theme_switch_notice', 1, HOUR_IN_SECONDS);
 }
