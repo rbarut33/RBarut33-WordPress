@@ -36,6 +36,10 @@ function rbarut33_redirect_admin_save() {
     }
     update_option('rbmu_yon_adres', $address);
     update_option('rbmu_yon_acik', $enabled);
+    // Durum zaten açık olsa ve update_option kancası çalışmasa bile çakışmayı gider.
+    if ($enabled && rbarut33_feature_enabled(get_option('rb_bakim_acik', false))) {
+        update_option('rb_bakim_acik', false);
+    }
     update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
     update_option('rb_yon_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_yon_mesaj'] ?? 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.')));
     wp_safe_redirect(add_query_arg('rb33_redirect_saved', '1', admin_url('options-general.php?page=rb33-redirect')));
