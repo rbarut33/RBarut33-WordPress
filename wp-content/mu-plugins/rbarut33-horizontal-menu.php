@@ -28,13 +28,24 @@ function rb33_horizontal_menu_catalog() {
             'comments'     => array( 'label' => 'Yorumlar', 'url' => admin_url( 'edit-comments.php' ) ),
             'appearance'   => array( 'label' => 'Görünüm', 'url' => admin_url( 'themes.php' ) ),
             'themes'       => array( 'label' => 'Temalar', 'url' => admin_url( 'themes.php' ) ),
+            'add_theme'    => array( 'label' => 'Tema ekle', 'url' => admin_url( 'theme-install.php' ) ),
             'theme_custom' => array( 'label' => 'Tema özelleştirme', 'url' => admin_url( 'customize.php' ) ),
+            'theme_editor' => array( 'label' => 'Tema dosya düzenleyicisi', 'url' => admin_url( 'theme-editor.php' ) ),
             'plugins'      => array( 'label' => 'Eklentiler', 'url' => admin_url( 'plugins.php' ) ),
+            'add_plugin'   => array( 'label' => 'Eklenti ekle', 'url' => admin_url( 'plugin-install.php' ) ),
+            'plugin_editor'=> array( 'label' => 'Eklenti dosya düzenleyicisi', 'url' => admin_url( 'plugin-editor.php' ) ),
+            'menus'        => array( 'label' => 'Menüler', 'url' => admin_url( 'nav-menus.php' ) ),
+            'widgets'      => array( 'label' => 'Bileşenler', 'url' => admin_url( 'widgets.php' ) ),
             'users'        => array( 'label' => 'Kullanıcılar', 'url' => admin_url( 'users.php' ) ),
             'tools'        => array( 'label' => 'Araçlar', 'url' => admin_url( 'tools.php' ) ),
             'settings'     => array( 'label' => 'Ayarlar', 'url' => admin_url( 'options-general.php' ) ),
-            'redirect'     => array( 'label' => 'Yönlendirme', 'url' => admin_url( 'options-general.php?page=rb33-redirect' ) ),
+            'redirect'     => array( 'label' => 'Yönlendirme / Bakım modu', 'url' => admin_url( 'options-general.php?page=rb33-redirect' ) ),
             'mcp'          => array( 'label' => 'MCP bağlantısı', 'url' => admin_url( 'options-general.php?page=rbarut33-system' ) ),
+            'general_settings' => array( 'label' => 'Genel ayarlar', 'url' => admin_url( 'options-general.php' ) ),
+            'reading_settings' => array( 'label' => 'Okuma ayarları', 'url' => admin_url( 'options-reading.php' ) ),
+            'writing_settings' => array( 'label' => 'Yazma ayarları', 'url' => admin_url( 'options-writing.php' ) ),
+            'discussion_settings' => array( 'label' => 'Tartışma ayarları', 'url' => admin_url( 'options-discussion.php' ) ),
+            'permalink_settings' => array( 'label' => 'Kalıcı bağlantılar', 'url' => admin_url( 'options-permalink.php' ) ),
             'menu_manager' => array( 'label' => 'Yatay Menü Yönetimi', 'url' => admin_url( 'options-general.php?page=rb33-horizontal-menu' ) ),
             'profile'      => array( 'label' => 'Profilim', 'url' => admin_url( 'profile.php' ) ),
         ),
@@ -88,7 +99,6 @@ add_action( 'admin_bar_menu', function ( $bar ) {
         foreach ( rb33_horizontal_menu_ordered_items( 'admin' ) as $item ) {
             $bar->add_node( array(
                 'id' => 'rb33-admin-' . sanitize_key( $item['key'] ),
-                'parent' => 'rb33-admin-panel',
                 'title' => esc_html( $item['label'] ),
                 'href' => esc_url( $item['url'] ),
             ) );
@@ -102,7 +112,6 @@ add_action( 'admin_bar_menu', function ( $bar ) {
         foreach ( rb33_horizontal_menu_ordered_items( 'web' ) as $item ) {
             $bar->add_node( array(
                 'id' => 'rb33-web-' . sanitize_key( $item['key'] ),
-                'parent' => 'rb33-web-panel',
                 'title' => esc_html( $item['label'] ),
                 'href' => esc_url( $item['url'] ),
             ) );
