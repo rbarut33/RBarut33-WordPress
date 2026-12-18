@@ -798,3 +798,37 @@ html.wp-toolbar{padding-top:46px!important}
  .rb33-admin-wrap .rb33-mode-switch-input:before{width:24px!important;height:24px!important}
  .rb33-admin-wrap .rb33-mode-switch-input:checked:before{transform:translateX(24px)!important}
 }
+
+
+/* Anahtarın görsel rayı ayrı öğedir; gerçek checkbox erişilebilir ve tıklanabilir kalır. */
+.rb33-admin-wrap .rb33-mode-switch{position:relative!important}
+.rb33-admin-wrap .rb33-mode-switch-input{
+  position:absolute!important;left:0!important;top:50%!important;
+  width:54px!important;height:30px!important;min-width:54px!important;
+  margin:0!important;transform:translateY(-50%)!important;
+  opacity:0!important;cursor:pointer!important;z-index:2!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-track{
+  position:relative!important;display:inline-block!important;flex:0 0 54px!important;
+  width:54px!important;height:30px!important;border:2px solid #7a6a63!important;
+  border-radius:999px!important;background:#8b8582!important;
+  box-sizing:border-box!important;transition:background .18s ease,border-color .18s ease!important;
+  pointer-events:none!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-track:before{
+  content:""!important;position:absolute!important;top:2px!important;left:2px!important;
+  width:22px!important;height:22px!important;border-radius:50%!important;
+  background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important;
+  transition:transform .18s ease!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-input:checked + .rb33-mode-switch-track{
+  border-color:#006400!important;background:#006400!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-input:checked + .rb33-mode-switch-track:before{transform:translateX(24px)!important}
+.rb33-admin-wrap .rb33-mode-switch-input:focus-visible + .rb33-mode-switch-track{outline:2px solid #c9a45c!important;outline-offset:3px!important}
+@media(max-width:782px){
+ .rb33-admin-wrap .rb33-mode-switch-input{width:56px!important;height:32px!important;min-width:56px!important}
+ .rb33-admin-wrap .rb33-mode-switch-track{width:56px!important;height:32px!important;flex-basis:56px!important}
+ .rb33-admin-wrap .rb33-mode-switch-track:before{width:24px!important;height:24px!important}
+ .rb33-admin-wrap .rb33-mode-switch-input:checked + .rb33-mode-switch-track:before{transform:translateX(24px)!important}
+}
