@@ -140,6 +140,32 @@ function rbarut33_system_settings_register() {
     register_setting('rbarut33_system_group', 'rbarut33_system_settings', array('sanitize_callback' => 'rbarut33_system_sanitize'));
 }
 add_action('admin_init', 'rbarut33_system_settings_register');
+function rbarut33_mcp_connection_card($title, $description, $value, $button = 'Yapılandırmayı kopyala') {
+    ?><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0"><h2><?php echo esc_html($title); ?></h2><p><?php echo esc_html($description); ?></p><textarea class="rbarut33-mcp-copy" readonly style="width:100%;min-height:120px;box-sizing:border-box;padding:10px;font-family:monospace;background:#fffaf0;border:1px solid #d2b48c"><?php echo esc_textarea($value); ?></textarea><p><button type="button" class="button button-primary rbarut33-mcp-copy-button"><?php echo esc_html($button); ?></button><span class="rbarut33-mcp-copied" style="margin-left:10px"></span></p></section><?php
+}
+function rbarut33_mcp_connection_page() {
+    if (!current_user_can('manage_options')) return;
+    $settings = rbarut33_system_settings();
+    $endpoint = rest_url('rbarut33/v1/mcp');
+    $token = (string) $settings['mcp_token'];
+    $bearer = 'Bearer ' . $token;
+    $generic = wp_json_encode(array('mcpServers' => array('RBarut33' => array('url' => $endpoint, 'headers' => array('Authorization' => $bearer)))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $gemini = wp_json_encode(array('mcpServers' => array('RBarut33' => array('httpUrl' => $endpoint, 'headers' => array('Authorization' => $bearer)))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $claude = "Sunucu URL\n" . $endpoint . "\n\nAuthorization header\n" . $bearer;
+    $openai = 'MCP server URL: ' . $endpoint . "\nAuthentication: Bearer token\nToken: " . $token;
+    $manus = 'MCP adresi: ' . $endpoint . "\nErişim yöntemi: Bearer token\nToken: " . $token;
+    ?><div class="wrap"><h1>RBarut33 MCP Bağlantısı</h1><p>Bu ekran, RBarut33 sitesinin kendi MCP sunucusunu yapay zekâ istemcilerine bağlamak için hazırlanmış ayrı bağlantı alanıdır. Yetkiler ve sunucunun açık/kapalı durumu <a href="<?php echo esc_url(admin_url('options-general.php?page=rbarut33-system')); ?>">RBarut33 Sistem Ayarları</a> ekranından yönetilir.</p><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0"><h2>Bağlantı durumu</h2><p><strong>Adres:</strong> <code><?php echo esc_html($endpoint); ?></code></p><p><strong>Durum:</strong> <?php echo !empty($settings['mcp_enabled']) && $token !== '' ? '<span style="color:#006400;font-weight:700">Açık ve token tanımlı</span>' : '<span style="color:#800020;font-weight:700">Hazır değil — sistem ayarlarından MCP’yi açıp token belirleyin</span>'; ?></p><p>Bu sayfa tokenı yalnızca yöneticiye gösterir. Tokenı kopyalayıp paylaşırken dikkat edin.</p></section><?php
+    rbarut33_mcp_connection_card('Manus / genel MCP istemcisi', 'Bağlan ekranındaki MCP URL ve Bearer token alanlarına aşağıdaki bilgileri girin.', $manus, 'Bağlantı bilgilerini kopyala');
+    rbarut33_mcp_connection_card('Gemini CLI', 'settings.json içindeki mcpServers bölümüne ekleyebileceğiniz hazır yapılandırma.', $gemini);
+    rbarut33_mcp_connection_card('Claude', 'Claude Connectors veya Claude Code içindeki uzak MCP sunucusu alanlarına URL ve Authorization bilgilerini girin.', $claude, 'Claude bilgilerini kopyala');
+    rbarut33_mcp_connection_card('GPT / OpenAI', 'ChatGPT veya OpenAI MCP bağlantı ekranında sunucu URL’si olarak adresi, kimlik doğrulamada Bearer tokenı kullanın.', $openai, 'GPT bağlantı bilgilerini kopyala');
+    rbarut33_mcp_connection_card('Genel JSON yapılandırması', 'mcpServers biçimini kullanan MCP istemcileri için hazır yapılandırma.', $generic);
+    ?><p class="description">“Bağlan” düğmesi bu bilgileri panoya kopyalar. WordPress, güvenlik nedeniyle Manus, Claude, Gemini veya GPT hesaplarının kendi ayar ekranlarına otomatik giriş yapıp onay veremez; kopyalanan yapılandırma ilgili istemcinin bağlantı alanına yapıştırılır.</p><script>(function(){document.querySelectorAll('.rbarut33-mcp-copy-button').forEach(function(button){button.addEventListener('click',function(){var area=button.parentNode.parentNode.querySelector('.rbarut33-mcp-copy');var note=button.parentNode.querySelector('.rbarut33-mcp-copied');var done=function(){note.textContent='Kopyalandı';setTimeout(function(){note.textContent=''},1800)};if(navigator.clipboard){navigator.clipboard.writeText(area.value).then(done)}else{area.select();document.execCommand('copy');done()}})})})();</script></div><?php
+}
+add_action('admin_menu', function () {
+    add_submenu_page('options-general.php', 'RBarut33 MCP Bağlantısı', 'MCP Bağlantısı', 'manage_options', 'rbarut33-mcp-connection', 'rbarut33_mcp_connection_page');
+});
+
 function rbarut33_setup_password_reset() {
     if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_reset_setup_password'])) return;
     check_admin_referer('rb33_reset_setup_password_action');
