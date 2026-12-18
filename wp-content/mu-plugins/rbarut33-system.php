@@ -4,6 +4,14 @@
  * Bakım modu, eski adres yönlendirmeleri ve hata/onarım davranışları temadan bağımsız çalışır.
  */
 if (!defined('ABSPATH')) { exit; }
+
+// Eski yönlendirme eklentisi artık RBarut33 sistem özelliğine taşındı.
+// Güncelleme alan mevcut sitelerde eski dosyayı da kaldırarak çift yönlendirmeyi önle.
+$rb33_legacy_redirect = WP_PLUGIN_DIR . '/rbarut33-redirect-panel/rbarut33-redirect-panel.php';
+if (is_file($rb33_legacy_redirect)) {
+    @unlink($rb33_legacy_redirect);
+    @rmdir(dirname($rb33_legacy_redirect));
+}
 require_once __DIR__ . '/rbarut33-system/maintenance.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
