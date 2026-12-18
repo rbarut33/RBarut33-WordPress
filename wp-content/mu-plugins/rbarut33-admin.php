@@ -126,8 +126,9 @@ if ( ! ( defined( 'RB_NO_AUTO_UPDATE' ) && RB_NO_AUTO_UPDATE ) ) {
 /* ---------------------------------------------------------------- Reklam / tanıtım / gereksiz öğeler ---------- */
 add_action( 'wp_dashboard_setup', function () {
     remove_action( 'welcome_panel', 'wp_welcome_panel' );
-    foreach ( array( 'dashboard_primary', 'dashboard_secondary', 'dashboard_quick_press', 'dashboard_site_health_unused' ) as $id ) {
-        remove_meta_box( $id, 'dashboard', 'side' ); remove_meta_box( $id, 'dashboard', 'normal' );
+    foreach ( array( 'dashboard_primary', 'dashboard_secondary', 'dashboard_quick_press', 'dashboard_site_health', 'dashboard_activity', 'dashboard_site_health_unused' ) as $id ) {
+        remove_meta_box( $id, 'dashboard', 'side' );
+        remove_meta_box( $id, 'dashboard', 'normal' );
     }
 }, 100 );
 add_action( 'admin_bar_menu', function ( $bar ) {
