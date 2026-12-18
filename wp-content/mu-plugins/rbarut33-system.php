@@ -248,17 +248,26 @@ function rbarut33_mcp_permissions_array($value) {
     return array_values(array_intersect(array_keys(rbarut33_mcp_permission_catalog()), $items));
 }
 function rbarut33_mcp_permission_allowed($permission) {
+    $oauth = $GLOBALS['rbarut33_mcp_oauth_auth'] ?? false;
+    if (is_array($oauth)) return in_array($permission, (array) ($oauth['scopes'] ?? array()), true);
     return in_array($permission, rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']), true);
 }
 function rbarut33_mcp_authenticate(WP_REST_Request $request) {
     $settings = rbarut33_system_settings();
     if (empty($settings['mcp_enabled'])) return new WP_Error('mcp_disabled', 'MCP sunucusu WordPress ayarlarından kapatılmış.', array('status' => 503));
-    if (empty($settings['mcp_token'])) return new WP_Error('mcp_not_configured', 'MCP erişim anahtarı henüz ayarlanmadı.', array('status' => 503));
     $header = (string) $request->get_header('authorization');
     $token = (string) $request->get_header('x-rbarut33-mcp-token');
     if (!$token && stripos($header, 'Bearer ') === 0) $token = trim(substr($header, 7));
-    if (!$token || !hash_equals((string) $settings['mcp_token'], $token)) return new WP_Error('mcp_forbidden', 'MCP erişim anahtarı geçersiz.', array('status' => 401));
-    return true;
+    $oauth = function_exists('rbarut33_oauth_authenticate_token') ? rbarut33_oauth_authenticate_token($token) : false;
+    if ($oauth) {
+        $GLOBALS['rbarut33_mcp_oauth_auth'] = $oauth;
+        return true;
+    }
+    if ($token !== '' && !empty($settings['mcp_token']) && hash_equals((string) $settings['mcp_token'], $token)) {
+        $GLOBALS['rbarut33_mcp_oauth_auth'] = false;
+        return true;
+    }
+    return new WP_Error('mcp_forbidden', 'Geçerli MCP erişim belirteci gerekli.', array('status' => 401));
 }
 function rbarut33_mcp_tools() {
     return array(
@@ -488,18 +497,23 @@ function rbarut33_oauth_authorize(WP_REST_Request $request) {
             'client_id'=>$client_id,'redirect_uri'=>$redirect,'challenge'=>$challenge,'scopes'=>$scopes,
             'resource'=>$resource,'user_id'=>get_current_user_id(),'created'=>time()
         ),300);
-        wp_safe_redirect(add_query_arg(array('code'=>$code,'state'=>$state),$redirect)); exit;
+        wp_redirect(add_query_arg(array('code'=>$code,'state'=>$state),$redirect),302,'RBarut33 OAuth'); exit;
     }
     $html = '<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bağlantı izni</title><body style="margin:0;background:#5c0017;font:16px Arial;color:#321"><main style="max-width:560px;margin:8vh auto;background:#faf3e0;padding:28px;border-radius:12px"><h1 style="color:#800020">RBarut33 bağlantı izni</h1><p><strong>'.esc_html($client['client_name']).'</strong> uygulaması RBarut33 MCP sunucusuna erişmek istiyor.</p><p>İstenen izinler:</p><ul>';
     foreach ($scopes as $scope) $html .= '<li>'.esc_html($scope).'</li>';
     $html .= '</ul><p>Yalnızca yukarıda listelenen izinler verilecektir. İzni istediğiniz zaman WordPress sistem ayarlarından geri alabilirsiniz.</p><form method="post">'.wp_nonce_field('rb33_oauth_consent','_wpnonce',true,false).'<input type="hidden" name="client_id" value="'.esc_attr($client_id).'"><input type="hidden" name="redirect_uri" value="'.esc_attr($redirect).'"><input type="hidden" name="response_type" value="code"><input type="hidden" name="code_challenge" value="'.esc_attr($challenge).'"><input type="hidden" name="code_challenge_method" value="S256"><input type="hidden" name="state" value="'.esc_attr($state).'"><input type="hidden" name="resource" value="'.esc_attr($resource).'"><input type="hidden" name="scope" value="'.esc_attr(implode(' ',$scopes)).'"><button name="consent" value="approve" style="background:#800020;color:white;border:0;padding:12px 20px">İzin ver ve bağlan</button> <button name="consent" value="deny" style="padding:12px 20px">Reddet</button></form></main></body></html>';
-    return new WP_REST_Response($html,200,array('Content-Type'=>'text/html; charset=utf-8','Cache-Control'=>'no-store'));
+    status_header(200);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo $html;
+    exit;
 }
 function rbarut33_oauth_token(WP_REST_Request $request) {
     $p = $request->get_body_params();
     if (!$p) $p = $request->get_json_params();
     if (!is_array($p)) $p = array();
     $grant = (string)($p['grant_type'] ?? '');
+    if ($grant === 'refresh_token') return new WP_REST_Response(array('error'=>'invalid_grant','error_description'=>'Bu sürümde yenileme belirteci etkin değil; istemci yeniden yetkilendirme başlatmalıdır.'),400);
     if ($grant === 'authorization_code') {
         $code = (string)($p['code'] ?? '');
         $key = 'rb33_oauth_code_' . hash('sha256',$code);
@@ -529,3 +543,12 @@ add_action('rest_api_init', function() {
     ));
     register_rest_route('rbarut33/v1','/oauth/token',array('methods'=>'POST','callback'=>'rbarut33_oauth_token','permission_callback'=>'__return_true'));
 });
+
+add_filter('rest_post_dispatch', function($response, $server, $request) {
+    if ($request->get_route() === '/rbarut33/v1/mcp' && $response instanceof WP_REST_Response && $response->get_status() === 401) {
+        $metadata = home_url('/.well-known/oauth-protected-resource');
+        $response->header('WWW-Authenticate', 'Bearer resource_metadata="' . esc_url_raw($metadata) . '", scope="site.read content.read"');
+        $response->header('Cache-Control', 'no-store');
+    }
+    return $response;
+}, 10, 3);
