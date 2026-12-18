@@ -17,7 +17,6 @@ add_action('admin_menu', function () {
 }, 1000);
 
 function rb33_add_github_results($section, $platform, $query) {
-    $kind = $section === 'themes' ? 'wordpress-theme' : 'wordpress-plugin';
     $terms = trim($query);
     $search = ($terms !== '' ? $terms . ' ' : '') . ($section === 'themes' ? 'wordpress theme' : 'wordpress plugin');
     $url = add_query_arg(array('q' => $search, 'sort' => 'stars', 'order' => 'desc', 'per_page' => 24), 'https://api.github.com/search/repositories');
@@ -162,7 +161,6 @@ function rb33_add_page() {
         <?php if ($query !== '') : ?><div class="rb33-language-filter"><label for="rb33-add-language">Dil</label><select id="rb33-add-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div><?php endif; ?>
         <button class="button button-primary" type="submit">Ara</button>
         <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">Yükle</a>
-        <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">ZIP yükle</a>
       </form>
       <h2 class="rb33-add-results-title"><?php echo $query === '' ? ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
       <?php if (is_wp_error($results)) : ?>
@@ -209,8 +207,6 @@ function rb33_add_page() {
                 </div>
               </article>
             <?php elseif (in_array($platform, array('github','gitlab','codeberg'), true)) :
-              $is_free = rb33_add_github_is_free($item);
-              if ($price_filter === 'free' && !$is_free) continue;
               if ($platform === 'github') {
                 $name = (string)($item['full_name'] ?? '');
                 $url = (string)($item['html_url'] ?? '');
@@ -269,7 +265,7 @@ function rb33_add_page() {
       .rb33-add-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
       .rb33-add-search .button{height:42px;padding:0 24px;white-space:nowrap}
       .rb33-add-search select:focus,.rb33-add-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
-      rb33-add-price{padding:7px 9px;background:#f4ead5;color:#800020;border-left:3px solid #800020;font-size:13px}.rb33-add-results-title{margin:18px 0;color:#800020}
+rb33-add-results-title{margin:18px 0;color:#800020}
       .rb33-add-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
       .rb33-add-item{min-width:0;overflow:hidden;background:#fffaf0;border:1px solid #d2b48c;border-top:5px solid #800020;display:flex;flex-direction:column}
       .rb33-add-item>img{display:block;width:100%;height:150px;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
