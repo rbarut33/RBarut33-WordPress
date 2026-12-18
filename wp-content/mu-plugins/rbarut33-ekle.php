@@ -6,6 +6,13 @@
 if (!defined('ABSPATH')) { exit; }
 if (get_option('rb33_envato_api_token', false) !== false) delete_option('rb33_envato_api_token');
 
+add_action('admin_head-themes.php', function () {
+    if (!current_user_can('install_themes')) return;
+    $upload_url = esc_url(admin_url('themes.php?page=rb33-theme-upload'));
+    echo '<style>.rb33-theme-upload-title{display:inline-flex;align-items:center;min-height:30px;margin:0 0 0 8px;padding:0 12px;background:#800020;border:1px solid #800020;border-radius:3px;color:#fff;text-decoration:none;font-weight:600;vertical-align:middle}.rb33-theme-upload-title:hover{background:#006400;border-color:#006400;color:#fff}</style>';
+    echo '<script>(function(){function add(){var h=document.querySelector(".wrap h1");if(!h||h.querySelector(".rb33-theme-upload-title"))return;var a=document.createElement("a");a.className="rb33-theme-upload-title";a.href="' . $upload_url . '";a.textContent="Tema Yükle";h.appendChild(a);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script>';
+});
+
 function rb33_add_menu() {
     add_submenu_page('themes.php', 'Tema Ekle', 'Ekle', 'install_themes', 'rb33-theme-add', 'rb33_add_page');
     add_submenu_page('themes.php', 'Tema Yükle', 'Yükle', 'install_themes', 'rb33-theme-upload', 'rb33_add_page');
