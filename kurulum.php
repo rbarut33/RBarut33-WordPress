@@ -40,7 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 function rb33_setup_page($title, $message, $error = false)
 {
-    global $LOGO_URL;
+    global $LOGO_URL, $rb33_progress_started;
+    if (!empty($rb33_progress_started)) {
+        echo '<script>window.rb33ShowError(' . json_encode($title) . ',' . json_encode($message) . ');</script>';
+        exit;
+    }
     http_response_code($error ? 500 : 200);
     ?>
     <!doctype html>
@@ -52,7 +56,7 @@ function rb33_setup_page($title, $message, $error = false)
         <style>
             :root{--bordo:#800020;--yesil:#006400;--krem:#faf3e0;--kahve:#3e2723;--cizgi:#d2b48c}
             *{box-sizing:border-box}
-            body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;background-color:#f2d4a7;background-image:repeating-linear-gradient(0deg,rgba(128,0,32,.09) 0 1px,transparent 1px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
+            body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;background-color:#e7bd7c;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.10) 29px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
             .panel{width:min(94%,680px);margin:0 auto;background-color:#faf3e0;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px);border:2px solid #c9a45c;border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22);text-align:center}
             .logo-link{display:block;text-decoration:none}.logo{display:block;max-width:270px;max-height:130px;margin:0 auto 20px;object-fit:contain}
             .line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px 0 25px}
@@ -164,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
         <style>
             :root{--bordo:#800020;--yesil:#006400;--krem:#faf3e0;--kahve:#3e2723;--cizgi:#d2b48c}
             *{box-sizing:border-box}
-            body{margin:0;min-height:100vh;display:block;overflow-x:hidden;background-color:#f2d4a7;background-image:repeating-linear-gradient(0deg,rgba(128,0,32,.09) 0 1px,transparent 1px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
+            body{margin:0;min-height:100vh;display:block;overflow-x:hidden;background-color:#e7bd7c;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.10) 29px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
             .panel{width:min(94%,700px);margin:0 auto;background-color:#faf3e0;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px);border:2px solid #c9a45c;border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22)}
             .logo-link{display:block;text-decoration:none}.logo{display:block;max-width:270px;max-height:130px;margin:0 auto 20px;object-fit:contain}
             .line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px 0 25px}
@@ -194,6 +198,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
 }
 
 $installTheme = !empty($_POST['rb33_theme']);
+$rb33_progress_started = true;
+$rb33_copy_total_bytes = 0;
+$rb33_copy_done_bytes = 0;
+while (ob_get_level() > 0) { @ob_end_flush(); }
+@ini_set('output_buffering', 'off');
+@ini_set('zlib.output_compression', '0');
+header('Content-Type: text/html; charset=utf-8');
+echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 yükleme</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px 14px;background-color:#e7bd7c;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.10) 29px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);font-family:Georgia,serif;color:#3e2723}.panel{width:min(94%,680px);padding:34px 26px;text-align:center;background:#faf3e0;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.07) 29px 30px);border:2px solid #c9a45c;border-top:9px solid #800020;box-shadow:0 15px 40px #3e272344}.logo{display:block;max-width:250px;max-height:110px;object-fit:contain;margin:0 auto 20px}.rule{height:2px;background:linear-gradient(90deg,transparent,#800020,transparent);margin:18px 0 24px}h1{color:#800020}.track{height:22px;border:2px solid #800020;background:#fff8e9;margin:24px 0 12px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#800020,#a64b22);transition:width .25s ease}.percent{font-size:30px;font-weight:bold;color:#800020}.status{font-size:16px;line-height:1.6}</style></head><body><main class="panel"><img class="logo" src="' . htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8') . '" alt="RBarut33"><div class="rule"></div><h1>Dosyalar yükleniyor</h1><p class="status" id="rb33-status">Hazırlanıyor...</p><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rb33-track"><div class="bar" id="rb33-bar"></div></div><div class="percent" id="rb33-percent">0%</div></main><script>window.rb33Update=function(p,t){p=Math.max(0,Math.min(100,Math.round(p)));document.getElementById("rb33-bar").style.width=p+"%";document.getElementById("rb33-percent").textContent=p+"%";document.getElementById("rb33-track").setAttribute("aria-valuenow",p);document.getElementById("rb33-status").textContent=t};window.rb33ShowError=function(t,m){document.querySelector(".panel").innerHTML="<h1></h1><p></p>";document.querySelector(".panel h1").textContent=t;document.querySelector(".panel p").textContent=m;};</script>';
+@flush();
+function rb33_progress($percent, $label) {
+    echo '<script>window.rb33Update(' . (int) $percent . ',' . json_encode($label) . ');</script>';
+    @flush();
+}
+rb33_progress(5, 'GitHub paketine bağlanılıyor...');
+
 $authFile = __DIR__ . '/.rb33-owner-auth';
 $auth = file_exists($authFile) ? json_decode((string) @file_get_contents($authFile), true) : array();
 if (!is_array($auth) || empty($auth['hash'])) $auth = array('hash' => $INITIAL_PASSWORD_HASH, 'changed' => false, 'auto_remove' => false);
@@ -209,11 +228,13 @@ if ($zipData === false || $zipData === '' || @file_put_contents($zipFile, $zipDa
     @unlink($zipFile);
     rb33_setup_page('İndirme başarısız', 'WordPress GitHub paketinden indirilemedi. Hosting bağlantınızı, DNS ayarlarınızı ve allow_url_fopen ayarını kontrol edin.', true);
 }
+rb33_progress(25, 'Paket indirildi. Arşiv açılıyor...');
 $tmpDir = sys_get_temp_dir() . '/wp-' . uniqid('', true);
 if (!@mkdir($tmpDir, 0755, true) && !is_dir($tmpDir)) { @unlink($zipFile); rb33_setup_page('Zip açılamadı', 'Geçici kurulum klasörü oluşturulamadı.', true); }
 $zip = new ZipArchive();
 if ($zip->open($zipFile) !== true || !$zip->extractTo($tmpDir)) { @unlink($zipFile); rb33_remove_tree($tmpDir); rb33_setup_page('Zip açılamadı', 'GitHub paketi açılamadı veya ZipArchive sunucuda etkin değil.', true); }
 $zip->close();
+rb33_progress(40, 'Arşiv açıldı. Dosyalar hazırlanıyor...');
 $folders = glob($tmpDir . '/*');
 if (!$folders || !is_dir($folders[0])) { @unlink($zipFile); rb33_remove_tree($tmpDir); rb33_setup_page('Arşiv içeriği beklenmedik', 'GitHub arşivinde beklenen üst klasör bulunamadı.', true); }
 $sourceDir = $folders[0];
@@ -237,6 +258,11 @@ function rb33_remove_tree($directory) {
     }
     @rmdir($directory);
 }
+function rb33_measure_tree($source, $relative = '') {
+    $total = 0; $items = @scandir($source); if ($items === false) return 0;
+    foreach ($items as $item) { if ($item === '.' || $item === '..') continue; $src = $source . DIRECTORY_SEPARATOR . $item; $rel = $relative === '' ? $item : $relative . '/' . $item; if (rb33_skip_path($rel)) continue; if (is_dir($src)) $total += rb33_measure_tree($src, $rel); else $total += max(1, (int) @filesize($src)); }
+    return $total;
+}
 function rb33_copy_tree($source, $destination, $relative = '') {
     if (!is_dir($destination) && !@mkdir($destination, 0755, true) && !is_dir($destination)) return false;
     @chmod($destination, 0755);
@@ -248,13 +274,16 @@ function rb33_copy_tree($source, $destination, $relative = '') {
         $dst = $destination . DIRECTORY_SEPARATOR . $item;
         $rel = $relative === '' ? $item : $relative . '/' . $item;
         if (rb33_skip_path($rel)) continue;
-        if (is_dir($src)) { if (!rb33_copy_tree($src, $dst, $rel)) return false; } else { if (!is_dir(dirname($dst)) && !@mkdir(dirname($dst), 0755, true)) return false; if (!@copy($src, $dst)) return false; @chmod($dst, 0644); }
+        if (is_dir($src)) { if (!rb33_copy_tree($src, $dst, $rel)) return false; } else { if (!is_dir(dirname($dst)) && !@mkdir(dirname($dst), 0755, true)) return false; if (!@copy($src, $dst)) return false; @chmod($dst, 0644); global $rb33_copy_done_bytes, $rb33_copy_total_bytes; $rb33_copy_done_bytes += max(1, (int) @filesize($src)); if ($rb33_copy_total_bytes > 0) { $pct = 40 + (int) floor(50 * min(1, $rb33_copy_done_bytes / $rb33_copy_total_bytes)); rb33_progress($pct, 'Dosyalar sunucuya aktarılıyor...'); } }
     }
     return true;
 }
+$rb33_copy_total_bytes = rb33_measure_tree($sourceDir);
+rb33_progress(40, 'Dosyalar sunucuya aktarılıyor...');
 if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); rb33_remove_tree($tmpDir); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
 // Veritabanı bilgileri WordPress'in kendi kurulum sihirbazında sorulur.
 // Kurulum başlangıcında seçilen şifre ve otomatik kaldırma tercihi korunur.
+rb33_progress(92, 'Tema ve logo dosyaları düzenleniyor...');
 if ($installTheme) {
     $logoSource = __DIR__ . '/wp-content/themes/rbarut33/assets/img/logo.png';
     $logoDir = __DIR__ . '/wp-content/uploads';
@@ -304,10 +333,10 @@ if (!$rb33_existing_install) @file_put_contents(__DIR__ . '/index.php', $bootstr
 
 @unlink($zipFile);
 rb33_remove_tree($tmpDir);
+rb33_progress(100, 'Yükleme tamamlandı.');
 if ($rb33_existing_install) {
-    rb33_setup_page('Güncelleme tamamlandı', 'WordPress ve seçtiğiniz RBarut33 dosyaları başarıyla güncellendi. WordPress yönetim paneline dönerek devam edebilirsiniz. Gerekli bir veritabanı işlemi varsa WordPress sizi otomatik olarak ilgili adıma yönlendirir.', false);
+    echo '<script>document.querySelector(".panel").innerHTML="<h1>Güncelleme tamamlandı</h1><p>WordPress ve seçtiğiniz RBarut33 dosyaları başarıyla güncellendi.</p><p><a style=\"display:inline-block;padding:12px 18px;background:#800020;color:#fff;text-decoration:none;margin:6px\" href=\"/wp-admin/\">WordPress başlangıcına dön</a><a style=\"display:inline-block;padding:12px 18px;background:#800020;color:#fff;text-decoration:none;margin:6px\" href=\"/wp-admin/themes.php\">Tema yönetimine dön</a></p>";</script>';
 } else {
-    header('Location: ' . '/wp-admin/install.php');
-    echo 'WordPress kurulum sihirbazına yönlendiriliyorsunuz...';
-    exit;
+    echo '<script>document.getElementById("rb33-status").textContent="WordPress kurulum sihirbazına yönlendiriliyorsunuz...";setTimeout(function(){location.href="/wp-admin/install.php"},900);</script>';
 }
+exit;
