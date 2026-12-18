@@ -271,9 +271,29 @@ function rbarut33_setup_password_reset() {
 }
 add_action('admin_init', 'rbarut33_setup_password_reset');
 function rbarut33_system_settings_menu() {
-    add_options_page('Yapay Zekâ MCP', 'Yapay Zekâ MCP', 'manage_options', 'rbarut33-system', 'rbarut33_system_settings_page');
+    // MCP, WordPress'in kendi Bağlayıcılar ekranıyla aynı ayar grubunda ve hemen yanında görünür.
+    add_options_page('MCP Bağlantısı', 'MCP Bağlantısı', 'manage_options', 'rbarut33-system', 'rbarut33_system_settings_page');
+    add_action('admin_menu', 'rbarut33_reorder_connection_settings', 999);
 }
-add_action('admin_menu', 'rbarut33_system_settings_menu');
+add_action('admin_menu', 'rbarut33_system_settings_menu', 20);
+function rbarut33_reorder_connection_settings() {
+    global $submenu;
+    $parent = 'options-general.php';
+    if (empty($submenu[$parent]) || !is_array($submenu[$parent])) return;
+    $connector = $mcp = null;
+    foreach ($submenu[$parent] as $index => $item) {
+        $label = wp_strip_all_tags((string)($item[0] ?? ''));
+        if (mb_strtolower($label, 'UTF-8') === 'bağlayıcılar') { $connector = $item; unset($submenu[$parent][$index]); }
+        if (($item[2] ?? '') === 'rbarut33-system') { $mcp = $item; unset($submenu[$parent][$index]); }
+    }
+    if ($connector !== null || $mcp !== null) {
+        $ordered = array();
+        foreach ($submenu[$parent] as $item) $ordered[] = $item;
+        if ($connector !== null) $ordered[] = $connector;
+        if ($mcp !== null) $ordered[] = $mcp;
+        $submenu[$parent] = $ordered;
+    }
+}
 function rbarut33_mcp_permission_catalog() {
     return array(
         'site.read' => 'Site bilgilerini oku',
