@@ -8,7 +8,9 @@ if (get_option('rb33_envato_api_token', false) !== false) delete_option('rb33_en
 
 function rb33_add_menu() {
     add_submenu_page('themes.php', 'Tema Ekle', 'Ekle', 'install_themes', 'rb33-theme-add', 'rb33_add_page');
+    add_submenu_page('themes.php', 'Tema Yükle', 'Yükle', 'install_themes', 'rb33-theme-upload', 'rb33_add_page');
     add_submenu_page('plugins.php', 'Eklenti Ekle', 'Ekle', 'install_plugins', 'rb33-plugin-add', 'rb33_add_page');
+    add_submenu_page('plugins.php', 'Eklenti Yükle', 'Yükle', 'install_plugins', 'rb33-plugin-upload', 'rb33_add_page');
 }
 add_action('admin_menu', 'rb33_add_menu', 99);
 add_action('admin_menu', function () {
@@ -124,14 +126,16 @@ function rb33_add_upload_package() {
     $upgrader = $is_theme ? new Theme_Upgrader($skin) : new Plugin_Upgrader($skin);
     $installed = $upgrader->install($upload['file']);
     if (file_exists($upload['file'])) @unlink($upload['file']);
-    $target = admin_url(($is_theme ? 'themes.php?page=rb33-theme-add' : 'plugins.php?page=rb33-plugin-add') . '&embedded=1');
+    $target_page = $is_theme ? (sanitize_key(wp_unslash($_POST['rb33_upload_section'] ?? 'themes')) === 'themes' ? 'rb33-theme-upload' : 'rb33-plugin-upload') : 'rb33-plugin-upload';
+    $target = admin_url(($is_theme ? 'themes.php?page=' . $target_page : 'plugins.php?page=' . $target_page) . '&embedded=1');
     wp_safe_redirect(add_query_arg('rb33_uploaded', $installed ? '1' : '0', $target));
     exit;
 }
 add_action('admin_post_rb33_add_upload_package','rb33_add_upload_package');
 function rb33_add_page() {
     $page = isset($_GET['page']) ? sanitize_key($_GET['page']) : 'rb33-theme-add';
-    $section = $page === 'rb33-plugin-add' ? 'plugins' : 'themes';
+    $section = in_array($page, array('rb33-plugin-add','rb33-plugin-upload'), true) ? 'plugins' : 'themes';
+    $upload_only = in_array($page, array('rb33-theme-upload','rb33-plugin-upload'), true);
     $capability = $section === 'themes' ? 'install_themes' : 'install_plugins';
     if (!current_user_can($capability)) wp_die('Bu sayfaya erişim izniniz bulunmuyor.');
     $is_theme = $section === 'themes';
@@ -140,8 +144,10 @@ function rb33_add_page() {
     if (!in_array($platform, $allowed_platforms, true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
     $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : 'all';
-    $heading = $is_theme ? 'Tema Ekle' : 'Eklenti Ekle';
-    if ($platform === 'wordpress') {
+    $heading = $upload_only ? ($is_theme ? 'Tema Yükle' : 'Eklenti Yükle') : ($is_theme ? 'Tema Ekle' : 'Eklenti Ekle');
+    if ($upload_only) {
+        $results = array();
+    } elseif ($platform === 'wordpress') {
         if ($section === 'themes' && !function_exists('themes_api')) require_once ABSPATH . 'wp-admin/includes/theme.php';
         if ($section === 'plugins' && !function_exists('plugins_api')) require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
         $results = rb33_add_wordpress_results($section, $query);
@@ -164,8 +170,8 @@ function rb33_add_page() {
     ?>
     <div class="wrap rb33-add-wrap">
       <h1><?php echo esc_html($heading); ?></h1>
-      <p class="description"><?php echo $is_theme ? 'Platformu seçin; temalar aşağıda listelensin.' : 'Platformu seçin; eklentiler aşağıda listelensin.'; ?></p>
-      <form method="get" class="rb33-add-search">
+      <p class="description"><?php echo $upload_only ? 'ZIP biçimindeki tema paketini seçerek doğrudan kurabilirsiniz.' : ($is_theme ? 'Platformu seçin; temalar aşağıda listelensin.' : 'Platformu seçin; eklentiler aşağıda listelensin.'); ?></p>
+      <?php if (!$upload_only) : ?><form method="get" class="rb33-add-search">
         <input type="hidden" name="page" value="<?php echo esc_attr($page); ?>">
         <?php if (!empty($_GET['embedded'])) : ?><input type="hidden" name="embedded" value="1"><?php endif; ?>
         <div class="rb33-platform-select">
@@ -184,8 +190,8 @@ function rb33_add_page() {
         <?php if ($query !== '' && $platform === 'wordpress') : ?><div class="rb33-language-filter"><label for="rb33-add-language">Dil</label><select id="rb33-add-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div><?php endif; ?>
         <button class="button button-primary" type="submit">Ara</button>
         <button class="button" type="button" id="rb33-toggle-upload" aria-expanded="false">Yükle</button>
-      </form>
-      <section id="rb33-inline-upload" hidden class="rb33-inline-upload">
+      </form><?php endif; ?>
+      <section id="rb33-inline-upload" <?php echo $upload_only ? '' : 'hidden'; ?> class="rb33-inline-upload">
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" enctype="multipart/form-data">
           <?php wp_nonce_field('rb33_add_upload'); ?>
           <input type="hidden" name="action" value="rb33_add_upload_package">
@@ -196,7 +202,7 @@ function rb33_add_page() {
         </form>
       </section>
       <?php if (isset($_GET['rb33_uploaded'])) : ?><div class="notice notice-<?php echo $_GET['rb33_uploaded'] === '1' ? 'success' : 'warning'; ?>"><p><?php echo $_GET['rb33_uploaded'] === '1' ? 'Paket başarıyla yüklendi.' : 'Paket yüklenemedi; WordPress dosya ve klasör izinlerini kontrol edin.'; ?></p></div><?php endif; ?>
-      <h2 class="rb33-add-results-title"><?php echo $query === '' ? ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
+      <?php if (!$upload_only) : ?><h2 class="rb33-add-results-title"><?php echo $query === '' ? ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
       <?php if (is_wp_error($results)) : ?>
         <div class="notice notice-warning"><p><?php echo esc_html($results->get_error_message()); ?></p></div>
       <?php elseif (empty($results)) : ?>
@@ -289,7 +295,7 @@ function rb33_add_page() {
               </article>
             <?php endif; endforeach; ?>
         </div>
-      <?php endif; ?>
+      <?php endif; ?><?php endif; ?>
     </div>
     <style>
       .rb33-inline-upload{margin:0 0 22px;padding:16px;background:#f4ead5;border-left:4px solid #006400}.rb33-inline-upload[hidden]{display:none}.rb33-inline-upload form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rb33-inline-upload label{display:flex;flex-direction:column;gap:6px;color:#800020;font-weight:700}
