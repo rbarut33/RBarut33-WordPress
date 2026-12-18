@@ -45,8 +45,8 @@ function rb33_catalog_gitlab_results($section, $query) {
 }
 
 function rb33_catalog_codeberg_results($section, $query) {
-    $terms = trim($query);
-    if ($terms === '') $terms = $section === 'themes' ? 'wordpress theme' : 'wordpress plugin';
+    $kind_terms = $section === 'themes' ? 'wordpress theme' : 'wordpress plugin';
+    $terms = trim($query) !== '' ? trim($query) . ' ' . $kind_terms : $kind_terms;
     $url = add_query_arg(array('limit' => 24, 'includeDesc' => 'true', 'q' => $terms, 'sort' => 'stars', 'order' => 'desc'), 'https://codeberg.org/api/v1/repos/search');
     $key = 'rb33_codeberg_' . md5($section . '|' . strtolower($terms));
     $cached = get_transient($key);
