@@ -324,7 +324,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (password_verify((string) ($_POST['password'] ?? ''), $auth['hash'])) { $_SESSION['rb33_owner'] = true; $notice = 'Giriş yapıldı.'; } else { $notice = 'Şifre hatalı.'; }
     } elseif (isset($_POST['rb33_change']) && !empty($_SESSION['rb33_owner'])) {
         $new = (string) ($_POST['new_password'] ?? '');
-        if (strlen($new) < 8) { $notice = 'Yeni şifre en az 8 karakter olmalı.'; } else { $auth['hash'] = password_hash($new, PASSWORD_DEFAULT); $auth['changed'] = true; @file_put_contents($authFile, json_encode($auth), LOCK_EX); $notice = 'Şifre değiştirildi.'; }
+        if (strlen($new) < 8) { $notice = 'Yeni şifre en az 8 karakter olmalı.'; } else { $auth['hash'] = password_hash($new, PASSWORD_DEFAULT); $auth['changed'] = true; $auth['security_configured'] = true; $auth['auto_remove'] = false; $saved = @file_put_contents($authFile, json_encode($auth), LOCK_EX); if ($saved !== false) { @chmod($authFile, 0600); $notice = 'Şifre kalıcı olarak kaydedildi.'; } else { $notice = 'Şifre dosyaya kaydedilemedi. Sunucu dosya izinlerini kontrol edin.'; } }
     } elseif (isset($_POST['rb33_auto_remove']) && !empty($_SESSION['rb33_owner'])) {
         $auth['auto_remove'] = !empty($_POST['auto_remove']);
         @file_put_contents($authFile, json_encode($auth), LOCK_EX);
