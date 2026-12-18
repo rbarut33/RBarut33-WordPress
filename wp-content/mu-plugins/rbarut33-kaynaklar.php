@@ -10,13 +10,14 @@ function rbmu_kaynaklar() {
 }
 
 function rbmu_kaynak_cubugu( $tur, $etkin ) {
-    $ekle = 'eklenti' === $tur ? 'plugin-install.php' : 'theme-install.php';
-    $ara  = ( 'eklenti' === $tur ? 'plugins.php' : 'themes.php' ) . '?page=rbmu-ara-' . $tur;
+    $eklenti = 'eklenti' === $tur;
+    $ekle = $eklenti ? 'plugin-install.php' : 'theme-install.php';
+    $catalog = 'admin.php?page=' . ( $eklenti ? 'rb33-plugin-catalog' : 'rb33-theme-catalog' );
     $liste = array(
         'yukle' => array( 'Yükle', $ekle . '?tab=upload' ),
-        'wp'    => array( 'WordPress.org', $ekle . ( 'eklenti' === $tur ? '?tab=featured' : '?browse=popular' ) ),
+        'wp'    => array( 'WordPress.org', $catalog . '&platform=wordpress' ),
     );
-    foreach ( rbmu_kaynaklar() as $k => $ad ) { $liste[ $k ] = array( $ad, $ara . '&k=' . $k ); }
+    foreach ( rbmu_kaynaklar() as $k => $ad ) { $liste[ $k ] = array( $ad, $catalog . '&platform=' . $k ); }
     echo '<p style="margin:12px 0;display:flex;flex-wrap:wrap;gap:6px">';
     foreach ( $liste as $k => $v ) {
         echo '<a class="button' . ( $k === $etkin ? ' button-primary' : '' ) . '" href="' . esc_url( admin_url( $v[1] ) ) . '">' . esc_html( $v[0] ) . '</a>';
@@ -41,10 +42,7 @@ add_action( 'all_admin_notices', function () {
     if ( 'theme-install.php' === $pagenow && current_user_can( 'install_themes' ) ) { rbmu_kaynak_cubugu( 'tema', $etkin ); }
 } );
 
-add_action( 'admin_menu', function () {
-    add_plugins_page( 'Eklenti kaynakları', 'Eklenti kaynakları', 'install_plugins', 'rbmu-ara-eklenti', function () { rbmu_ara_sayfa( 'eklenti' ); } );
-    add_theme_page( 'Tema kaynakları', 'Tema kaynakları', 'install_themes', 'rbmu-ara-tema', function () { rbmu_ara_sayfa( 'tema' ); } );
-} );
+// GitHub, GitLab ve Codeberg aramaları ana Tema Ekle / Eklenti Ekle kataloğuna taşındı; yinelenen kaynak sayfaları kaldırıldı.
 
 /* Arama sonuçları ortak biçime çevrilir: ad, adres, açıklama, yıldız, kimlik */
 function rbmu_ara( $k, $q, $tur ) {
