@@ -3,6 +3,114 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+
+/** Kullanıcının yüklediği özel bakım/yönlendirme HTML dosyaları ve bağlantı listesi. */
+function rbarut33_custom_page_path($kind) {
+    $kind = $kind === 'redirect' ? 'redirect' : 'maintenance';
+    $upload = wp_upload_dir();
+    return trailingslashit($upload['basedir']) . 'rbarut33-custom-pages/' . $kind . '.html';
+}
+function rbarut33_custom_page_upload($kind) {
+    $field = $kind === 'redirect' ? 'rb33_redirect_html' : 'rb33_maintenance_html';
+    $remove = $kind === 'redirect' ? 'rb33_remove_redirect_html' : 'rb33_remove_maintenance_html';
+    $path = rbarut33_custom_page_path($kind);
+    if (!empty($_POST[$remove])) {
+        if (is_file($path)) @unlink($path);
+        return;
+    }
+    if (empty($_FILES[$field]) || !isset($_FILES[$field]['error']) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) return;
+    $file = $_FILES[$field];
+    if ((int)$file['error'] !== UPLOAD_ERR_OK || (int)$file['size'] < 1 || (int)$file['size'] > 1048576) {
+        add_settings_error('rb33_custom_html', 'rb33_upload_size', 'HTML dosyası yüklenemedi. Dosya en fazla 1 MB olmalıdır.', 'error'); return;
+    }
+    $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+    $data = file_get_contents($file['tmp_name']);
+    if ($ext !== 'html' || !is_string($data) || strpos($data, '<?php') !== false || strpos($data, '<?=') !== false || !preg_match('//u', $data)) {
+        add_settings_error('rb33_custom_html', 'rb33_upload_invalid', 'Yalnızca geçerli UTF-8 kodlamalı, PHP kodu içermeyen .html dosyası yükleyebilirsiniz.', 'error'); return;
+    }
+    $dir = dirname($path);
+    if (!wp_mkdir_p($dir)) { add_settings_error('rb33_custom_html', 'rb33_upload_dir', 'Özel tasarım klasörü oluşturulamadı.', 'error'); return; }
+    $tmp = $path . '.tmp-' . wp_generate_password(8, false, false);
+    if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $path)) {
+        @unlink($tmp); add_settings_error('rb33_custom_html', 'rb33_upload_write', 'HTML dosyası kaydedilemedi; önceki tasarım korundu.', 'error'); return;
+    }
+}
+function rbarut33_contacts_clean($raw) {
+    $out = array();
+    if (!is_array($raw)) return $out;
+    foreach ($raw as $item) {
+        if (!is_array($item)) continue;
+        $label = sanitize_text_field(wp_unslash($item['label'] ?? ''));
+        $url = trim((string) wp_unslash($item['url'] ?? ''));
+        if ($label === '' || $url === '') continue;
+        if (preg_match('/^(mailto:|tel:)/i', $url)) {
+            $scheme = strtolower(substr($url, 0, strpos($url, ':') + 1));
+            $tail = preg_replace('/[\r\n\s]+/', '', substr($url, strlen($scheme)));
+            if ($tail === '') continue;
+            $url = $scheme . sanitize_text_field($tail);
+        } else {
+            $url = esc_url_raw($url, array('http', 'https'));
+            if (!$url || !preg_match('~^https?://~i', $url)) continue;
+        }
+        $out[] = array('label' => $label, 'url' => $url);
+    }
+    return $out;
+}
+function rbarut33_contacts_html($kind) {
+    $key = $kind === 'redirect' ? 'rb_yon_contacts' : 'rb_bakim_contacts';
+    $items = get_option($key, array());
+    if (!is_array($items)) return '';
+    $html = '';
+    foreach ($items as $item) {
+        $label = esc_html($item['label'] ?? '');
+        $url = esc_url($item['url'] ?? '', array('http','https','mailto','tel'));
+        if ($label && $url) $html .= '<a class="rb33-contact-link" href="' . $url . '" target="_blank" rel="noopener noreferrer">' . $label . '</a>';
+    }
+    return $html;
+}
+function rbarut33_admin_contacts_field($kind) {
+    $key = $kind === 'redirect' ? 'rb_yon_contacts' : 'rb_bakim_contacts';
+    $items = get_option($key, array());
+    if (!is_array($items)) $items = array();
+    $id = 'rb33-' . $kind . '-contacts';
+    echo '<div class="rb33-contact-editor" id="' . esc_attr($id) . '" data-next="' . count($items) . '"><div class="rb33-contact-grid">';
+    foreach ($items as $i => $item) {
+        echo '<div class="rb33-contact-row"><label>Bağlantı adı<input type="text" name="rb33_contacts[' . (int)$i . '][label]" value="' . esc_attr($item['label'] ?? '') . '" placeholder="Örn. WhatsApp"></label><label>Bağlantı adresi<input type="text" name="rb33_contacts[' . (int)$i . '][url]" value="' . esc_attr($item['url'] ?? '') . '" placeholder="https://, tel: veya mailto:"></label><button type="button" class="button rb33-contact-remove">Sil</button></div>';
+    }
+    echo '</div><button type="button" class="button rb33-contact-add">＋ Bağlantı ekle</button><p class="description">İsteğe bağlıdır. WhatsApp, telefon, e-posta, Telegram, Instagram, Facebook, X veya başka bir bağlantı ekleyebilirsiniz. Hiç eklemek istemiyorsanız boş bırakın.</p></div>';
+    static $assets = false;
+    if ($assets) return;
+    $assets = true;
+    echo '<style>
+    .rb33-contact-editor{max-width:1040px;margin:14px auto 8px;padding:18px;background:#fffaf0;border:1px solid #dfd2bd;border-top:4px solid #800020;border-radius:12px;box-shadow:0 5px 18px rgba(50,25,10,.06)}
+    .rb33-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:100%;margin:0 auto 14px}
+    .rb33-contact-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:end;gap:9px;padding:13px;background:#fff;border:1px solid #e5d9c7;border-radius:9px}
+    .rb33-contact-row label{display:block;min-width:0;font-weight:600;color:#4b2630}.rb33-contact-row input{display:block;width:100%;max-width:100%;margin-top:6px;min-height:38px}
+    .rb33-contact-remove{color:#800020!important;border-color:#c9aab3!important}.rb33-contact-add{background:#800020!important;border-color:#800020!important;color:#fff!important}
+    @media(max-width:900px){.rb33-contact-grid{grid-template-columns:1fr}.rb33-contact-row{grid-template-columns:1fr 1.3fr auto}}
+    @media(max-width:520px){.rb33-contact-editor{padding:12px}.rb33-contact-row{grid-template-columns:1fr;gap:8px}.rb33-contact-remove{justify-self:start}}
+    </style><script>
+    document.addEventListener("click",function(e){
+      var add=e.target.closest(".rb33-contact-add"),del=e.target.closest(".rb33-contact-remove");
+      if(add){var root=add.closest(".rb33-contact-editor"),grid=root.querySelector(".rb33-contact-grid"),i=parseInt(root.dataset.next||"0",10);root.dataset.next=String(i+1);
+        var row=document.createElement("div");row.className="rb33-contact-row";
+        row.innerHTML=\'<label>Bağlantı adı<input type="text" name="rb33_contacts[\'+i+\'][label]" placeholder="Örn. WhatsApp"></label><label>Bağlantı adresi<input type="text" name="rb33_contacts[\'+i+\'][url]" placeholder="https://, tel: veya mailto:"></label><button type="button" class="button rb33-contact-remove">Sil</button>\';
+        grid.appendChild(row);row.querySelector("input").focus();
+      }
+      if(del){del.closest(".rb33-contact-row").remove();}
+    });
+    </script>';
+}
+function rbarut33_custom_page_render($kind, $vars) {
+    $path = rbarut33_custom_page_path($kind);
+    if (!is_file($path) || !is_readable($path)) return false;
+    $html = file_get_contents($path);
+    if (!is_string($html)) return false;
+    foreach ($vars as $key => $value) $html = str_replace('{{' . $key . '}}', (string)$value, $html);
+    echo $html;
+    exit;
+}
+
 /**
  * RBarut33 - Logo/simge yardımcıları ve bakım modu.
  * Ayarlar: Görünüm > Özelleştir > RBarut33 Bakım Modu
@@ -89,13 +197,9 @@ function rbarut33_maintenance_admin_save() {
     $enabled = !empty($_POST['rb_bakim_acik']);
     $redirect_enabled = function_exists('rbarut33_feature_enabled') && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false));
     update_option('rb_bakim_acik', $enabled && !$redirect_enabled);
-    update_option('rb_bakim_baslik', sanitize_text_field(wp_unslash($_POST['rb_bakim_baslik'] ?? '')));
-    update_option('rb_bakim_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_bakim_mesaj'] ?? '')));
     update_option('rb_bakim_bitis', sanitize_text_field(wp_unslash($_POST['rb_bakim_bitis'] ?? '')));
-    foreach (array('micup','facebook','x','email') as $key) {
-        $value = trim((string) wp_unslash($_POST['rb_bakim_sosyal_' . $key] ?? ''));
-        update_option('rb_bakim_sosyal_' . $key, $value === '' ? '' : esc_url_raw($value));
-    }
+    update_option('rb_bakim_contacts', rbarut33_contacts_clean($_POST['rb33_contacts'] ?? array()));
+    rbarut33_custom_page_upload('maintenance');
     set_transient('rb33_maintenance_saved_' . get_current_user_id(), 1, MINUTE_IN_SECONDS);
     wp_safe_redirect(admin_url('options-general.php?page=rb33-maintenance'));
     exit;
@@ -105,35 +209,26 @@ add_action('admin_init', 'rbarut33_maintenance_admin_save');
 function rbarut33_maintenance_admin_page() {
     if (!current_user_can('manage_options')) return;
     $enabled = rbarut33_maintenance_active();
-    $defaults = array(
-        'rb_bakim_baslik' => 'Bakımdayız, Onarımdayız',
-        'rb_bakim_mesaj' => 'Şu anda sitemizde planlı bir bakım, onarım ve iyileştirme çalışması yürütüyoruz. Daha hızlı, daha temiz ve daha keyifli bir deneyim için kısa bir süreliğine kapılarımızı kapattık. Anlayışınız için teşekkür ederiz.',
-        'rb_bakim_bitis' => '',
-        'rb_bakim_sosyal_micup' => 'https://micup.gg/invite/NZVBy1Vz',
-        'rb_bakim_sosyal_facebook' => 'https://www.facebook.com/RBarut33Web',
-        'rb_bakim_sosyal_x' => 'https://x.com/RBarut33',
-        'rb_bakim_sosyal_email' => 'mailto:rbarut33@gmail.com',
-    );
-    $v = array();
-    foreach ($defaults as $key => $default) $v[$key] = (string) get_option($key, $default);
+    $custom = is_file(rbarut33_custom_page_path('maintenance'));
     ?>
-    <div class="wrap">
+    <div class="wrap rb33-admin-wrap">
       <h1>Bakım Modu</h1>
-      <p>Bakım sayfasının mevcut RBarut33 tasarımı korunur. Bu ekrandan bakım durumunu, metinleri ve iletişim bağlantılarını düzenleyebilirsiniz. Özelleştir ekranındaki mevcut ayarlar da çalışmaya devam eder.</p>
+      <p>Bakım ekranı için RBarut33 tasarımı varsayılan olarak kullanılır. İsterseniz kendi HTML tasarımınızı yükleyebilirsiniz.</p>
+      <?php settings_errors('rb33_custom_html'); ?>
       <?php if (get_transient('rb33_maintenance_saved_' . get_current_user_id())) : delete_transient('rb33_maintenance_saved_' . get_current_user_id()); ?><div class="notice notice-success is-dismissible"><p>Bakım modu ayarları kaydedildi.</p></div><?php endif; ?>
-      <form method="post">
+      <form method="post" enctype="multipart/form-data">
         <?php wp_nonce_field('rb33_save_maintenance_action'); ?>
         <table class="form-table" role="presentation">
           <tr><th scope="row">Bakım durumu</th><td><label><input type="checkbox" name="rb_bakim_acik" value="1" <?php checked($enabled); ?>> Bakım modunu etkinleştir</label></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_baslik">Başlık</label></th><td><input class="regular-text" type="text" id="rb_bakim_baslik" name="rb_bakim_baslik" value="<?php echo esc_attr($v['rb_bakim_baslik']); ?>"></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_mesaj">Mesaj</label></th><td><textarea class="large-text" rows="4" id="rb_bakim_mesaj" name="rb_bakim_mesaj"><?php echo esc_textarea($v['rb_bakim_mesaj']); ?></textarea></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_bitis">Tahmini bitiş</label></th><td><input type="datetime-local" id="rb_bakim_bitis" name="rb_bakim_bitis" value="<?php echo esc_attr($v['rb_bakim_bitis']); ?>"></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_sosyal_micup">MicUp bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_bakim_sosyal_micup" name="rb_bakim_sosyal_micup" value="<?php echo esc_attr($v['rb_bakim_sosyal_micup']); ?>"></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_sosyal_facebook">Facebook bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_bakim_sosyal_facebook" name="rb_bakim_sosyal_facebook" value="<?php echo esc_attr($v['rb_bakim_sosyal_facebook']); ?>"></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_sosyal_x">X bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_bakim_sosyal_x" name="rb_bakim_sosyal_x" value="<?php echo esc_attr($v['rb_bakim_sosyal_x']); ?>"></td></tr>
-          <tr><th scope="row"><label for="rb_bakim_sosyal_email">E-posta bağlantısı</label></th><td><input class="regular-text" type="text" id="rb_bakim_sosyal_email" name="rb_bakim_sosyal_email" value="<?php echo esc_attr($v['rb_bakim_sosyal_email']); ?>"><p class="description">mailto:adres@ornek.com biçiminde yazabilirsiniz.</p></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_bitis">Tahmini bitiş</label></th><td><input type="datetime-local" id="rb_bakim_bitis" name="rb_bakim_bitis" value="<?php echo esc_attr((string)get_option('rb_bakim_bitis','')); ?>"></td></tr>
         </table>
-        <?php submit_button('Bakım modu ayarlarını kaydet', 'primary', 'rb33_save_maintenance'); ?>
+        <h2>İsteğe bağlı iletişim bağlantıları</h2>
+        <?php rbarut33_admin_contacts_field('maintenance'); ?>
+        <h2>Özel HTML tasarımı</h2>
+        <p>Başlangıçta RBarut33 tasarımı kullanılır. Bir HTML dosyası yüklerseniz yalnızca bakım sayfasında bu tasarım gösterilir.</p>
+        <p><input type="file" name="rb33_maintenance_html" accept=".html,text/html"></p>
+        <p><?php echo $custom ? '<strong>Özel bakım tasarımı yüklü.</strong> ' : '<strong>Varsayılan RBarut33 tasarımı etkin.</strong> '; ?><label><input type="checkbox" name="rb33_remove_maintenance_html" value="1"> Özel tasarımı kaldır ve varsayılana dön</label></p>
+        <?php submit_button('Bakım ayarlarını kaydet', 'primary', 'rb33_save_maintenance'); ?>
       </form>
       <p><a class="button" href="<?php echo esc_url(add_query_arg('rbtest', 'bakim', home_url('/'))); ?>" target="_blank" rel="noopener">Bakım sayfasını önizle</a></p>
     </div>
@@ -204,13 +299,18 @@ function rbarut33_maintenance_gate() {
     $baslik = get_option('rb_bakim_baslik', 'Bakımdayız, Onarımdayız');
     $mesaj  = get_option('rb_bakim_mesaj', 'Şu anda sitemizde planlı bir bakım, onarım ve iyileştirme çalışması yürütüyoruz. Daha hızlı, daha temiz ve daha keyifli bir deneyim için kısa bir süreliğine kapılarımızı kapattık. Anlayışınız için teşekkür ederiz.');
     $bitis  = get_option('rb_bakim_bitis', '');
-    $sosyal = array(
-        'micup' => get_option('rb_bakim_sosyal_micup', 'https://micup.gg/invite/NZVBy1Vz'),
-        'facebook' => get_option('rb_bakim_sosyal_facebook', 'https://www.facebook.com/RBarut33Web'),
-        'x' => get_option('rb_bakim_sosyal_x', 'https://x.com/RBarut33'),
-        'email' => get_option('rb_bakim_sosyal_email', 'mailto:rbarut33@gmail.com'),
-    );
+    $contact_html = rbarut33_contacts_html('maintenance');
 
+    if (rbarut33_custom_page_render('maintenance', array(
+        'TITLE' => esc_html(get_bloginfo('name') . ' bakım çalışmasında'),
+        'MESSAGE' => 'Sitemizde bakım ve iyileştirme çalışması yürütülüyor.',
+        'LOGO_URL' => esc_url(rbarut33_logo_url()),
+        'TARGET_URL' => esc_url(home_url('/')),
+        'COUNTDOWN' => '',
+        'YEAR' => esc_html(wp_date('Y')),
+        'SOCIAL_LINKS' => rbarut33_contacts_html('maintenance'),
+        'END_DATE' => esc_html((string)$bitis),
+    ))) return;
     if (!$onizleme) { status_header(503); header('Retry-After: 3600'); }
     nocache_headers();
     ?><!DOCTYPE html>
@@ -327,12 +427,7 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--kitap-renk);line-height:1.2;ma
   <div class="alt-bilgi">
     <div class="duyuru-baslik">📢 Bizimle iletişime geçin</div>
     <div class="duyuru-not">Konu hakkında detaylı bilgi almak ya da iletişime geçmek için bu platformlardan bize ulaşabilirsiniz.</div>
-    <div class="sosyal">
-      <?php if ($sosyal['micup']) : ?><a href="<?php echo esc_url($sosyal['micup']); ?>" target="_blank" rel="noopener" aria-label="Micup" title="Micup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865f2"/><path fill="#fff" d="M6 6h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7l-4 3v-3H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg></a><?php endif; ?>
-      <?php if ($sosyal['facebook']) : ?><a href="<?php echo esc_url($sosyal['facebook']); ?>" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877f2"/><path fill="#fff" d="M13.2 20v-6.6h2.3l.4-2.8h-2.7V9c0-.8.3-1.3 1.4-1.3h1.4V5.2c-.3 0-1.1-.1-2.1-.1-2.1 0-3.4 1.3-3.4 3.5v1.9H8.2v2.8h2.3V20z"/></svg></a><?php endif; ?>
-      <?php if ($sosyal['x']) : ?><a href="<?php echo esc_url($sosyal['x']); ?>" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#111111"/><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></a><?php endif; ?>
-      <?php if ($sosyal['email']) : ?><a href="<?php echo esc_url($sosyal['email']); ?>" aria-label="Gmail" title="Gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#ea4335"/><path d="M5 8l7 5.2L19 8M5 8h14v9H5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><?php endif; ?>
-    </div>
+    <nav class="sosyal" aria-label="İletişim bağlantıları"><?php echo $contact_html; ?></nav>
     Bu, sitemizin bakım duyurusudur · <b>RBarut33</b>
   </div>
 </div>
