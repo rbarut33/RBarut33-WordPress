@@ -121,7 +121,7 @@ function rb33_core_update_tools() {
     echo '<p><strong>WordPress çekirdek sürümü:</strong> ' . esc_html($wp_version) . '</p>';
     echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_core_update_check'), 'rb33_core_update_check')) . '">WordPress sürümünü kontrol et ve varsa güncelle</a></p>';
 }
-add_action('rbarut33_system_update_tools', 'rb33_core_update_tools', 5);
+add_action('rbarut33_core_update_tools', 'rb33_core_update_tools', 5);
 
 function rb33_core_update_notice() {
     if (!current_user_can('update_core') || !isset($_GET['rb33_core_result'])) return;
@@ -156,7 +156,7 @@ function rb33_github_theme_settings_button() {
     if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
     echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'), 'rb33_github_theme_check')) . '">GitHub tema güncellemelerini kontrol et</a></p>';
 }
-add_action('rbarut33_system_update_tools', 'rb33_github_theme_settings_button');
+add_action('rbarut33_design_update_tools', 'rb33_github_theme_settings_button');
 
 
 function rb33_github_dashboard_widget() {

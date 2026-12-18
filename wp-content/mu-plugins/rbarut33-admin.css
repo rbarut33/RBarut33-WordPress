@@ -20,7 +20,7 @@ body.wp-admin, #wpcontent, #wpfooter { background: var(--rb-kagit); color: var(-
 #adminmenu li.menu-top { margin: 0; }
 #adminmenu .wp-menu-separator { height: 6px !important; margin: 0 !important; }
 #adminmenu .wp-submenu, #adminmenu li.wp-has-current-submenu .wp-submenu, #adminmenu li.menu-top:hover .wp-submenu { margin: 0 !important; padding: 0 0 6px !important; background: #8fbc8f; border: 0 !important; box-shadow: none !important; }
-#adminmenu .wp-submenu a { color: #fff !important; padding: 6px 12px !important; }
+#adminmenu .wp-submenu a { color: #800020 !important; padding: 6px 12px !important; }
 #adminmenu .wp-submenu a:hover, #adminmenu .wp-submenu li.current a { background: #006400 !important; color: #fff !important; }
 #adminmenu .wp-submenu .wp-submenu-head { display: none; }
 #adminmenu li.menu-top:hover, #adminmenu li.opensub > a.menu-top, #adminmenu li > a.menu-top:focus { background: var(--rb-yesil); color: #fff; }
@@ -187,3 +187,10 @@ body.wp-core-ui:not(.wp-admin):not(.login) select,
 body.wp-core-ui:not(.wp-admin):not(.login) button{border-radius:0!important}
 body.wp-core-ui:not(.wp-admin):not(.login) .button-primary{background:#800020!important;border:0!important;color:#fff!important}
 body.wp-core-ui:not(.wp-admin):not(.login) .button-primary:hover{background:#006400!important;color:#fff!important}
+
+/* RBarut33 durum ve kısayol simgeleri: metin yerine tooltip kullanılır. */
+#wpadminbar #wp-admin-bar-rb33-status-maintenance > .ab-item, #wpadminbar #wp-admin-bar-rb33-status-redirect > .ab-item, #wpadminbar #wp-admin-bar-rb33-design-shortcut > .ab-item { font-size:20px!important; padding:0 10px!important; }
+#wpadminbar .rb33-status-icon { display:inline-block; line-height:32px; color:#fff; }
+#wpadminbar #wp-admin-bar-rb33-status-maintenance > .ab-item { background:#800020!important; }
+#wpadminbar #wp-admin-bar-rb33-status-redirect > .ab-item { background:#006400!important; }
+#wpadminbar #wp-admin-bar-rb33-design-shortcut > .ab-item { background:#5c0017!important; }

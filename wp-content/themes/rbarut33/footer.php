@@ -207,7 +207,7 @@ if ($rb_in) {
 h.classList.add('rb-dock-ready');})();</script>
 <?php $rb_notes = rbarut33_notifications(); ?>
 <script>window.rbNotes=<?php echo wp_json_encode($rb_notes); ?>;</script>
-<div class="rb-tema-imza"><?php echo esc_html(wp_get_theme()->get('Author') . ': Modern Defter Teması Sürüm: ' . wp_get_theme()->get('Version')); ?></div>
+<div class="rb-tema-imza"><?php echo esc_html('RBarut33 Tasarım Sürüm: ' . wp_get_theme()->get('Version')); ?></div>
 <?php wp_footer(); ?>
 </body>
 </html>
