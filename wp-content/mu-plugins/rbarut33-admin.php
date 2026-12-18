@@ -141,8 +141,8 @@ add_action( 'wp_dashboard_setup', function () {
 }, 100 );
 add_action( 'admin_bar_menu', function ( $bar ) {
     $bar->remove_node( 'wp-logo' );
-    $rb_icon = function_exists( 'rbmu_icon_url' ) ? rbmu_icon_url() : content_url( 'themes/rbarut33/assets/img/icon-32.png' );
-    $bar->add_node( array( 'id' => 'wp-logo', 'title' => $rb_icon ? '<img src="' . esc_url( $rb_icon ) . '" alt="RBarut33" style="width:24px;height:24px;object-fit:contain;vertical-align:middle">' : 'RBarut33', 'href' => home_url( '/' ), 'meta' => array( 'title' => 'Ana sayfaya git' ) ) );
+    $rb_wordmark = function_exists( 'rbmu_wordmark_url' ) ? rbmu_wordmark_url() : content_url( 'themes/rbarut33/assets/img/logo.png' );
+    $bar->add_node( array( 'id' => 'wp-logo', 'title' => $rb_wordmark ? '<img class="rb33-admin-wordmark" src="' . esc_url( $rb_wordmark ) . '" alt="RBarut33" />' : 'RBarut33', 'href' => home_url( '/' ), 'meta' => array( 'title' => 'Ana sayfaya git' ) ) );
     $bar->remove_node( 'customize-background' );
     $bar->remove_node( 'customize-header' );
 }, 999 );
@@ -174,6 +174,11 @@ function rbmu_icon_url() {
         if ( file_exists( WP_CONTENT_DIR . '/themes/rbarut33/' . $f ) ) { return content_url( 'themes/rbarut33/' . $f ); }
     }
     return file_exists( WP_CONTENT_DIR . '/uploads/rbarut33-icon.png' ) ? content_url( 'uploads/rbarut33-icon.png' ) : '';
+}
+function rbmu_wordmark_url() {
+    if ( file_exists( WP_CONTENT_DIR . '/themes/rbarut33/assets/img/logo.png' ) ) return content_url( 'themes/rbarut33/assets/img/logo.png' );
+    if ( file_exists( WP_CONTENT_DIR . '/uploads/rbarut33-logo.png' ) ) return content_url( 'uploads/rbarut33-logo.png' );
+    return rbmu_icon_url();
 }
 add_action( 'admin_enqueue_scripts', function () {
     wp_enqueue_style( 'rbarut33-admin', content_url( 'mu-plugins/rbarut33-admin.css' ), array(), filemtime( __DIR__ . '/rbarut33-admin.css' ) );

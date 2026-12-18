@@ -74,7 +74,7 @@ function display_header( $body_classes = '' ) {
 	<?php require ABSPATH . 'wp-admin/rbarut33-kurulum.php'; ?>
 </head>
 <body class="wp-core-ui admin-color-modern<?php echo $body_classes; ?>">
-<p id="logo"><?php _e( 'WordPress' ); ?></p>
+	<p id="logo" aria-label="RBarut33"><?php _e( 'RBarut33' ); ?></p>
 <div class="rb-sekmeler" aria-hidden="true"><span>&#9776;</span><span>&#8644;</span><span>&#9998;</span><span>&#9993;</span><span>?</span></div>
 
 	<?php

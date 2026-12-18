@@ -65,7 +65,7 @@ input[type=text]:focus, input[type=password]:focus, input[type=email]:focus, inp
 .plugin-install-php .wp-filter .search-form, .theme-install-php .wp-filter .search-form { float: none; margin: 0; width: 100%; display: flex; gap: 8px; align-items: center; }
 .theme-install-php .wp-filter .search-form input[type=search], .plugin-install-php .wp-filter .search-form input[type=search] { flex: 1; width: auto; }
 .rb-light-note { margin: 10px 0; font-size: 14px; color: #5c0017; }
-.wpcom-welcome, .try-gutenberg-panel, #wp-admin-bar-wp-logo, #dashboard_primary, #dashboard_secondary { display: none !important; }
+.wpcom-welcome, .try-gutenberg-panel, #dashboard_primary, #dashboard_secondary { display: none !important; }
 a[href*="wpmailsmtp.com/lite-upgrade"], .wp-mail-smtp-upgrade, .wp-mail-smtp-pro-banner, #wp-mail-smtp-pro-banner { display: none !important; }
 li:has(> a[href*="wpmailsmtp.com/lite-upgrade"]) { display: none !important; }
 /* menü simgeleri: sitedeki simgelerle ortak */
@@ -102,10 +102,14 @@ body.show-upload-view .upload-theme, body.show-upload-view .upload-plugin { disp
 .postbox-header { border-bottom:1.5px solid rgba(128,0,32,.3); background:linear-gradient(90deg, rgba(0,100,0,.1), rgba(128,0,32,.1)); }
 
 /* üst menü: temanın ayraç sekmeleri */
-#wpadminbar{background:#800020;border-bottom:0}
-#wpadminbar #wp-toolbar > ul > li > .ab-item{border:0;border-radius:0;background:#800020;color:#fff;margin-right:4px;box-sizing:border-box}
+#wpadminbar{background:#5c0017;border-bottom:0}
+#wpadminbar #wp-toolbar > ul > li > .ab-item{border:0;border-radius:0;background:#5c0017;color:#fff;margin-right:4px;box-sizing:border-box}
 #wpadminbar #wp-toolbar > ul > li > .ab-item:before,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon:before,#wpadminbar #wp-toolbar > ul > li > .ab-item:after,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-label{color:#fff!important}
 #wpadminbar #wp-toolbar > ul > li:hover > .ab-item,#wpadminbar #wp-toolbar > ul > li.hover > .ab-item{background:#006400;color:#fff}
+#wpadminbar #wp-admin-bar-wp-logo{display:block!important;width:180px!important;max-width:180px!important;height:46px!important}
+#wpadminbar #wp-admin-bar-wp-logo > .ab-item{display:flex!important;align-items:center;height:46px!important;width:180px!important;padding:0 10px!important;background:#5c0017!important}
+#wpadminbar #wp-admin-bar-wp-logo > .ab-item:hover{background:#800020!important}
+#wpadminbar #wp-admin-bar-wp-logo .rb33-admin-wordmark{display:block;width:160px;height:34px;object-fit:contain}
 
 /* düzenli sayfa içi: kutular, yazı akışı, yükleme ve içe aktarma ekranları */
 .wrap p, .wrap li, .wrap td, .wrap .description { text-align:left; line-height:1.55; overflow-wrap:break-word; }
