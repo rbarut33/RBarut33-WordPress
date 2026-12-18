@@ -213,7 +213,7 @@ echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="vie
 window.rb33Update=function(p,t){
  var bar=document.getElementById("rb33-bar"),percent=document.getElementById("rb33-percent"),track=document.getElementById("rb33-track"),status=document.getElementById("rb33-status");
  if(bar)bar.style.width=p+"%";if(percent)percent.textContent=p+"%";if(track)track.setAttribute("aria-valuenow",p);if(status)status.textContent=t;
- if(p>=100 && <?php echo $rb33_existing_install ? 'true' : 'false'; ?>){
+ if(p>=100){
   var actions=document.getElementById("rb33-completion-actions");
   if(!actions){actions=document.createElement("div");actions.id="rb33-completion-actions";var admin=document.createElement("a");admin.className="button";admin.href="/wp-admin/";admin.textContent="WordPress arayüzüne dön";var home=document.createElement("a");home.className="button";home.href="/";home.textContent="Site ana sayfasına dön";actions.appendChild(admin);actions.appendChild(home);document.querySelector(".panel").appendChild(actions);}
  }
