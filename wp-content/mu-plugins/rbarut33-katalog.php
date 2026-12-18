@@ -112,7 +112,7 @@ function rb33_catalog_page() {
             <?php else :
               $name = isset($item['full_name']) ? $item['full_name'] : '';
               $description = isset($item['description']) ? $item['description'] : '';
-              $image = isset($item['owner']['avatar_url']) ? $item['owner']['avatar_url'] : '';
+              $image = isset($item['full_name']) ? 'https://opengraph.githubassets.com/1/' . $item['full_name'] : '';
               $url = isset($item['html_url']) ? $item['html_url'] : '';
               ?>
               <article class="rb33-catalog-item rb33-github-item">
