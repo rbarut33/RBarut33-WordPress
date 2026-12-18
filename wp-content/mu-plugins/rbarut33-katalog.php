@@ -178,6 +178,17 @@ function rb33_catalog_page() {
     if (in_array($platform, array('github','gitlab','codeberg'), true) && $price_filter === 'free' && is_array($results)) {
         $results = array_values(array_filter($results, 'rb33_catalog_github_is_free'));
     }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['rb33_repo_install'])) {
+        check_admin_referer('rb33_repo_install');
+        $repo_platform = isset($_POST['rb33_repo_platform']) ? sanitize_key(wp_unslash($_POST['rb33_repo_platform'])) : '';
+        $repo_identity = isset($_POST['rb33_repo_identity']) ? sanitize_text_field(wp_unslash($_POST['rb33_repo_identity'])) : '';
+        if (!in_array($repo_platform, array('github','gitlab','codeberg'), true) || !function_exists('rbmu_paket') || !function_exists('rbmu_kur')) {
+            wp_die('Bu depo için kurulum kaynağı geçerli değil.');
+        }
+        $package = rbmu_paket($repo_platform, $repo_identity);
+        if (!$package) wp_die('Depo indirme adresi doğrulanamadı.');
+        rbmu_kur($section === 'plugins' ? 'eklenti' : 'tema', $package);
+    }
     ?>
     <div class="wrap rb33-catalog-wrap">
       <h1><?php echo esc_html($heading); ?></h1>
@@ -274,18 +285,21 @@ function rb33_catalog_page() {
                 $url = (string)($item['html_url'] ?? '');
                 $branch = (string)($item['default_branch'] ?? '');
                 $zip_url = $name && $branch ? 'https://github.com/' . $name . '/archive/refs/heads/' . rawurlencode($branch) . '.zip' : '';
+                $install_identity = $name;
                 $image = $name ? 'https://opengraph.githubassets.com/1/' . $name : '';
               } elseif ($platform === 'gitlab') {
                 $name = (string)($item['path_with_namespace'] ?? '');
                 $url = (string)($item['web_url'] ?? '');
                 $branch = (string)($item['default_branch'] ?? '');
                 $zip_url = !empty($item['id']) && $branch ? 'https://gitlab.com/api/v4/projects/' . (int)$item['id'] . '/repository/archive.zip?sha=' . rawurlencode($branch) : '';
+                $install_identity = (string)($item['id'] ?? '') . '|' . (string)($item['path'] ?? '');
                 $image = '';
               } else {
                 $name = (string)($item['full_name'] ?? '');
                 $url = (string)($item['html_url'] ?? '');
                 $branch = (string)($item['default_branch'] ?? '');
                 $zip_url = $name && $branch ? 'https://codeberg.org/' . $name . '/archive/' . rawurlencode($branch) . '.zip' : '';
+                $install_identity = $name . '|' . $branch;
                 $image = '';
               }
               $description = (string)($item['description'] ?? '');
@@ -299,8 +313,17 @@ function rb33_catalog_page() {
                   <p class="rb33-catalog-price"><strong><?php echo $is_free ? 'Ücretsiz · Açık kaynak lisansı doğrulandı' : 'Lisans bilgisi doğrulanmadı'; ?></strong></p>
                   <div class="rb33-catalog-item-actions">
                     <a class="button" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener">Depoyu Aç</a>
-                    <?php if ($is_free && !empty($zip_url)) : ?><a class="button button-primary" href="<?php echo esc_url($zip_url); ?>" target="_blank" rel="noopener">ZIP indir</a><?php endif; ?>
-                    <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">WordPress'e yükle</a>
+                    <?php if ($is_free && !empty($zip_url)) : ?>
+                      <a class="button" href="<?php echo esc_url($zip_url); ?>" target="_blank" rel="noopener">ZIP indir</a>
+                      <form method="post" class="rb33-repo-install-form">
+                        <?php wp_nonce_field('rb33_repo_install'); ?>
+                        <input type="hidden" name="rb33_repo_install" value="1">
+                        <input type="hidden" name="rb33_repo_platform" value="<?php echo esc_attr($platform); ?>">
+                        <input type="hidden" name="rb33_repo_identity" value="<?php echo esc_attr($install_identity); ?>">
+                        <button class="button button-primary" type="submit">Kur</button>
+                      </form>
+                    <?php endif; ?>
+                    <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">ZIP yükle</a>
                   </div>
                 </div>
               </article>
@@ -347,7 +370,7 @@ function rb33_catalog_page() {
       .rb33-catalog-item-body{display:flex;flex:1;flex-direction:column;padding:14px;gap:8px}
       .rb33-catalog-item h3{margin:0;color:#800020;font-size:17px}
       .rb33-catalog-item p{margin:0;line-height:1.45}.rb33-catalog-item .rb33-catalog-languages{padding:8px;background:#f4ead5;border-left:3px solid #006400;font-size:12px;line-height:1.4;color:#3b3026}
-      .rb33-catalog-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+      .rb33-catalog-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}.rb33-repo-install-form{display:inline-flex;margin:0}
       .rb33-catalog-item-actions .button-primary{background:#800020;border-color:#800020}
       .rb33-catalog-item-actions .button-primary:hover{background:#006400;border-color:#006400}
       @media(max-width:680px){.rb33-catalog-search{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:12px}.rb33-catalog-search .button{grid-column:1/-1;width:100%}}
