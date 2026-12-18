@@ -221,3 +221,59 @@ body.wp-core-ui:not(.wp-admin):not(.login) .button-primary:hover{background:#006
 @media screen and (max-width:782px) {
   #dashboard-widgets .postbox-container { width:100%!important; float:none!important; }
 }
+
+
+/* RBarut33 üst yönetim yüzeyi: sol panel ve üst çubukla tek bordo zemin. */
+body.wp-admin,
+body.wp-admin #wpcontent,
+body.wp-admin #wpbody,
+body.wp-admin #wpbody-content,
+body.wp-admin #wpfooter,
+#wpadminbar,
+#adminmenuback,
+#adminmenuwrap,
+#adminmenu {
+  background:#5c0017!important;
+}
+#wpadminbar #wp-admin-bar-wp-logo,
+#wpadminbar #wp-admin-bar-wp-logo > .ab-item {
+  background:#5c0017!important;
+}
+#wpadminbar #wp-admin-bar-wp-logo > .ab-item:hover {
+  background:#006400!important;
+}
+/* Pano kutuları aynı hizada kalır; görsel kendi sütununu aşmaz. */
+#dashboard-widgets {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:14px;
+}
+#dashboard-widgets .postbox-container {
+  float:none!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#dashboard-widgets .postbox,
+#dashboard-widgets .postbox .inside {
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+#dashboard-widgets .postbox .inside img,
+#dashboard-widgets .postbox .inside picture,
+#dashboard-widgets .postbox .inside video,
+#dashboard-widgets .postbox .inside iframe {
+  display:block;
+  max-width:100%!important;
+  width:auto;
+  height:auto!important;
+  margin-left:auto;
+  margin-right:auto;
+  object-fit:contain;
+}
+@media screen and (max-width:782px) {
+  #dashboard-widgets {grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  #dashboard-widgets .postbox-container {width:100%!important}
+}
