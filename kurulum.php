@@ -180,8 +180,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
             .option small{display:block;margin:8px 0 0 32px;line-height:1.5;color:#6d5b52}.option input[type=password]{padding:11px;border:1px solid var(--bordo);border-radius:0;margin:10px 0;max-width:100%}
             .button-wrap{text-align:center}.button{background:var(--bordo);color:#fff;border:0;border-radius:0;padding:14px 34px;font:700 17px Georgia,serif;cursor:pointer}.button:hover{background:var(--yesil)}
             .note{text-align:center;color:#6d5b52;font-size:13px;line-height:1.5;margin-top:22px}
-            #rb33-live-progress{margin:24px auto 8px;width:100%;text-align:center}
-            #rb33-live-progress .track{height:22px;border:2px solid var(--bordo);background:#fff8e9;margin:24px 0 12px;overflow:hidden}
+            #rb33-live-progress{display:block;width:100%;max-width:100%;min-height:120px;box-sizing:border-box;margin:24px 0 8px;padding:0;text-align:center}
+            #rb33-live-progress .track{display:block;width:100%;height:22px;box-sizing:border-box;border:2px solid var(--bordo);background:#fff8e9;margin:24px 0 12px;overflow:hidden}
             #rb33-live-progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--bordo),#a64b22);transition:width .25s ease}
             #rb33-live-progress .percent{font-size:30px;font-weight:bold;color:var(--bordo)}
             #rb33-live-progress .status{font-size:16px;line-height:1.6}
