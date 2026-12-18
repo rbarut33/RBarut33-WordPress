@@ -493,9 +493,11 @@ function rbarut33_oauth_authorize(WP_REST_Request $request) {
         wp_safe_redirect(wp_login_url($url)); exit;
     }
     if (!current_user_can('manage_options')) return new WP_REST_Response(array('error'=>'access_denied','error_description'=>'Yalnızca yetkili WordPress yöneticisi onay verebilir.'),403);
+    $flow_id = wp_generate_password(32,false,false);
+    set_transient('rb33_oauth_flow_' . hash('sha256',$flow_id),array('client_id'=>$client_id,'redirect_uri'=>$redirect,'challenge'=>$challenge,'state'=>$state,'resource'=>$resource,'scopes'=>$scopes),600);
     $html = '<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 bağlantı izni</title><body style="margin:0;background:#5c0017;font:16px Arial;color:#321"><main style="max-width:560px;margin:8vh auto;background:#faf3e0;padding:28px;border-radius:12px"><h1 style="color:#800020">RBarut33 bağlantı izni</h1><p><strong>'.esc_html($client['client_name']).'</strong> uygulaması RBarut33 MCP sunucusuna erişmek istiyor.</p><p>İstenen izinler:</p><ul>';
     foreach ($scopes as $scope) $html .= '<li>'.esc_html($scope).'</li>';
-    $html .= '</ul><p>Yalnızca yukarıda listelenen izinler verilecektir. İzni istediğiniz zaman WordPress sistem ayarlarından geri alabilirsiniz.</p><form method="post" action="'.esc_url(admin_url('admin-post.php')).'">'.wp_nonce_field('rb33_oauth_consent','_wpnonce',true,false).'<input type="hidden" name="action" value="rb33_oauth_consent"><input type="hidden" name="client_id" value="'.esc_attr($client_id).'"><input type="hidden" name="redirect_uri" value="'.esc_attr($redirect).'"><input type="hidden" name="response_type" value="code"><input type="hidden" name="code_challenge" value="'.esc_attr($challenge).'"><input type="hidden" name="code_challenge_method" value="S256"><input type="hidden" name="state" value="'.esc_attr($state).'"><input type="hidden" name="resource" value="'.esc_attr($resource).'"><input type="hidden" name="scope" value="'.esc_attr(implode(' ',$scopes)).'"><button name="consent" value="approve" style="background:#800020;color:white;border:0;padding:12px 20px">İzin ver ve bağlan</button> <button name="consent" value="deny" style="padding:12px 20px">Reddet</button></form></main></body></html>';
+    $html .= '</ul><p>Yalnızca yukarıda listelenen izinler verilecektir. İzni istediğiniz zaman WordPress sistem ayarlarından geri alabilirsiniz.</p><form method="post" action="'.esc_url(admin_url('admin-post.php')).'">'.wp_nonce_field('rb33_oauth_consent','_wpnonce',true,false).'<input type="hidden" name="action" value="rb33_oauth_consent"><input type="hidden" name="flow_id" value="'.esc_attr($flow_id).'"><input type="hidden" name="client_id" value="'.esc_attr($client_id).'"><input type="hidden" name="redirect_uri" value="'.esc_attr($redirect).'"><input type="hidden" name="response_type" value="code"><input type="hidden" name="code_challenge" value="'.esc_attr($challenge).'"><input type="hidden" name="code_challenge_method" value="S256"><input type="hidden" name="state" value="'.esc_attr($state).'"><input type="hidden" name="resource" value="'.esc_attr($resource).'"><input type="hidden" name="scope" value="'.esc_attr(implode(' ',$scopes)).'"><button name="consent" value="approve" style="background:#800020;color:white;border:0;padding:12px 20px">İzin ver ve bağlan</button> <button name="consent" value="deny" style="padding:12px 20px">Reddet</button></form></main></body></html>';
     status_header(200);
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
@@ -513,20 +515,25 @@ function rbarut33_oauth_issue_tokens($data) {
 function rbarut33_oauth_consent_submit() {
     if (!is_user_logged_in() || !current_user_can('manage_options')) wp_die('Bu bağlantı için WordPress yönetici girişi gereklidir.', 'Yetki gerekli', array('response'=>403));
     check_admin_referer('rb33_oauth_consent');
-    $client_id = sanitize_text_field(wp_unslash($_POST['client_id'] ?? ''));
-    $clients = rbarut33_oauth_client_store();
-    $client = $clients[$client_id] ?? null;
-    $redirect = esc_url_raw(wp_unslash($_POST['redirect_uri'] ?? ''));
-    $challenge = sanitize_text_field(wp_unslash($_POST['code_challenge'] ?? ''));
-    $state = sanitize_text_field(wp_unslash($_POST['state'] ?? ''));
-    $resource = esc_url_raw(wp_unslash($_POST['resource'] ?? ''));
-    $scopes = preg_split('/\s+/', trim(sanitize_text_field(wp_unslash($_POST['scope'] ?? ''))));
-    if (!$client || !in_array($redirect,(array)$client['redirect_uris'],true) || !preg_match('/^[A-Za-z0-9_-]{43,128}$/',$challenge) || !$state || !hash_equals(rbarut33_oauth_resource(),$resource) || !hash_equals('S256',sanitize_text_field(wp_unslash($_POST['code_challenge_method'] ?? '')))) wp_die('OAuth onay isteği geçersiz.', 'Geçersiz istek', array('response'=>400));
+    $flow_id = sanitize_text_field(wp_unslash($_POST['flow_id'] ?? ''));
+    $flow_key = 'rb33_oauth_flow_' . hash('sha256',$flow_id);
+    $flow = $flow_id !== '' ? get_transient($flow_key) : false;
+    if (!$flow) wp_die('Yetkilendirme isteğinin süresi dolmuş. Bağlantıyı yeniden başlatın.', 'Oturum süresi doldu', array('response'=>400));
+    delete_transient($flow_key);
+    $client_id = (string)$flow['client_id'];
+    $redirect = (string)$flow['redirect_uri'];
+    $challenge = (string)$flow['challenge'];
+    $state = (string)$flow['state'];
+    $resource = (string)$flow['resource'];
+    $scopes = (array)$flow['scopes'];
+    if (!hash_equals($client_id,sanitize_text_field(wp_unslash($_POST['client_id'] ?? ''))) || !hash_equals($redirect,esc_url_raw(wp_unslash($_POST['redirect_uri'] ?? ''))) || !hash_equals($challenge,sanitize_text_field(wp_unslash($_POST['code_challenge'] ?? ''))) || !hash_equals($state,sanitize_text_field(wp_unslash($_POST['state'] ?? ''))) || !hash_equals($resource,esc_url_raw(wp_unslash($_POST['resource'] ?? ''))) || !hash_equals(implode(' ',$scopes),sanitize_text_field(wp_unslash($_POST['scope'] ?? ''))) || !hash_equals('S256',sanitize_text_field(wp_unslash($_POST['code_challenge_method'] ?? '')))) wp_die('OAuth onay bilgileri değiştirilmiş veya geçersiz.', 'Geçersiz istek', array('response'=>400));
+    $client = rbarut33_oauth_client_store()[$client_id] ?? null;
+    if (!$client || !in_array($redirect,(array)$client['redirect_uris'],true)) wp_die('Kayıtlı istemci bulunamadı.', 'Geçersiz istemci', array('response'=>400));
     if (($_POST['consent'] ?? '') !== 'approve') {
         wp_redirect(add_query_arg(array('error'=>'access_denied','state'=>$state),$redirect),302,'RBarut33 OAuth'); exit;
     }
     $allowed = rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']);
-    $scopes = array_values(array_intersect(array_unique($scopes),$allowed));
+    $scopes = array_values(array_intersect($scopes,$allowed));
     if (!$scopes) wp_die('İstenen izinler artık etkin değil. WordPress MCP ayarlarını kontrol edin.', 'İzin bulunamadı', array('response'=>403));
     $code = wp_generate_password(48,false,false);
     set_transient('rb33_oauth_code_' . hash('sha256',$code),array('client_id'=>$client_id,'redirect_uri'=>$redirect,'challenge'=>$challenge,'scopes'=>$scopes,'resource'=>$resource,'user_id'=>get_current_user_id(),'created'=>time()),300);
