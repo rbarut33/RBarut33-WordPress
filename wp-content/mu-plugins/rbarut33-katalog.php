@@ -62,14 +62,18 @@ function rb33_catalog_page() {
       <p class="description"><?php echo $is_theme ? 'Seçtiğiniz platformdaki temaları arayın veya popüler temalara göz atın.' : 'Seçtiğiniz platformdaki eklentileri arayın veya popüler eklentilere göz atın.'; ?></p>
       <form method="get" class="rb33-catalog-search">
         <input type="hidden" name="page" value="<?php echo esc_attr($page); ?>">
-        <label class="screen-reader-text" for="rb33-catalog-platform">Platform</label>
-        <select id="rb33-catalog-platform" name="platform" aria-label="Platform">
-          <option value="wordpress" <?php selected($platform, 'wordpress'); ?>>WordPress</option>
-          <option value="github" <?php selected($platform, 'github'); ?>>GitHub</option>
-          <option value="rbarut33" <?php selected($platform, 'rbarut33'); ?>>RBarut33 Deposu</option>
-        </select>
-        <label class="screen-reader-text" for="rb33-catalog-q"><?php echo $is_theme ? 'Tema ara' : 'Eklenti ara'; ?></label>
-        <input id="rb33-catalog-q" type="search" name="q" value="<?php echo esc_attr($query); ?>" placeholder="<?php echo $is_theme ? 'Tema adı veya özellik...' : 'Eklenti adı veya özellik...'; ?>">
+        <div class="rb33-platform-select">
+          <label for="rb33-catalog-platform">Platform</label>
+          <select id="rb33-catalog-platform" name="platform" aria-label="Platform seçin">
+            <option value="wordpress" <?php selected($platform, 'wordpress'); ?>>WordPress</option>
+            <option value="github" <?php selected($platform, 'github'); ?>>GitHub</option>
+            <option value="rbarut33" <?php selected($platform, 'rbarut33'); ?>>RBarut33 Deposu</option>
+          </select>
+        </div>
+        <div class="rb33-platform-query">
+          <label for="rb33-catalog-q"><?php echo $is_theme ? 'Tema ara' : 'Eklenti ara'; ?></label>
+          <input id="rb33-catalog-q" type="search" name="q" value="<?php echo esc_attr($query); ?>" placeholder="<?php echo $is_theme ? 'Tema adı veya özellik...' : 'Eklenti adı veya özellik...'; ?>">
+        </div>
         <button class="button button-primary" type="submit">Ara</button>
       </form>
       <h2 class="rb33-catalog-results-title"><?php echo $query === '' ? 'Popüler ' . ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
@@ -129,10 +133,13 @@ function rb33_catalog_page() {
     </div>
     <style>
       .rb33-catalog-wrap{max-width:1180px}
-      .rb33-catalog-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 26px}
-      .rb33-catalog-search select{flex:0 0 210px;min-width:0;max-width:100%;height:40px;border:1px solid #800020;border-radius:0;background:#fffdf6;color:#222;padding:0 10px}
-      .rb33-catalog-search input[type=search]{flex:1 1 280px;min-width:180px;max-width:620px;height:40px;border:1px solid #800020;border-radius:0;background:#fffdf6;padding:0 12px}
-      .rb33-catalog-search .button{height:40px;padding:0 22px}
+      .rb33-catalog-search{display:grid;grid-template-columns:minmax(190px,230px) minmax(240px,1fr) auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
+      .rb33-platform-select,.rb33-platform-query{display:flex;flex-direction:column;gap:6px;min-width:0}
+      .rb33-catalog-search label{display:block;color:#800020;font-weight:600;font-size:13px}
+      .rb33-catalog-search select{display:block;width:100%;min-width:0;max-width:100%;height:42px;border:1px solid #800020;border-radius:3px;background-color:#fffdf6;color:#222;padding:0 34px 0 11px;box-sizing:border-box}
+      .rb33-catalog-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
+      .rb33-catalog-search .button{height:42px;padding:0 24px;white-space:nowrap}
+      .rb33-catalog-search select:focus,.rb33-catalog-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
       .rb33-catalog-results-title{margin:18px 0;color:#800020}
       .rb33-catalog-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
       .rb33-catalog-item{min-width:0;overflow:hidden;background:#fffaf0;border:1px solid #d2b48c;border-top:5px solid #800020;display:flex;flex-direction:column}
@@ -144,7 +151,8 @@ function rb33_catalog_page() {
       .rb33-catalog-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
       .rb33-catalog-item-actions .button-primary{background:#800020;border-color:#800020}
       .rb33-catalog-item-actions .button-primary:hover{background:#006400;border-color:#006400}
-      @media(max-width:600px){.rb33-catalog-search select{flex:1 1 100%;width:100%}.rb33-catalog-search input[type=search]{flex:1 1 100%;max-width:none}.rb33-catalog-search .button{width:100%}.rb33-catalog-results{grid-template-columns:1fr}}
+      @media(max-width:680px){.rb33-catalog-search{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:12px}.rb33-catalog-search .button{grid-column:1/-1;width:100%}}
+      @media(max-width:390px){.rb33-catalog-search{grid-template-columns:1fr}.rb33-catalog-search .button{grid-column:auto}.rb33-catalog-results{grid-template-columns:1fr}}
     </style>
     <?php
 }
