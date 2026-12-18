@@ -107,6 +107,12 @@ function rbarut33_custom_page_render($kind, $vars) {
     $html = file_get_contents($path);
     if (!is_string($html)) return false;
     foreach ($vars as $key => $value) $html = str_replace('{{' . $key . '}}', (string)$value, $html);
+    if ($kind === 'redirect' && empty($vars['PREVIEW'])) {
+        $target = wp_json_encode((string)($vars['TARGET_URL'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+        $script = '<script>(function(){var go=' . $target . ',left=3,t=document.getElementById("rb-countdown");var tick=window.setInterval(function(){left--;if(t)t.textContent=left>0?left:"";if(left<=0){window.clearInterval(tick);window.location.replace(go);}},1000);})();</script>';
+        if (stripos($html, '</body>') !== false) $html = str_ireplace('</body>', $script . '</body>', $html);
+        else $html .= $script;
+    }
     echo $html;
     exit;
 }
@@ -301,7 +307,9 @@ function rbarut33_maintenance_gate() {
     $bitis  = get_option('rb_bakim_bitis', '');
     $contact_html = rbarut33_contacts_html('maintenance');
 
-    if (rbarut33_custom_page_render('maintenance', array(
+    if (!$onizleme) { status_header(503); header('Retry-After: 3600'); }
+    nocache_headers();
+    rbarut33_custom_page_render('maintenance', array(
         'TITLE' => esc_html(get_bloginfo('name') . ' bakım çalışmasında'),
         'MESSAGE' => 'Sitemizde bakım ve iyileştirme çalışması yürütülüyor.',
         'LOGO_URL' => esc_url(rbarut33_logo_url()),
@@ -310,9 +318,7 @@ function rbarut33_maintenance_gate() {
         'YEAR' => esc_html(wp_date('Y')),
         'SOCIAL_LINKS' => rbarut33_contacts_html('maintenance'),
         'END_DATE' => esc_html((string)$bitis),
-    ))) return;
-    if (!$onizleme) { status_header(503); header('Retry-After: 3600'); }
-    nocache_headers();
+    ));
     ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
