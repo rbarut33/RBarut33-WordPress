@@ -248,9 +248,10 @@ function rbarut33_mcp_permissions_array($value) {
     return array_values(array_intersect(array_keys(rbarut33_mcp_permission_catalog()), $items));
 }
 function rbarut33_mcp_permission_allowed($permission) {
+    $current = rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']);
     $oauth = $GLOBALS['rbarut33_mcp_oauth_auth'] ?? false;
-    if (is_array($oauth)) return in_array($permission, (array) ($oauth['scopes'] ?? array()), true);
-    return in_array($permission, rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']), true);
+    if (is_array($oauth)) return in_array($permission, (array) ($oauth['scopes'] ?? array()), true) && in_array($permission, $current, true);
+    return in_array($permission, $current, true);
 }
 function rbarut33_mcp_authenticate(WP_REST_Request $request) {
     $settings = rbarut33_system_settings();
@@ -561,7 +562,7 @@ function rbarut33_oauth_token(WP_REST_Request $request) {
         $refresh = (string)($p['refresh_token'] ?? '');
         $key = 'rb33_oauth_refresh_' . hash('sha256',$refresh);
         $data = get_transient($key);
-        if (!$data || !hash_equals((string)$data['client_id'],(string)($p['client_id'] ?? '')) || !hash_equals(rbarut33_oauth_resource(),(string)$data['resource'])) return new WP_REST_Response(array('error'=>'invalid_grant'),400);
+        if (!$data || !hash_equals((string)$data['client_id'],(string)($p['client_id'] ?? '')) || !hash_equals(rbarut33_oauth_resource(),(string)$data['resource']) || !hash_equals(rbarut33_oauth_resource(),(string)($p['resource'] ?? ''))) return new WP_REST_Response(array('error'=>'invalid_grant'),400);
         delete_transient($key);
         return rbarut33_oauth_issue_tokens($data);
     }
@@ -571,13 +572,14 @@ function rbarut33_oauth_authenticate_token($token) {
     if (!$token) return false;
     $data = get_transient('rb33_oauth_access_' . hash('sha256',$token));
     if (!$data || !hash_equals(rbarut33_oauth_resource(),(string)($data['resource'] ?? ''))) return false;
+    $user = get_userdata((int)($data['user_id'] ?? 0));
+    if (!$user || !user_can($user,'manage_options')) return false;
     return $data;
 }
 add_action('rest_api_init', function() {
     register_rest_route('rbarut33/v1','/oauth/register',array('methods'=>'POST','callback'=>'rbarut33_oauth_register_client','permission_callback'=>'__return_true'));
     register_rest_route('rbarut33/v1','/oauth/authorize',array(
         array('methods'=>'GET','callback'=>'rbarut33_oauth_authorize','permission_callback'=>'__return_true'),
-        array('methods'=>'POST','callback'=>'rbarut33_oauth_authorize','permission_callback'=>'__return_true')
     ));
     register_rest_route('rbarut33/v1','/oauth/token',array('methods'=>'POST','callback'=>'rbarut33_oauth_token','permission_callback'=>'__return_true'));
 });
