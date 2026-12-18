@@ -15,8 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <p>WordPress çalışıyor ancak bu kurulumda bir ön yüz teması seçilmedi.</p>
 <?php if ( current_user_can( 'install_themes' ) ) : ?>
 <p>Yönetim panelinden yeni bir tema ekleyebilir veya tema dosyası yükleyebilirsiniz.</p>
-<a href="<?php echo esc_url( admin_url( 'themes.php' ) ); ?>">Tema yönetimine git</a>
-<a href="<?php echo esc_url( admin_url( 'theme-install.php?tab=upload' ) ); ?>">Tema yükle</a>
+<a href="<?php echo esc_url( admin_url( 'themes.php' ) ); ?>">Temalar bölümüne git</a>
 <?php else : ?><p>Site yöneticisinden bir tema yüklemesini isteyin.</p><?php endif; ?>
 <small>RBarut33 WordPress sistemi</small>
 </main></body></html>
