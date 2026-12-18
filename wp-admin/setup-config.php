@@ -126,40 +126,11 @@ function setup_config_display_header( $body_classes = array() ) {
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php _e( 'WordPress &rsaquo; Setup Configuration File' ); ?></title>
 	<?php wp_admin_css( 'install', true ); ?>
-	<?php require ABSPATH . 'wp-admin/rbarut33-kurulum.php'; ?>
 </head>
 <body class="<?php echo implode( ' ', $body_classes ); ?>">
-<p id="logo" aria-label="RBarut33"><?php $rb33_logo_url = rbarut33_kurulum_logo_url(); if ( $rb33_logo_url ) : ?><img src="<?php echo esc_url( $rb33_logo_url ); ?>" alt="RBarut33" /><?php else : ?><span class="rb33-logo-fallback">RBarut33</span><?php endif; ?></p>
-<p class="rb33-install-home-wrap"><a class="rb33-install-home" href="<?php echo esc_url( home_url( '/' ) ); ?>">Ana sayfaya dön</a></p>
+<p id="logo"><?php _e( 'WordPress' ); ?></p>
 	<?php
 } // End function setup_config_display_header();
-
-function rb33_setup_config_show_error( $message, $language, $values = array(), $fields = array() ) {
-	setup_config_display_header();
-	$values = wp_parse_args( $values, array( 'dbname' => '', 'uname' => '', 'dbhost' => 'localhost', 'prefix' => 'wp_' ) );
-	$fields = (array) $fields;
-	$input_class = static function ( $name ) use ( $fields ) { return in_array( $name, $fields, true ) ? ' class="rb33-db-field-error" aria-invalid="true"' : ''; };
-	?>
-<style>.rb33-db-error{border:2px solid #b00020!important;background:#fff1f1!important;color:#700014!important;padding:13px 16px;margin:0 0 18px;font-weight:700}.rb33-db-field-error{border:2px solid #b00020!important;box-shadow:0 0 0 1px #b00020!important;background:#fff1f1!important}.rb33-db-error-help{color:#700014;font-weight:700}</style>
-<h1 class="screen-reader-text">Veritabanı bağlantısını ayarlayın</h1>
-<div class="rb33-db-error"><strong>Veritabanı bilgileri doğrulanamadı.</strong><br><?php echo wp_kses_post( $message ); ?><p class="rb33-db-error-help">Kırmızı işaretli alanı düzeltin. Bilgiler doğrulanmadan bir sonraki bölüme geçilmez.</p></div>
-<form method="post" action="setup-config.php?step=2">
-	<p>Veritabanı bağlantı bilgilerini düzeltip tekrar deneyin. Emin değilseniz hosting sağlayıcınızın verdiği veritabanı bilgilerini kullanın.</p>
-	<table class="form-table" role="presentation">
-		<tr><th scope="row"><label for="dbname">Veritabanı adı</label></th><td><input name="dbname" id="dbname" type="text" size="25" value="<?php echo esc_attr( $values['dbname'] ); ?>"<?php echo $input_class( 'dbname' ); ?> /></td></tr>
-		<tr><th scope="row"><label for="uname">Kullanıcı adı</label></th><td><input name="uname" id="uname" type="text" size="25" value="<?php echo esc_attr( $values['uname'] ); ?>"<?php echo $input_class( 'uname' ); ?> /></td></tr>
-		<tr><th scope="row"><label for="pwd">Şifre</label></th><td><input name="pwd" id="pwd" type="password" size="25" autocomplete="off"<?php echo $input_class( 'pwd' ); ?> /><p>Güvenlik nedeniyle şifre tekrar doldurulmaz.</p></td></tr>
-		<tr><th scope="row"><label for="dbhost">Veritabanı sunucusu</label></th><td><input name="dbhost" id="dbhost" type="text" size="25" value="<?php echo esc_attr( $values['dbhost'] ); ?>"<?php echo $input_class( 'dbhost' ); ?> /></td></tr>
-		<tr><th scope="row"><label for="prefix">Tablo ön eki</label></th><td><input name="prefix" id="prefix" type="text" size="25" value="<?php echo esc_attr( $values['prefix'] ); ?>"<?php echo $input_class( 'prefix' ); ?> /></td></tr>
-	</table>
-	<input type="hidden" name="language" value="<?php echo esc_attr( $language ); ?>" />
-	<?php if ( isset( $_GET['noapi'] ) ) : ?><input name="noapi" type="hidden" value="1" /><?php endif; ?>
-	<p class="step"><input name="submit" type="submit" value="Tekrar dene" class="button button-large" /></p>
-</form>
-	<?php
-	wp_print_scripts( 'password-toggle' );
-	exit;
-}
 
 /**
  * @global string    $wp_local_package Locale code of the package.
@@ -346,12 +317,12 @@ switch ( $step ) {
 		$tryagain_link = '</p><p class="step"><a href="' . $step_1 . '" onclick="javascript:history.go(-1);return false;" class="button button-large">' . __( 'Try Again' ) . '</a>';
 
 		if ( empty( $prefix ) ) {
-			rb33_setup_config_show_error( 'Tablo ön eki boş bırakılamaz.', $language, compact( 'dbname', 'uname', 'dbhost', 'prefix' ), array( 'prefix' ) );
+			wp_die( __( '<strong>Error:</strong> "Table Prefix" must not be empty.' ) . $tryagain_link );
 		}
 
 		// Validate $prefix: it can only contain letters, numbers and underscores.
 		if ( preg_match( '|[^a-z0-9_]|i', $prefix ) ) {
-			rb33_setup_config_show_error( 'Tablo ön eki yalnızca harf, rakam ve alt çizgi içerebilir.', $language, compact( 'dbname', 'uname', 'dbhost', 'prefix' ), array( 'prefix' ) );
+			wp_die( __( '<strong>Error:</strong> "Table Prefix" can only contain numbers, letters, and underscores.' ) . $tryagain_link );
 		}
 
 		// Test the DB connection.
@@ -376,7 +347,7 @@ switch ( $step ) {
 		$wpdb->db_connect();
 
 		if ( ! empty( $wpdb->error ) ) {
-			rb33_setup_config_show_error( 'Veritabanına bağlanılamadı: ' . esc_html( $wpdb->error->get_error_message() ), $language, compact( 'dbname', 'uname', 'dbhost', 'prefix' ), array( 'dbname', 'uname', 'pwd', 'dbhost' ) );
+			wp_die( $wpdb->error->get_error_message() . $tryagain_link );
 		}
 
 		$errors = $wpdb->suppress_errors();
@@ -385,7 +356,7 @@ switch ( $step ) {
 
 		if ( ! $wpdb->last_error ) {
 			// MySQL was able to parse the prefix as a value, which we don't want. Bail.
-			rb33_setup_config_show_error( 'Tablo ön eki geçersiz.', $language, compact( 'dbname', 'uname', 'dbhost', 'prefix' ), array( 'prefix' ) );
+			wp_die( __( '<strong>Error:</strong> "Table Prefix" is invalid.' ) );
 		}
 
 		// Generate keys and salts using secure CSPRNG; fallback to API if enabled; further fallback to original wp_generate_password().

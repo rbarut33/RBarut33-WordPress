@@ -412,9 +412,3 @@ body.language-chooser {
 		background-image: url(../images/spinner-2x.gif);
 	}
 }
-
-/* RBarut33 kurulum ekranı */
-html{background:#FAF3E0}
-#logo{width:240px;height:91px;margin:-137px auto 25px;background-image:url(../../wp-content/themes/rbarut33/assets/img/logo.png);background-size:contain}
-.wp-core-ui .button,.wp-core-ui .button-primary{background:#800020;border-color:#800020;color:#fff}
-.wp-core-ui .button:hover,.wp-core-ui .button-primary:hover{background:#006400;border-color:#006400;color:#fff}
