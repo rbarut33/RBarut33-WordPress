@@ -64,7 +64,7 @@ function rbarut33_redirect_admin_page() {
       <form method="post" enctype="multipart/form-data">
         <?php wp_nonce_field('rb33_save_redirect_action'); ?>
         <table class="form-table" role="presentation">
-          <tr><th scope="row">Yönlendirme durumu</th><td><label><input type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>> Yönlendirmeyi etkinleştir</label></td></tr>
+          <tr><th scope="row">Yönlendirme durumu</th><td><label class="rb33-mode-switch"><input class="rb33-mode-switch-input" type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>><span class="rb33-mode-switch-track" aria-hidden="true"></span><span class="rb33-mode-switch-text">Yönlendirmeyi <strong><?php echo $enabled ? "açık" : "kapalı"; ?></strong> tut</span></label></td></tr>
           <tr><th scope="row"><label for="rbmu_yon_adres">Yeni site adresi</label></th><td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com"></td></tr>
         </table>
         <h2>İsteğe bağlı iletişim bağlantıları</h2>
