@@ -15,6 +15,7 @@ function rb33_media_default_folder_labels() {
 }
 function rb33_media_admin_menu_cleanup() {
     remove_submenu_page('upload.php', 'media-new.php');
+    remove_submenu_page('themes.php', 'font-library.php');
 }
 add_action('admin_menu', 'rb33_media_admin_menu_cleanup', 1000);
 
