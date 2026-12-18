@@ -90,6 +90,23 @@ function rbarut33_maintenance_active() {
     return (bool) get_option('rb_bakim_acik', true);
 }
 
+/**
+ * Bakım modu açıldığında yönlendirmeyi kapatır.
+ * Böylece ziyaretçilere aynı anda yalnızca tek bir geçiş/bilgilendirme sayfası gösterilir.
+ */
+function rbarut33_maintenance_exclusive_mode($old_value, $new_value) {
+    if (rest_sanitize_boolean($new_value)) {
+        update_option('rbmu_yon_acik', '');
+    }
+}
+add_action('update_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode', 10, 2);
+function rbarut33_maintenance_exclusive_mode_added($option, $value) {
+    if (rest_sanitize_boolean($value)) {
+        update_option('rbmu_yon_acik', '');
+    }
+}
+add_action('add_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode_added', 10, 2);
+
 function rbarut33_maintenance_gate() {
     $onizleme = isset($_GET['rbtest']) && $_GET['rbtest'] === 'bakim' && current_user_can('manage_options');
     if (!$onizleme && (!rbarut33_maintenance_active() || current_user_can('edit_posts') || is_customize_preview())) {
@@ -851,7 +868,7 @@ function rbarut33_bakim_toggle() {
         wp_send_json_error(array('m' => 'Yetkin yok.'), 403);
     }
     $on = !empty($_POST['on']) && $_POST['on'] !== '0';
-    set_theme_mod('rb_bakim_acik', $on);
+    update_option('rb_bakim_acik', $on);
     wp_send_json_success(array('on' => $on));
 }
 add_action('wp_ajax_rbarut33_bakim', 'rbarut33_bakim_toggle');
