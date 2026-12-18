@@ -327,3 +327,16 @@ body.wp-admin .wrap .button-primary:focus:hover {
   border-color:#006400!important;
   color:#fff!important;
 }
+
+/* Yönlendirme ayarına tek tık erişim. */
+#wpadminbar #wp-admin-bar-rb33-redirect-settings > .ab-item{background:#800020!important;min-width:34px!important;text-align:center!important;font-size:20px!important;padding:0 10px!important}
+#wpadminbar #wp-admin-bar-rb33-redirect-settings > .ab-item:hover{background:#006400!important}
+
+/* WordPress kurulum sihirbazı: bakım sayfasındaki altın zemin ve defter çizgileri. */
+body.wp-core-ui:not(.wp-admin):not(.login){background-color:#f2d4a7!important;background-image:repeating-linear-gradient(0deg,rgba(128,0,32,.09) 0 1px,transparent 1px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c)!important;color:#3e2723!important;font-family:"Times New Roman",Times,serif!important}
+body.wp-core-ui:not(.wp-admin):not(.login) #setup,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content{max-width:560px!important;margin:36px auto!important;padding:32px!important;box-sizing:border-box!important;background-color:#faf3e0!important;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px)!important;border:2px solid #c9a45c!important;border-top:9px solid #800020!important;box-shadow:0 15px 40px rgba(62,39,35,.22)!important;text-align:center!important}
+body.wp-core-ui:not(.wp-admin):not(.login) #setup h1,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content h1{text-align:center!important;color:#800020!important}
+body.wp-core-ui:not(.wp-admin):not(.login) #setup form,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content form{max-width:100%!important;margin:18px auto!important;text-align:left!important}
+body.wp-core-ui:not(.wp-admin):not(.login) #setup .button,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content .button{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:8px auto!important;background:#800020!important;color:#fff!important;border:0!important}
+body.wp-core-ui:not(.wp-admin):not(.login) #setup .button:hover,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content .button:hover{background:#006400!important}
+@media(max-width:600px){body.wp-core-ui:not(.wp-admin):not(.login) #setup,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content{width:calc(100% - 24px)!important;margin:16px auto!important;padding:22px 16px!important}}
