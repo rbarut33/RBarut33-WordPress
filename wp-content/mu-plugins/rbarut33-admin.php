@@ -24,8 +24,8 @@ function rbmu_runtime_theme_slug( $stored = '' ) {
     return $stored;
 }
 /* Normal tema seçimi serbesttir. Yalnızca seçili tema dosyaları yoksa sistem yedek teması devreye girer. */
-add_filter( 'pre_option_template', function ( $v ) { return rbmu_runtime_theme_slug( $v ); } );
-add_filter( 'pre_option_stylesheet', function ( $v ) { return rbmu_runtime_theme_slug( $v ); } );
+add_filter( 'option_template', function ( $v ) { return rbmu_runtime_theme_slug( $v ); } );
+add_filter( 'option_stylesheet', function ( $v ) { return rbmu_runtime_theme_slug( $v ); } );
 /* Tema, WordPress.org'daki başka bir temayla karışıp "güncellenmesin" */
 add_filter( 'http_request_args', function ( $r, $url ) {
     if ( is_string( $url ) && 0 === strpos( $url, 'https://api.wordpress.org/themes/update-check/' ) && isset( $r['body']['themes'] ) ) {
@@ -228,6 +228,6 @@ add_action('admin_footer-themes.php', function() {
         $url = wp_nonce_url(admin_url('admin-post.php?action=rb33_delete_theme&stylesheet=' . urlencode($stylesheet)), 'rb33_delete_theme_' . $stylesheet);
         $links[$stylesheet] = $url;
     }
-    echo '<script>(function(){var links=' . wp_json_encode($links) . ';document.querySelectorAll(".theme[data-slug]").forEach(function(card){var slug=card.getAttribute("data-slug");if(!links[slug]||card.querySelector(".rb33-theme-delete"))return;var actions=card.querySelector(".theme-actions")||card.querySelector(".theme-id-container");if(!actions)return;var a=document.createElement("a");a.className="button button-link-delete rb33-theme-delete";a.href=links[slug];a.textContent="Temayı sil";a.addEventListener("click",function(e){if(!window.confirm("Bu temayı kalıcı olarak silmek istiyor musunuz?"))e.preventDefault();});actions.appendChild(a);});})();</script>';
+    echo '<script>(function(){var links=' . wp_json_encode($links) . ';document.querySelectorAll(".theme[data-slug=\"rbarut33-system-fallback\"]").forEach(function(card){card.remove();});document.querySelectorAll(".theme[data-slug]").forEach(function(card){var slug=card.getAttribute("data-slug");if(!links[slug]||card.querySelector(".rb33-theme-delete"))return;var actions=card.querySelector(".theme-actions")||card.querySelector(".theme-id-container");if(!actions)return;var a=document.createElement("a");a.className="button button-link-delete rb33-theme-delete";a.href=links[slug];a.textContent="Temayı sil";a.addEventListener("click",function(e){if(!window.confirm("Bu temayı kalıcı olarak silmek istiyor musunuz?"))e.preventDefault();});actions.appendChild(a);});})();</script>';
     if ( isset( $_GET['rb33_theme_deleted'] ) ) echo '<div class="notice notice-success is-dismissible"><p>Tema silindi.</p></div>';
 });
