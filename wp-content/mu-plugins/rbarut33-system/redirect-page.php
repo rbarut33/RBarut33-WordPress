@@ -7,7 +7,10 @@ if (!defined('ABSPATH')) { exit; }
  */
 function rbarut33_redirect_page() {
     $preview = isset($_GET['rbtest']) && $_GET['rbtest'] === 'yonlendirme' && current_user_can('manage_options');
-    if ((!get_option('rbmu_yon_acik') && !$preview) || is_admin() || (current_user_can('edit_posts') && !$preview) || is_customize_preview()) return;
+    $redirect_enabled = function_exists('rbarut33_feature_enabled')
+        ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))
+        : in_array(strtolower(trim((string) get_option('rbmu_yon_acik', false))), array('1', 'true', 'yes', 'on'), true);
+    if ((!$redirect_enabled && !$preview) || is_admin() || (current_user_can('edit_posts') && !$preview) || is_customize_preview()) return;
     if ((function_exists('wp_doing_ajax') && wp_doing_ajax()) || (function_exists('wp_doing_cron') && wp_doing_cron()) || (defined('REST_REQUEST') && REST_REQUEST)) return;
     if (is_feed() || is_trackback()) return;
 
