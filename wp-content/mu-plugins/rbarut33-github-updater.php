@@ -54,7 +54,7 @@ function rb33_github_theme_update_transient($transient) {
     );
     return $transient;
 }
-add_filter('site_transient_update_themes', 'rb33_github_theme_update_transient');
+// RBarut33 güncellemeleri WordPress tema güncellemelerinden ayrı gösterilir.
 
 function rb33_github_theme_update_check() {
     if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
@@ -179,3 +179,27 @@ function rb33_github_add_dashboard_widget() {
     if (current_user_can('update_themes') && rb33_github_theme_installed()) add_meta_box('rb33_github_updates', 'RBarut33 Güncellemeleri', 'rb33_github_dashboard_widget', 'dashboard', 'normal', 'high');
 }
 add_action('wp_dashboard_setup', 'rb33_github_add_dashboard_widget', 30);
+
+
+function rb33_github_update_core_screen_panel() {
+    global $pagenow;
+    if ('update-core.php' !== $pagenow || !current_user_can('update_themes') || !rb33_github_theme_installed()) return;
+    $theme = wp_get_theme('rbarut33');
+    $remote = rb33_github_theme_version();
+    $has_update = $remote !== '' && version_compare($remote, $theme->get('Version'), '>');
+    $logo = content_url('themes/rbarut33/assets/img/logo.png');
+    echo '<section id="rb33-update-panel" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0 24px;padding:20px;background:#faf3e0;border:1px solid #d2b48c;border-top:6px solid #800020;color:#33251f">';
+    echo '<div style="flex:0 0 170px;max-width:100%;text-align:center"><img src="' . esc_url($logo) . '" alt="RBarut33" style="display:block;width:160px;max-width:100%;max-height:82px;object-fit:contain;margin:0 auto"></div>';
+    echo '<div style="flex:1 1 300px;min-width:0"><h2 style="margin:0 0 8px;color:#800020">RBarut33 tasarım güncellemeleri</h2>';
+    echo '<p style="margin:5px 0">Bu bölüm yalnızca RBarut33 tema ve tasarım dosyalarını denetler. WordPress çekirdek, eklenti ve çeviri güncellemeleri aşağıdaki WordPress bölümünde kalır.</p>';
+    echo '<p style="margin:5px 0"><strong>Kurulu RBarut33 sürümü:</strong> ' . esc_html($theme->get('Version')) . '</p>';
+    if ($has_update) {
+        echo '<p style="margin:5px 0;color:#800020"><strong>Yeni RBarut33 sürümü bulundu:</strong> ' . esc_html($remote) . '</p>';
+        echo '<a class="button button-primary" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_install'),'rb33_github_theme_install')) . '">RBarut33 güncellemesini yükle</a>';
+    } else {
+        echo '<p style="margin:5px 0;color:#006400"><strong>' . ($remote !== '' ? 'RBarut33 güncel.' : 'Sürüm bilgisi şu anda alınamadı.') . '</strong></p>';
+        echo '<a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'),'rb33_github_theme_check')) . '">RBarut33 güncellemelerini denetle</a>';
+    }
+    echo '</div></section>';
+}
+add_action('admin_notices','rb33_github_update_core_screen_panel',1);
