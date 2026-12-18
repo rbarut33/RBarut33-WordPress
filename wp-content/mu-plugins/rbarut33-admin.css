@@ -340,3 +340,27 @@ body.wp-core-ui:not(.wp-admin):not(.login) #setup form,body.wp-core-ui:not(.wp-a
 body.wp-core-ui:not(.wp-admin):not(.login) #setup .button,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content .button{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:8px auto!important;background:#800020!important;color:#fff!important;border:0!important}
 body.wp-core-ui:not(.wp-admin):not(.login) #setup .button:hover,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content .button:hover{background:#006400!important}
 @media(max-width:600px){body.wp-core-ui:not(.wp-admin):not(.login) #setup,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content{width:calc(100% - 24px)!important;margin:16px auto!important;padding:22px 16px!important}}
+
+
+/* RBarut33 yatay marka alanı: WordPress simgesinin yerine sol başta sabitlenir. */
+#wpadminbar{height:46px!important;min-height:46px!important;background:#5c0017!important;border-bottom:2px solid #c9a45c!important;box-sizing:border-box!important}
+#wpadminbar #wp-toolbar,
+#wpadminbar #wp-toolbar > .ab-top-menu,
+#wpadminbar #wp-toolbar > .ab-top-menu > li{height:44px!important;min-height:44px!important}
+#wpadminbar #wp-admin-bar-rb33-brand{display:block!important;float:left!important;height:44px!important;min-width:190px!important;max-width:220px!important;margin:0 10px 0 0!important}
+#wpadminbar #wp-admin-bar-rb33-brand > .ab-item{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:44px!important;min-height:44px!important;padding:0 14px!important;margin:0!important;background:#5c0017!important;box-sizing:border-box!important;border-right:1px solid rgba(242,212,167,.25)!important}
+#wpadminbar #wp-admin-bar-rb33-brand > .ab-item:hover{background:#006400!important}
+#wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark{display:block!important;width:auto!important;max-width:190px!important;height:auto!important;max-height:36px!important;object-fit:contain!important;object-position:left center!important}
+#wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark-text{display:block!important;color:#fff!important;font:700 21px Georgia,serif!important;letter-spacing:.4px!important}
+#wpadminbar #wp-admin-bar-wp-logo,
+#wpadminbar #wp-admin-bar-site-name{display:none!important}
+#wpadminbar #wp-admin-bar-my-account > .ab-item .display-name{display:none!important}
+#wpadminbar #wp-toolbar > .ab-top-menu > li:not(#wp-admin-bar-rb33-brand) > .ab-item{height:44px!important;line-height:44px!important;padding-top:0!important;padding-bottom:0!important}
+#wpadminbar .ab-top-secondary{height:44px!important}
+@media screen and (max-width:782px){
+  #wpadminbar{height:46px!important;min-height:46px!important}
+  #wpadminbar #wp-admin-bar-rb33-brand{min-width:150px!important;max-width:170px!important;margin-right:4px!important}
+  #wpadminbar #wp-admin-bar-rb33-brand > .ab-item{padding:0 8px!important}
+  #wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark{max-width:154px!important;max-height:34px!important}
+  #wpadminbar #wp-toolbar > .ab-top-menu > li:not(#wp-admin-bar-rb33-brand) > .ab-item{padding-left:7px!important;padding-right:7px!important}
+}
