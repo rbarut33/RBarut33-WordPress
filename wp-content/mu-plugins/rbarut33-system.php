@@ -167,7 +167,7 @@ function rbarut33_system_sanitize($input) {
     $d = rbarut33_system_defaults();
     $input = is_array($input) ? $input : array();
     $previous = rbarut33_system_settings();
-    $enabled = !empty($input['mcp_enabled']);
+    $enabled = array_key_exists('mcp_enabled', $input) ? !empty($input['mcp_enabled']) : !empty($previous['mcp_enabled']);
     $token = sanitize_text_field($input['mcp_token'] ?? '');
     // Boş bırakılan anahtar korunur; ilk etkinleştirmede güvenli anahtar otomatik üretilir.
     if ($token === '') {
