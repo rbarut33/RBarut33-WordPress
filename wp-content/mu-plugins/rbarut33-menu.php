@@ -46,7 +46,3 @@ add_action( 'admin_print_footer_scripts', function () { ?>
 </script>
 <?php }, 99 );
 
-/* Sol menüde "Siteyi Göster" bağlantısı */
-add_action( 'admin_menu', function () {
-    add_menu_page( 'Siteyi Göster', 'Siteyi Göster', 'read', home_url( '/' ), '', 'dashicons-visibility', 1 );
-} );
