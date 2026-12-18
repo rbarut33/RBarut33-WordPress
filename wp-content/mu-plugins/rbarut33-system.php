@@ -48,8 +48,6 @@ function rbarut33_redirect_admin_save() {
     if ($enabled && rbarut33_feature_enabled(get_option('rb_bakim_acik', false))) {
         update_option('rb_bakim_acik', false);
     }
-    update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
-    update_option('rb_yon_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_yon_mesaj'] ?? 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.')));
     foreach (array('micup', 'facebook', 'x', 'email') as $key) {
         $value = trim((string) wp_unslash($_POST['rb_yon_sosyal_' . $key] ?? ''));
         update_option('rb_yon_sosyal_' . $key, $value === '' ? '' : esc_url_raw($value));
@@ -64,8 +62,6 @@ function rbarut33_redirect_admin_page() {
     if (!current_user_can('manage_options')) return;
     $enabled = rbarut33_feature_enabled(get_option('rbmu_yon_acik', false));
     $address = (string) get_option('rbmu_yon_adres', 'https://rbarut33.wordpress.com');
-    $title = (string) get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
-    $message = (string) get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
     $social_defaults = array(
         'micup' => 'https://micup.gg/invite/NZVBy1Vz',
         'facebook' => 'https://www.facebook.com/RBarut33Web',
@@ -88,8 +84,6 @@ function rbarut33_redirect_admin_page() {
             <table class="form-table" role="presentation">
                 <tr><th scope="row">Yönlendirme durumu</th><td><label><input type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>> Yönlendirmeyi etkinleştir</label></td></tr>
                 <tr><th scope="row"><label for="rbmu_yon_adres">Yeni site adresi</label></th><td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com"></td></tr>
-                <tr><th scope="row"><label for="rb_yon_baslik">Ekran başlığı</label></th><td><input class="regular-text" type="text" id="rb_yon_baslik" name="rb_yon_baslik" value="<?php echo esc_attr($title); ?>"></td></tr>
-                <tr><th scope="row"><label for="rb_yon_mesaj">Bilgilendirme mesajı</label></th><td><textarea class="large-text" rows="3" id="rb_yon_mesaj" name="rb_yon_mesaj"><?php echo esc_textarea($message); ?></textarea></td></tr>
                 <tr><th scope="row"><label for="rb_yon_sosyal_micup">MicUp bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_yon_sosyal_micup" name="rb_yon_sosyal_micup" value="<?php echo esc_attr($social['micup']); ?>"></td></tr>
                 <tr><th scope="row"><label for="rb_yon_sosyal_facebook">Facebook bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_yon_sosyal_facebook" name="rb_yon_sosyal_facebook" value="<?php echo esc_attr($social['facebook']); ?>"></td></tr>
                 <tr><th scope="row"><label for="rb_yon_sosyal_x">X bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_yon_sosyal_x" name="rb_yon_sosyal_x" value="<?php echo esc_attr($social['x']); ?>"></td></tr>
@@ -97,6 +91,104 @@ function rbarut33_redirect_admin_page() {
             </table>
             <?php submit_button('Yönlendirme ayarlarını kaydet', 'primary', 'rb33_save_redirect'); ?>
         </form>
+
+        <details class="rb33-template-guide" style="margin:22px 0;background:#fff;border:1px solid #dcdcde;border-left:4px solid #800020;border-radius:5px;padding:16px 18px;max-width:1000px">
+            <summary style="cursor:pointer;font-size:16px;font-weight:700;color:#800020">Kendi Tasarımını Hazırla – HTML Tasarım Rehberi</summary>
+            <div style="padding-top:12px;line-height:1.65">
+                <p>Yönlendirme ekranını kendi renklerin, yazıların, görsellerin ve sayfa düzeninle tasarlayabilirsin. Bir HTML düzenleyicide yeni bir <code>.html</code> dosyası oluşturabilir, aşağıdaki örneği başlangıç noktası olarak kullanabilir ve kodların üzerine kendi tasarımını yazabilirsin. Bu örnek, özel HTML yükleme alanında kullanılacak şablon yapısını gösterir.</p>
+                <h3>Örnek HTML tasarımı</h3>
+                <p>Aşağıdaki örneği kopyalayıp bir HTML dosyasına yapıştırabilir, CSS bölümünü değiştirerek görünümü kendine göre tasarlayabilirsin.</p>
+                <?php $rb33_redirect_example = <<<'HTML'
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{{TITLE}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 24px;
+      display: grid; place-items: center;
+      background: #FAF3E0; color: #33251f;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .card {
+      width: min(680px, 100%); padding: 36px 24px;
+      text-align: center; background: #fffaf0;
+      border: 1px solid #d8c5a5; border-top: 7px solid #800020;
+      border-radius: 14px; box-shadow: 0 12px 35px #40201020;
+    }
+    h1 { color: #800020; }
+    .go {
+      display: inline-block; margin: 20px 0; padding: 13px 24px;
+      border-radius: 30px; background: #800020; color: white;
+      text-decoration: none; font-weight: bold;
+    }
+    .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .social a { color: #006400; }
+    @media (max-width: 520px) { .card { padding: 26px 16px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="{{LOGO_URL}}" alt="Site logosu" style="max-width:180px;max-height:90px">
+    <h1>{{TITLE}}</h1>
+    <p>{{MESSAGE}}</p>
+    <p>Yeni adrese geçiş için kalan süre:</p>
+    <strong id="rb-countdown">{{COUNTDOWN}}</strong>
+    <p><a class="go" href="{{TARGET_URL}}">Yeni web sitesine git</a></p>
+    <nav class="social" aria-label="Sosyal bağlantılar">{{SOCIAL_LINKS}}</nav>
+    <small>© {{YEAR}} RBarut33</small>
+  </main>
+</body>
+</html>
+HTML;
+                ?>
+                <textarea readonly rows="25" class="large-text code" id="rb33-redirect-example" style="font-family:Consolas,monospace;font-size:12px;white-space:pre;max-width:100%;"><?php echo esc_textarea($rb33_redirect_example); ?></textarea>
+                <p><button type="button" class="button" id="rb33-copy-redirect-example">Örnek kodu kopyala</button></p>
+                <h3>Kullanabileceğin özel kodlar</h3>
+                <table class="widefat striped" style="max-width:850px">
+                    <thead><tr><th>Kod</th><th>Görevi</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>{{TITLE}}</code></td><td>Yönlendirme ekranının başlığı.</td></tr>
+                        <tr><td><code>{{MESSAGE}}</code></td><td>Bilgilendirme metni.</td></tr>
+                        <tr><td><code>{{LOGO_URL}}</code></td><td>WordPress'te tanımlı site logosunun adresi.</td></tr>
+                        <tr><td><code>{{TARGET_URL}}</code></td><td>Sayfanın yönlendirileceği, eski sayfa yolunu da koruyan tam hedef adres.</td></tr>
+                        <tr><td><code>{{COUNTDOWN}}</code></td><td>Geri sayımın başlangıç değeri. Sayısal alanı <code>id="rb-countdown"</code> ile kullan.</td></tr>
+                        <tr><td><code>{{SOCIAL_LINKS}}</code></td><td>Panelde tanımlı sosyal medya ve e-posta bağlantıları.</td></tr>
+                        <tr><td><code>{{YEAR}}</code></td><td>Geçerli yıl.</td></tr>
+                    </tbody>
+                </table>
+                <h3>Tasarım hazırlarken dikkat et</h3>
+                <ul>
+                    <li>Dosyayı <strong>.html</strong> uzantısıyla kaydet ve karakter kodlamasını <strong>UTF-8</strong> seç.</li>
+                    <li><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> satırını koru; böylece tasarım telefon ve tablet ekranlarına uyum sağlayabilir.</li>
+                    <li>Başlık, açıklama, logo ve hedef bağlantı için yukarıdaki yer tutucuları aynen yaz; süslü parantezleri veya kod adlarını değiştirme.</li>
+                    <li>Manuel geçiş bağlantısında <code>href="{{TARGET_URL}}"</code> kullan. Böylece ziyaretçi beklemeden yeni adrese geçebilir.</li>
+                    <li>Geri sayımın görüneceği yerde <code>&lt;span id="rb-countdown"&gt;{{COUNTDOWN}}&lt;/span&gt;</code> kullan.</li>
+                    <li>Renk, yazı tipi, kenarlık, arka plan, animasyon ve yerleşimi CSS ile dilediğin gibi değiştirebilirsin.</li>
+                    <li>Harici görsel veya yazı tipi kullanırsan bunların herkese açık HTTPS adresinden erişilebilir olduğundan emin ol.</li>
+                    <li>Önizleme ekranında otomatik yönlendirme yapılmamalı; gerçek ziyaretçi ekranında geri sayım sonunda yönlendirme gerçekleşmelidir.</li>
+                </ul>
+                <p><strong>Not:</strong> HTML dosyasına PHP kodu ekleme. Tasarımın çalışması için yer tutucu adlarını aynen koru. Yükleme ve önizleme alanı, özel tasarım dosyasını kullanacak şekilde yapılandırıldığında bu kodlar sistem tarafından doldurulur; dosyanın içine ayrıca yönlendirme betiği yazman gerekmez.</p>
+            </div>
+        </details>
+        <script>
+        (function(){
+            var button=document.getElementById('rb33-copy-redirect-example');
+            var area=document.getElementById('rb33-redirect-example');
+            if(!button||!area)return;
+            button.addEventListener('click',function(){
+                area.focus();area.select();area.setSelectionRange(0,area.value.length);
+                if(navigator.clipboard&&window.isSecureContext){
+                    navigator.clipboard.writeText(area.value).then(function(){button.textContent='Kod kopyalandı';},function(){document.execCommand('copy');button.textContent='Kod kopyalandı';});
+                }else{document.execCommand('copy');button.textContent='Kod kopyalandı';}
+                window.setTimeout(function(){button.textContent='Örnek kodu kopyala';},1800);
+            });
+        })();
+        </script>
         <p><strong>Mevcut durum:</strong> <?php echo $enabled && $address ? 'Yönlendirme açık' : 'Yönlendirme kapalı'; ?></p>
         <p><a class="button" href="<?php echo esc_url(add_query_arg('rbtest', 'yonlendirme', home_url('/'))); ?>" target="_blank" rel="noopener">Yönlendirme tasarımını önizle</a></p>
     </div>
