@@ -45,13 +45,15 @@ function rb33_catalog_envato_results($section, $query, $token) {
     }
     $data = json_decode(wp_remote_retrieve_body($response), true);
     if (!is_array($data)) return new WP_Error('rb33_envato_data', 'Envato API geçerli bir katalog yanıtı döndürmedi.');
-    $items = isset($data['matches']) && is_array($data['matches']) ? $data['matches'] : (isset($data['items']) && is_array($data['items']) ? $data['items'] : $data);
+    $items = isset($data['matches']) && is_array($data['matches']) ? $data['matches'] : (isset($data['popular']) && is_array($data['popular']) ? $data['popular'] : (isset($data['items']) && is_array($data['items']) ? $data['items'] : $data));
     if (isset($items['matches']) && is_array($items['matches'])) $items = $items['matches'];
+    if (isset($items['popular']) && is_array($items['popular'])) $items = $items['popular'];
     if (!is_array($items)) $items = array();
     $items = array_values(array_filter($items, function($item) {
         if (!is_array($item)) return false;
         $classification = strtolower((string)($item['classification'] ?? ''));
-        return $classification === '' || strpos($classification, 'wordpress') !== false || !empty($item['wordpress_theme_metadata']) || !empty($item['wordpress_plugin_metadata']);
+        $attributes = isset($item['attributes']) && is_array($item['attributes']) ? wp_json_encode($item['attributes']) : '';
+        return strpos($classification, 'wordpress') !== false || stripos((string)$attributes, 'wordpress') !== false || !empty($item['wordpress_theme_metadata']) || !empty($item['wordpress_plugin_metadata']);
     }));
     set_transient($cache_key, $items, 30 * MINUTE_IN_SECONDS);
     return $items;
