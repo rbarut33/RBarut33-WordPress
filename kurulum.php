@@ -109,8 +109,10 @@ if (empty($_SESSION['rb33_setup_owner'])) {
     exit;
 }
 
-// İlk girişten sonra kurulum başlamadan önce güvenlik tercihi zorunlu olarak sorulur.
-if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack'])) {
+// İlk girişte güvenlik tercihi bir kez sorulur ve dosyaya kalıcı olarak yazılır.
+// Böylece kişisel şifre belirlendikten sonra sonraki güncellemelerde tekrar sorulmaz.
+$rb33_auth_configured = !empty($rb33_saved_auth['security_configured']) || !empty($rb33_saved_auth['changed']) || !empty($rb33_saved_auth['auto_remove']);
+if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack']) && !$rb33_auth_configured) {
     $securityError = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rb33_security_continue'])) {
         $choice = (string) ($_POST['security_choice'] ?? '');
@@ -120,12 +122,13 @@ if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack'
         if ($choice === 'change') {
             $newPassword = trim((string) ($_POST['security_password'] ?? ''));
             if (strlen($newPassword) < 8) $securityError = 'Yeni şifre en az 8 karakter olmalıdır.';
-            else { $auth['hash'] = password_hash($newPassword, PASSWORD_DEFAULT); $auth['changed'] = true; $auth['auto_remove'] = false; }
+            else { $auth['hash'] = password_hash($newPassword, PASSWORD_DEFAULT); $auth['changed'] = true; $auth['auto_remove'] = false; $auth['security_configured'] = true; }
         } elseif ($choice === 'remove') {
-            // Kurulum dosyası kaldırılacak; mevcut ilk kurulum şifresi korunacak.
-            $auth['hash'] = $INITIAL_PASSWORD_HASH;
-            $auth['changed'] = false;
+            // Kurulum dosyası kaldırılacak; bu tercih de bir kez kaydedilir.
+            $auth['hash'] = !empty($auth['hash']) ? $auth['hash'] : $INITIAL_PASSWORD_HASH;
+            $auth['changed'] = !empty($auth['changed']);
             $auth['auto_remove'] = true;
+            $auth['security_configured'] = true;
         } else $securityError = 'Devam etmek için iki işlemden birini seçin.';
         if ($securityError === '') {
             @file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600);
@@ -133,8 +136,7 @@ if (!empty($_SESSION['rb33_setup_owner']) && empty($_SESSION['rb33_security_ack'
         }
     }
     if (empty($_SESSION['rb33_security_ack'])) {
-        ?>
-        <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 ilk giriş ayarı</title><style>:root{--b:#800020;--k:#faf3e0;--m:#3e2723}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--b);font-family:Georgia,serif;color:var(--m);padding:20px 16px}.alert{width:min(92%,680px);margin:20px auto;background:var(--k);border:1px solid #d2b48c;border-top:9px solid var(--b);padding:30px;box-shadow:0 15px 40px #3e272344}.alert h1,.alert h2{color:var(--b);margin-top:0}.alert p{line-height:1.65}.choice{display:block;border:1px solid #d2b48c;padding:16px;margin:14px 0;cursor:pointer}.choice input{margin-right:10px}.choice strong{color:var(--b)}.newpass{display:none;margin:10px 0 0 25px}.choice.change:has(input:checked) .newpass{display:block}.newpass input{width:100%;padding:12px;border:1px solid var(--b);border-radius:0;font-size:16px}.continue{padding:13px 24px;background:var(--b);color:#fff;border:0;border-radius:0;font:700 16px Georgia,serif;cursor:pointer}.error{color:#8b0000;background:#fff0f0;border:1px solid #b66;padding:10px;margin:12px 0}</style></head><body><main class="alert"><h1>İlk giriş uyarısı</h1><p>Kurulum başlamadan önce aşağıdaki iki işlemden birini seçmek zorundasınız.</p><?php if ($securityError): ?><div class="error"><?php echo htmlspecialchars($securityError, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?><form method="post"><label class="choice change"><input type="radio" name="security_choice" value="change" required> <strong>Şifreyi yenile ve kuruluma devam et</strong><div class="newpass"><input type="text" name="security_password" placeholder="Yeni şifrenizi yazın" autocomplete="off" autocapitalize="off" spellcheck="false"></div></label><label class="choice"><input type="radio" name="security_choice" value="remove"> <strong>Kurulum bitince kurulum.php dosyasını kaldır</strong></label><button class="continue" name="rb33_security_continue" value="1">Seçimi kaydet ve kuruluma devam et</button></form></main></body></html><?php
+        ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 ilk giriş ayarı</title><style>:root{--b:#800020;--k:#faf3e0;--m:#3e2723}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--b);font-family:Georgia,serif;color:var(--m);padding:20px 16px}.alert{width:min(92%,680px);margin:20px auto;background:var(--k);border:1px solid #d2b48c;border-top:9px solid var(--b);padding:30px;box-shadow:0 15px 40px #3e272344}.alert h1,.alert h2{color:var(--b);margin-top:0}.alert p{line-height:1.65}.choice{display:block;border:1px solid #d2b48c;padding:16px;margin:14px 0;cursor:pointer}.choice input{margin-right:10px}.choice strong{color:var(--b)}.newpass{display:none;margin:10px 0 0 25px}.choice.change:has(input:checked) .newpass{display:block}.newpass input{width:100%;padding:12px;border:1px solid var(--b);border-radius:0;font-size:16px}.continue{padding:13px 24px;background:var(--b);color:#fff;border:0;border-radius:0;font:700 16px Georgia,serif;cursor:pointer}.error{color:#8b0000;background:#fff0f0;border:1px solid #b66;padding:10px;margin:12px 0}</style></head><body><main class="alert"><h1>İlk giriş uyarısı</h1><p>Bu güvenlik seçimi yalnızca bir kez sorulur. Kişisel şifrenizi belirledikten sonra güncellemelerde tekrar sorulmaz.</p><?php if ($securityError): ?><div class="error"><?php echo htmlspecialchars($securityError, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?><form method="post"><label class="choice change"><input type="radio" name="security_choice" value="change" required> <strong>Şifreyi yenile ve kuruluma devam et</strong><div class="newpass"><input type="text" name="security_password" placeholder="Yeni şifrenizi yazın" autocomplete="off" autocapitalize="off" spellcheck="false"></div></label><label class="choice"><input type="radio" name="security_choice" value="remove"> <strong>Kurulum bitince kurulum.php dosyasını kaldır</strong></label><button class="continue" name="rb33_security_continue" value="1">Seçimi kaydet ve kuruluma devam et</button></form></main></body></html><?php
         exit;
     }
 }
@@ -209,10 +211,10 @@ if ($zipData === false || $zipData === '' || @file_put_contents($zipFile, $zipDa
 $tmpDir = sys_get_temp_dir() . '/wp-' . uniqid('', true);
 if (!@mkdir($tmpDir, 0755, true) && !is_dir($tmpDir)) { @unlink($zipFile); rb33_setup_page('Zip açılamadı', 'Geçici kurulum klasörü oluşturulamadı.', true); }
 $zip = new ZipArchive();
-if ($zip->open($zipFile) !== true || !$zip->extractTo($tmpDir)) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Zip açılamadı', 'GitHub paketi açılamadı veya ZipArchive sunucuda etkin değil.', true); }
+if ($zip->open($zipFile) !== true || !$zip->extractTo($tmpDir)) { @unlink($zipFile); rb33_remove_tree($tmpDir); rb33_setup_page('Zip açılamadı', 'GitHub paketi açılamadı veya ZipArchive sunucuda etkin değil.', true); }
 $zip->close();
 $folders = glob($tmpDir . '/*');
-if (!$folders || !is_dir($folders[0])) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Arşiv içeriği beklenmedik', 'GitHub arşivinde beklenen üst klasör bulunamadı.', true); }
+if (!$folders || !is_dir($folders[0])) { @unlink($zipFile); rb33_remove_tree($tmpDir); rb33_setup_page('Arşiv içeriği beklenmedik', 'GitHub arşivinde beklenen üst klasör bulunamadı.', true); }
 $sourceDir = $folders[0];
 function rb33_skip_path($path) {
     global $installTheme;
@@ -220,6 +222,19 @@ function rb33_skip_path($path) {
     if ($path === 'wp-config.php' || $path === '.gitignore' || $path === '.git' || strpos($path, '.git/') === 0 || $path === '.github' || strpos($path, '.github/') === 0 || $path === 'wp-content/uploads' || strpos($path, 'wp-content/uploads/') === 0) return true;
     if (!$installTheme && ($path === 'wp-content/themes/rbarut33' || strpos($path, 'wp-content/themes/rbarut33/') === 0)) return true;
     return false;
+}
+function rb33_remove_tree($directory) {
+    if (!is_dir($directory)) return;
+    $items = @scandir($directory);
+    if ($items !== false) {
+        foreach ($items as $item) {
+            if ($item === '.' || $item === '..') continue;
+            $path = $directory . DIRECTORY_SEPARATOR . $item;
+            if (is_dir($path) && !is_link($path)) rb33_remove_tree($path);
+            else @unlink($path);
+        }
+    }
+    @rmdir($directory);
 }
 function rb33_copy_tree($source, $destination, $relative = '') {
     if (!is_dir($destination) && !@mkdir($destination, 0755, true) && !is_dir($destination)) return false;
@@ -236,7 +251,7 @@ function rb33_copy_tree($source, $destination, $relative = '') {
     }
     return true;
 }
-if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); exec('rm -rf ' . escapeshellarg($tmpDir)); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
+if (!rb33_copy_tree($sourceDir, __DIR__)) { @unlink($zipFile); rb33_remove_tree($tmpDir); rb33_setup_page('Dosyalar kopyalanamadı', 'Hosting dosya yazma izinlerini kontrol edin.', true); }
 // Veritabanı bilgileri WordPress'in kendi kurulum sihirbazında sorulur.
 // Kurulum başlangıcında seçilen şifre ve otomatik kaldırma tercihi korunur.
 if ($installTheme) {
@@ -287,7 +302,11 @@ RB33_INDEX;
 if (!$rb33_existing_install) @file_put_contents(__DIR__ . '/index.php', $bootstrapIndex);
 
 @unlink($zipFile);
-exec('rm -rf ' . escapeshellarg($tmpDir));
-header('Location: ' . ($rb33_existing_install ? '/wp-admin/update-core.php' : '/wp-admin/install.php'));
-echo $rb33_existing_install ? 'WordPress güncelleme ekranına yönlendiriliyorsunuz...' : 'WordPress kurulum sihirbazına yönlendiriliyorsunuz...';
-exit;
+rb33_remove_tree($tmpDir);
+if ($rb33_existing_install) {
+    rb33_setup_page('Güncelleme tamamlandı', 'WordPress ve seçtiğiniz RBarut33 dosyaları başarıyla güncellendi. Şimdi WordPress yönetimindeki veritabanı güncelleme ekranını açın: /wp-admin/upgrade.php', false);
+} else {
+    header('Location: ' . '/wp-admin/install.php');
+    echo 'WordPress kurulum sihirbazına yönlendiriliyorsunuz...';
+    exit;
+}
