@@ -155,3 +155,25 @@ add_action('admin_footer', function () {
     <script>(function(){var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));if(!h)return;var b=w.querySelector('a.page-title-action')||document.createElement('a');b.href=<?php echo wp_json_encode($url); ?>;b.textContent='Ekle';b.className='page-title-action rb33-add-action';if(!b.parentNode)h.parentNode.insertBefore(b,h.nextSibling);})();</script>
     <?php
 });
+
+
+/* Yüklü eklentilerde silme işlemi WordPress'in kendi güvenli silme akışıyla sunulur. */
+add_filter('plugin_action_links', function($actions, $plugin_file) {
+    if (!current_user_can('delete_plugins') || is_plugin_active($plugin_file)) return $actions;
+    $url = wp_nonce_url(self_admin_url('plugins.php?action=delete&plugin=' . urlencode($plugin_file)), 'delete-plugin_' . $plugin_file);
+    $actions['delete'] = '<a href="' . esc_url($url) . '" class="delete" aria-label="' . esc_attr__('Delete') . '">' . esc_html__('Delete') . '</a>';
+    return $actions;
+}, 20, 2);
+
+/* Etkin olmayan temalarda da WordPress'in yerleşik silme onayı görünür. */
+add_action('admin_footer-themes.php', function() {
+    if (!current_user_can('delete_themes')) return;
+    $active = get_stylesheet();
+    $links = array();
+    foreach (wp_get_themes() as $stylesheet => $theme) {
+        if ($stylesheet === $active) continue;
+        $url = wp_nonce_url(admin_url('themes.php?action=delete&stylesheet=' . urlencode($stylesheet)), 'delete-theme_' . $stylesheet);
+        $links[$stylesheet] = $url;
+    }
+    echo '<script>(function(){var links=' . wp_json_encode($links) . ';document.querySelectorAll(".theme[data-slug]").forEach(function(card){var slug=card.getAttribute("data-slug");if(!links[slug]||card.querySelector(".rb33-theme-delete"))return;var actions=card.querySelector(".theme-actions")||card.querySelector(".theme-id-container");if(!actions)return;var a=document.createElement("a");a.className="button button-link-delete rb33-theme-delete";a.href=links[slug];a.textContent="Temayı sil";a.addEventListener("click",function(e){if(!window.confirm("Bu temayı kalıcı olarak silmek istiyor musunuz?"))e.preventDefault();});actions.appendChild(a);});})();</script>';
+});
