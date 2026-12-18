@@ -431,8 +431,12 @@ function rbarut33_square_admin_ui() {
     .wrap .postbox,.wrap .notice,.wrap .updated,.wrap .error,.wrap .form-table,.wrap .nav-tab-wrapper,.wrap .widefat,.wrap input,.wrap textarea,.wrap select,.wrap button,.wrap .button,.wrap .button-primary,.wrap .button-secondary,.wrap .card,.wrap .components-panel,.wrap .components-base-control__field{border-radius:0!important}
     .wrap input,.wrap textarea,.wrap select{border:1px solid #8b7b70!important;box-shadow:none!important}
     .wrap input:focus,.wrap textarea:focus,.wrap select:focus{border-color:#800020!important;box-shadow:0 0 0 1px #800020!important}
-    .wrap .button-primary{background:#800020!important;border-color:#800020!important;color:#fff!important}
-    .wrap .button-primary:hover{background:#006400!important;border-color:#006400!important}
+    .wrap .button-primary,
+    .wrap .button-primary:visited,
+    .wrap .button-primary:focus,
+    .wrap .button-primary:active{background:#800020!important;border:1px solid #800020!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+    .wrap .button-primary:hover,
+    .wrap .button-primary:focus:hover{background:#006400!important;border-color:#006400!important;color:#fff!important}
     .wrap h1,.wrap h2{color:#800020}
     .wrap .postbox{border-color:#d2b48c}
     .wrap .notice{border-left-color:#800020}
