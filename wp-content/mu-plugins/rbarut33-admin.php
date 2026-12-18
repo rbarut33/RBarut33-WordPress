@@ -243,5 +243,3 @@ add_action('admin_footer-themes.php', function() {
 });
 
 
-/* Yatay menü yönetimi ve hesap bağlantılarının dikey menüye taşınması. */
-require_once __DIR__ . '/rbarut33-horizontal-menu.php';
