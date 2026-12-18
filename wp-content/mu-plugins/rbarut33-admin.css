@@ -365,3 +365,23 @@ html.wp-toolbar{padding-top:46px!important}
   #wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark{max-width:154px!important;max-height:34px!important}
   #wpadminbar #wp-toolbar > .ab-top-menu > li:not(#wp-admin-bar-rb33-brand) > .ab-item{padding-left:7px!important;padding-right:7px!important}
 }
+
+
+/* Yönetim sayfası zemini: altın defter kâğıdı; sol menü ve üst çubuk bordo kalır. */
+body.wp-admin,
+body.wp-admin #wpcontent,
+body.wp-admin #wpbody,
+body.wp-admin #wpbody-content,
+body.wp-admin #wpfooter {
+  background-color:#f2d4a7!important;
+  background-image:repeating-linear-gradient(to bottom,rgba(128,0,32,.10) 0 1px,transparent 1px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c)!important;
+  background-attachment:fixed!important;
+  color:#3e2723!important;
+}
+body.wp-admin #wpbody-content > .wrap {
+  background-color:#faf3e0!important;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px)!important;
+  border:2px solid #c9a45c!important;
+  border-top:9px solid #800020!important;
+  box-shadow:0 12px 30px rgba(62,39,35,.18)!important;
+}
