@@ -15,8 +15,9 @@ function rbarut33_redirect_page() {
     if (is_feed() || is_trackback()) return;
 
     $base = untrailingslashit((string) get_option('rbmu_yon_adres', 'https://rbarut33.wordpress.com'));
-    $host = wp_parse_url($base, PHP_URL_HOST);
-    if (!$host || 0 === strcasecmp($host, (string) wp_parse_url(home_url(), PHP_URL_HOST))) return;
+    $host = strtolower(preg_replace('/^www\\./i', '', rtrim((string) wp_parse_url($base, PHP_URL_HOST), '.')));
+    $current_host = strtolower(preg_replace('/^www\\./i', '', rtrim((string) wp_parse_url(home_url(), PHP_URL_HOST), '.')));
+    if (!$host || $host === $current_host) return;
 
     $request_path = (string) wp_parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
     $path = '/' . ltrim($request_path, '/');
