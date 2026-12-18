@@ -50,30 +50,6 @@ add_action( 'admin_notices', function () {
     echo '<div class="notice notice-info"><p><strong>RBarut33 teması bu kurulumda yüklenmedi.</strong> Yeni bir sayfa tasarımı için üstteki <a href="' . esc_url( admin_url( 'theme-install.php' ) ) . '">Ekle</a> veya <a href="' . esc_url( admin_url( 'theme-install.php?tab=upload' ) ) . '">Yükle</a> seçeneğini kullanabilirsiniz.</p></div>';
 } );
 
-/* Katalog sayfaları arama yapılmadıkça WordPress.org'a hiç istek göndermez (veri tasarrufu, öneri/reklam yok) */
-function rbmu_catalog_idle( $args ) {
-    $a = (array) $args;
-    foreach ( array( 'search', 'author', 'tag', 'user', 'slug', 'browse' ) as $k ) { if ( ! empty( $a[ $k ] ) ) { return false; } }
-    return true;
-}
-add_filter( 'plugins_api', function ( $res, $action, $args ) {
-    if ( 'hot_tags' === $action ) { return array(); }
-    if ( 'query_plugins' === $action && rbmu_catalog_idle( $args ) ) {
-        return (object) array( 'plugins' => array(), 'info' => array( 'page' => 1, 'pages' => 0, 'results' => 0 ) );
-    }
-    return $res;
-}, 5, 3 );
-add_filter( 'themes_api', function ( $res, $action, $args ) {
-    if ( 'query_themes' === $action && rbmu_catalog_idle( $args ) ) {
-        return (object) array( 'themes' => array(), 'info' => array( 'page' => 1, 'pages' => 0, 'results' => 0 ) );
-    }
-    if ( 'feature_list' === $action ) { return array(); }
-    return $res;
-}, 5, 3 );
-add_filter( 'wp_prepare_themes_for_js', function ( $themes ) {
-    unset( $themes['rbarut33-system-fallback'] );
-    return $themes;
-} );
 /* Gereksiz arka plan istekleri: tarayıcı uyarısı, PHP uyarısı, etkinlik/haber akışı */
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
     if ( is_string( $url ) && preg_match( '~^https?://api\.wordpress\.org/(core/browse-happy|events)/~', $url ) ) {
@@ -82,43 +58,14 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
     return $pre;
 }, 10, 3 );
 
-/* Tema ve eklenti ekranlarında Ekle/Yükle düğmeleri içerik alanında tutulur. */
+/* Tek Ekle düğmesi RBarut33 kataloğunu açar. */
 add_action( 'admin_footer', function () {
-    global $pagenow;
-    if ( ! in_array( $pagenow, array( 'themes.php', 'plugins.php' ), true ) ) { return; }
-    $is_themes = 'themes.php' === $pagenow;
-    $catalog = admin_url( 'admin.php?page=' . ( $is_themes ? 'rb33-theme-catalog' : 'rb33-plugin-catalog' ) );
-    $upload = admin_url( $is_themes ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload' );
-    ?>
-    <script>
-    (function () {
-      var wrap = document.querySelector('.wrap');
-      if (!wrap) return;
-      var heading = wrap.querySelector('h1.wp-heading-inline') || wrap.querySelector('h1');
-      if (!heading || wrap.querySelector('.rb33-page-actions')) return;
-      var coreAdd = wrap.querySelector('a.page-title-action');
-      var actions = document.createElement('span');
-      actions.className = 'rb33-page-actions';
-      var add = coreAdd || document.createElement('a');
-      add.href = <?php echo wp_json_encode( $catalog ); ?>;
-      add.textContent = 'Ekle';
-      add.className = 'page-title-action rb33-add-action';
-      var upload = document.createElement('a');
-      upload.href = <?php echo wp_json_encode( $upload ); ?>;
-      upload.textContent = 'Yükle';
-      upload.className = 'page-title-action rb33-upload-action';
-      actions.appendChild(add);
-      actions.appendChild(upload);
-      heading.parentNode.insertBefore(actions, heading.nextSibling);
-    })();
-    </script>
-    <style>
-      .rb33-page-actions{display:inline-flex;align-items:center;gap:8px;margin-left:10px;vertical-align:middle}
-      .rb33-page-actions .page-title-action{margin:0!important;padding:5px 14px!important;border:1px solid #800020!important;border-radius:0!important;background:#800020!important;color:#fff!important;text-decoration:none!important}
-      .rb33-page-actions .page-title-action:hover{background:#006400!important;border-color:#006400!important;color:#fff!important}
-      @media(max-width:600px){.rb33-page-actions{display:flex;margin:10px 0 0}.rb33-page-actions .page-title-action{flex:1;text-align:center}}
-    </style>
-    <?php
+ global $pagenow;
+ if ( ! in_array( $pagenow, array( 'themes.php', 'plugins.php' ), true ) ) return;
+ $url = admin_url( 'admin.php?page=' . ( 'themes.php' === $pagenow ? 'rb33-theme-catalog' : 'rb33-plugin-catalog' ) );
+ ?>
+ <script>(function(){var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));if(!h)return;var b=w.querySelector('a.page-title-action')||document.createElement('a');b.href=<?php echo wp_json_encode($url); ?>;b.textContent='Ekle';b.className='page-title-action rb33-add-action';if(!b.parentNode)h.parentNode.insertBefore(b,h.nextSibling);})();</script>
+ <?php
 } );
 
 /* ---------------------------------------------------------------- Güncellemeler: açık ---------- */
