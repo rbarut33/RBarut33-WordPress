@@ -1,17 +1,17 @@
 name: Install official WordPress 7.2
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
-    paths:
-      - .github/workflows/install-wordpress-7-2.yml
 
 permissions:
   contents: write
 
 jobs:
   replace-core:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -82,5 +82,5 @@ jobs:
             echo "No repository changes to commit."
             exit 0
           fi
-          git commit -m "Replace custom installation with official WordPress 7.2"
+          git commit -m "Replace custom installation with official WordPress 7.2 [skip ci]"
           git push
