@@ -35,6 +35,12 @@ function rbarut33_redirect_admin_save() {
         add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yönlendirmeyi açmak için http:// veya https:// ile başlayan geçerli bir yeni site adresi girin.', 'error');
         return;
     }
+    $target_host = strtolower(preg_replace('/^www\\./i', '', (string) wp_parse_url($address, PHP_URL_HOST)));
+    $current_host = strtolower(preg_replace('/^www\\./i', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)));
+    if ($enabled && $target_host !== '' && $target_host === $current_host) {
+        add_settings_error('rb33_redirect', 'rb33_redirect_same_host', 'Yeni site adresi mevcut sitenin alan adıyla aynı. Yönlendirme için yeni sitenin farklı alan adını girin.', 'error');
+        return;
+    }
     update_option('rbmu_yon_adres', $address);
     update_option('rbmu_yon_acik', $enabled);
     // Durum zaten açık olsa ve update_option kancası çalışmasa bile çakışmayı gider.
