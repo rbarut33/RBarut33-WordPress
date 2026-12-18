@@ -27,6 +27,38 @@ function rb33_catalog_github_results($section, $platform, $query) {
     return $items;
 }
 
+/** GitLab ve Codeberg kaynaklarında popüler WordPress depolarını getir. */
+function rb33_catalog_gitlab_results($section, $query) {
+    $topic = $section === 'themes' ? 'wordpress-theme' : 'wordpress-plugin';
+    $args = array('per_page' => 24, 'order_by' => 'star_count', 'sort' => 'desc', 'topic' => $topic, 'license' => 'true');
+    if (trim($query) !== '') $args['search'] = $query;
+    $url = add_query_arg($args, 'https://gitlab.com/api/v4/projects');
+    $key = 'rb33_gitlab_' . md5($section . '|' . strtolower($query));
+    $cached = get_transient($key);
+    if (false !== $cached) return $cached;
+    $response = wp_remote_get($url, array('timeout' => 12, 'headers' => array('Accept' => 'application/json', 'User-Agent' => 'RBarut33-WordPress-Catalog')));
+    if (is_wp_error($response) || 200 !== (int)wp_remote_retrieve_response_code($response)) return new WP_Error('rb33_gitlab_remote', 'GitLab sonuçlarına şu anda ulaşılamıyor.');
+    $items = json_decode(wp_remote_retrieve_body($response), true);
+    if (!is_array($items)) $items = array();
+    set_transient($key, $items, 10 * MINUTE_IN_SECONDS);
+    return $items;
+}
+
+function rb33_catalog_codeberg_results($section, $query) {
+    $terms = trim($query);
+    if ($terms === '') $terms = $section === 'themes' ? 'wordpress theme' : 'wordpress plugin';
+    $url = add_query_arg(array('limit' => 24, 'includeDesc' => 'true', 'q' => $terms, 'sort' => 'stars', 'order' => 'desc'), 'https://codeberg.org/api/v1/repos/search');
+    $key = 'rb33_codeberg_' . md5($section . '|' . strtolower($terms));
+    $cached = get_transient($key);
+    if (false !== $cached) return $cached;
+    $response = wp_remote_get($url, array('timeout' => 12, 'headers' => array('Accept' => 'application/json', 'User-Agent' => 'RBarut33-WordPress-Catalog')));
+    if (is_wp_error($response) || 200 !== (int)wp_remote_retrieve_response_code($response)) return new WP_Error('rb33_codeberg_remote', 'Codeberg sonuçlarına şu anda ulaşılamıyor.');
+    $data = json_decode(wp_remote_retrieve_body($response), true);
+    $items = isset($data['data']) && is_array($data['data']) ? $data['data'] : array();
+    set_transient($key, $items, 10 * MINUTE_IN_SECONDS);
+    return $items;
+}
+
 /** Envato ThemeForest / CodeCanyon popüler ve arama sonuçları. Kişisel token sunucuda saklanır. */
 function rb33_catalog_envato_results($section, $query, $token) {
     if ($token === '') return new WP_Error('rb33_envato_token', 'Envato kataloğunu göstermek için kişisel API anahtarınızı aşağıya kaydedin.');
@@ -61,7 +93,9 @@ function rb33_catalog_envato_results($section, $query, $token) {
 
 /** GitHub'da yalnızca açık kaynak lisansı doğrulanmış depolar ücretsiz olarak sınıflandırılır. */
 function rb33_catalog_github_is_free($item) {
-    $key = strtolower((string)($item['license']['spdx_id'] ?? $item['license']['key'] ?? ''));
+    if (!is_array($item)) return false;
+    $license = isset($item['license']) && is_array($item['license']) ? $item['license'] : array();
+    $key = strtolower((string)($license['spdx_id'] ?? $license['key'] ?? $license['name'] ?? $item['license_name'] ?? ''));
     $allowed = array('mit','gpl-2.0','gpl-3.0','gpl-2.0-only','gpl-3.0-only','gpl-2.0-or-later','gpl-3.0-or-later','lgpl-2.1','lgpl-2.1-only','lgpl-3.0','lgpl-3.0-only','apache-2.0','bsd-2-clause','bsd-3-clause','bsd-3-clause-clear','mpl-2.0','agpl-3.0','agpl-3.0-only','unlicense','cc0-1.0');
     return in_array($key, $allowed, true);
 }
@@ -127,7 +161,7 @@ function rb33_catalog_page() {
     $capability = $section === 'themes' ? 'install_themes' : 'install_plugins';
     if (!current_user_can($capability)) wp_die('Bu sayfaya erişim izniniz bulunmuyor.');
     $is_theme = $section === 'themes';
-    $allowed_platforms = $is_theme ? array('wordpress', 'github', 'themeforest') : array('wordpress', 'github', 'codecanyon');
+    $allowed_platforms = $is_theme ? array('wordpress', 'github', 'gitlab', 'codeberg', 'themeforest') : array('wordpress', 'github', 'gitlab', 'codeberg', 'codecanyon');
     $platform = isset($_GET['platform']) ? sanitize_key($_GET['platform']) : 'wordpress';
     if (!in_array($platform, $allowed_platforms, true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
@@ -138,8 +172,10 @@ function rb33_catalog_page() {
     $envato_token = (string) get_option('rb33_envato_api_token', '');
     if ($platform === 'wordpress') $results = rb33_catalog_wordpress_results($section, $query);
     elseif ($platform === 'github') $results = rb33_catalog_github_results($section, $platform, $query);
+    elseif ($platform === 'gitlab') $results = rb33_catalog_gitlab_results($section, $query);
+    elseif ($platform === 'codeberg') $results = rb33_catalog_codeberg_results($section, $query);
     else $results = rb33_catalog_envato_results($section, $query, $envato_token);
-    if ($platform === 'github' && $price_filter === 'free' && is_array($results)) {
+    if (in_array($platform, array('github','gitlab','codeberg'), true) && $price_filter === 'free' && is_array($results)) {
         $results = array_values(array_filter($results, 'rb33_catalog_github_is_free'));
     }
     ?>
@@ -153,6 +189,8 @@ function rb33_catalog_page() {
           <select id="rb33-catalog-platform" name="platform" aria-label="Platform seçin">
             <option value="wordpress" <?php selected($platform, 'wordpress'); ?>>WordPress.org</option>
             <option value="github" <?php selected($platform, 'github'); ?>>GitHub</option>
+            <option value="gitlab" <?php selected($platform, 'gitlab'); ?>>GitLab</option>
+            <option value="codeberg" <?php selected($platform, 'codeberg'); ?>>Codeberg</option>
             <?php if ($is_theme) : ?><option value="themeforest" <?php selected($platform, 'themeforest'); ?>>ThemeForest</option><?php else : ?><option value="codecanyon" <?php selected($platform, 'codecanyon'); ?>>CodeCanyon</option><?php endif; ?>
           </select>
         </div>
@@ -182,10 +220,10 @@ function rb33_catalog_page() {
       <h2 class="rb33-catalog-results-title"><?php echo $query === '' ? 'Popüler ' . ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
       <?php if (is_wp_error($results)) : ?>
         <div class="notice notice-warning"><p><?php echo esc_html($results->get_error_message()); ?></p></div>
-      <?php elseif (empty($results) || ($price_filter === 'paid' && $platform !== 'themeforest' && $platform !== 'codecanyon') || ($price_filter === 'free' && ($platform === 'themeforest' || $platform === 'codecanyon'))) : ?>
+      <?php elseif (empty($results) || ($price_filter === 'paid' && !in_array($platform, array('themeforest','codecanyon'), true)) || ($price_filter === 'free' && ($platform === 'themeforest' || $platform === 'codecanyon'))) : ?>
         <p><?php
           if ($price_filter === 'paid' && $platform === 'wordpress') echo 'WordPress.org kataloğunda ücretsiz dağıtılan içerikler listelenir.';
-          elseif ($price_filter === 'paid' && $platform === 'github') echo 'GitHub depo lisansı ücretli satış fiyatını doğrulamaz; ücretli içerik kaydı bulunamadı.';
+          elseif ($price_filter === 'paid' && in_array($platform, array('github','gitlab','codeberg'), true)) echo 'Kod depoları ücretli satış fiyatını doğrulamaz; ücretli içerik kaydı bulunamadı.';
           elseif ($price_filter === 'free' && ($platform === 'themeforest' || $platform === 'codecanyon')) echo 'Bu pazaryerindeki WordPress ürünleri ücretlidir. Ücretli filtresini seçerek popüler ürünleri görüntüleyin.';
           else echo 'Bu platformda seçilen filtreye uygun sonuç bulunamadı.';
         ?></p>
@@ -227,17 +265,33 @@ function rb33_catalog_page() {
                   </div>
                 </div>
               </article>
-            <?php elseif ($platform === 'github') :
+            <?php elseif (in_array($platform, array('github','gitlab','codeberg'), true)) :
               $is_free = rb33_catalog_github_is_free($item);
               if ($price_filter === 'free' && !$is_free) continue;
               if ($price_filter === 'paid') continue;
-              $name = isset($item['full_name']) ? $item['full_name'] : '';
-              $description = isset($item['description']) ? $item['description'] : '';
-              $image = isset($item['full_name']) ? 'https://opengraph.githubassets.com/1/' . $item['full_name'] : '';
-              $url = isset($item['html_url']) ? $item['html_url'] : '';
+              if ($platform === 'github') {
+                $name = (string)($item['full_name'] ?? '');
+                $url = (string)($item['html_url'] ?? '');
+                $branch = (string)($item['default_branch'] ?? '');
+                $zip_url = $name && $branch ? 'https://github.com/' . $name . '/archive/refs/heads/' . rawurlencode($branch) . '.zip' : '';
+                $image = $name ? 'https://opengraph.githubassets.com/1/' . $name : '';
+              } elseif ($platform === 'gitlab') {
+                $name = (string)($item['path_with_namespace'] ?? '');
+                $url = (string)($item['web_url'] ?? '');
+                $branch = (string)($item['default_branch'] ?? '');
+                $zip_url = !empty($item['id']) && $branch ? 'https://gitlab.com/api/v4/projects/' . (int)$item['id'] . '/repository/archive.zip?sha=' . rawurlencode($branch) : '';
+                $image = '';
+              } else {
+                $name = (string)($item['full_name'] ?? '');
+                $url = (string)($item['html_url'] ?? '');
+                $branch = (string)($item['default_branch'] ?? '');
+                $zip_url = $name && $branch ? 'https://codeberg.org/' . $name . '/archive/' . rawurlencode($branch) . '.zip' : '';
+                $image = '';
+              }
+              $description = (string)($item['description'] ?? '');
               ?>
               <article class="rb33-catalog-item rb33-github-item">
-                <?php if ($image) : ?><img src="<?php echo esc_url($image); ?>" alt="" loading="lazy"><?php else : ?><div class="rb33-catalog-placeholder">GitHub</div><?php endif; ?>
+                <?php if ($image) : ?><img src="<?php echo esc_url($image); ?>" alt="" loading="lazy"><?php else : ?><div class="rb33-catalog-placeholder"><?php echo esc_html(ucfirst($platform)); ?></div><?php endif; ?>
                 <div class="rb33-catalog-item-body">
                   <h3><?php echo esc_html($name); ?></h3>
                   <p><?php echo esc_html(wp_trim_words((string) $description, 24)); ?></p>
@@ -245,7 +299,7 @@ function rb33_catalog_page() {
                   <p class="rb33-catalog-price"><strong><?php echo $is_free ? 'Ücretsiz · Açık kaynak lisansı doğrulandı' : 'Lisans bilgisi doğrulanmadı'; ?></strong></p>
                   <div class="rb33-catalog-item-actions">
                     <a class="button" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener">Depoyu Aç</a>
-                    <?php if ($is_free && !empty($item['default_branch'])) : ?><a class="button button-primary" href="<?php echo esc_url('https://github.com/' . $name . '/archive/refs/heads/' . rawurlencode($item['default_branch']) . '.zip'); ?>" target="_blank" rel="noopener">ZIP indir</a><?php endif; ?>
+                    <?php if ($is_free && !empty($zip_url)) : ?><a class="button button-primary" href="<?php echo esc_url($zip_url); ?>" target="_blank" rel="noopener">ZIP indir</a><?php endif; ?>
                     <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">WordPress'e yükle</a>
                   </div>
                 </div>
