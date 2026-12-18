@@ -1,0 +1,82 @@
+<?php
+/**
+ * Plugin Name: RBarut33 GitHub Güncelleme Denetleyicisi
+ * Description: RBarut33 temasını GitHub deposundan kontrol eder ve WordPress güncelleme ekranına bağlar.
+ * Version: 1.0.0
+ * Author: RBarut33
+ */
+if (!defined('ABSPATH')) { exit; }
+
+function rb33_github_theme_repo() {
+    return array(
+        'theme' => 'rbarut33',
+        'repository' => 'https://github.com/rbarut33/RBarut33-tema',
+        'branch' => 'main',
+        'style_url' => 'https://raw.githubusercontent.com/rbarut33/RBarut33-tema/main/style.css',
+        'package' => 'https://github.com/rbarut33/RBarut33-tema/archive/refs/heads/main.zip',
+    );
+}
+
+function rb33_github_theme_version($force = false) {
+    $key = 'rb33_github_theme_version';
+    if (!$force) {
+        $cached = get_site_transient($key);
+        if (is_string($cached) && $cached !== '') return $cached;
+    }
+    $repo = rb33_github_theme_repo();
+    $response = wp_safe_remote_get($repo['style_url'], array('timeout' => 15, 'redirection' => 2, 'user-agent' => 'RBarut33-WordPress-Updater'));
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) return '';
+    $style = (string) wp_remote_retrieve_body($response);
+    if (!preg_match('/^Version:\s*([^\r\n]+)/mi', $style, $match)) return '';
+    $version = sanitize_text_field(trim($match[1]));
+    if ($version !== '') set_site_transient($key, $version, 6 * HOUR_IN_SECONDS);
+    return $version;
+}
+
+function rb33_github_theme_update_transient($transient) {
+    if (!is_object($transient)) $transient = new stdClass();
+    $repo = rb33_github_theme_repo();
+    $theme = wp_get_theme('rbarut33');
+    if (!$theme->exists()) return $transient;
+    $remote_version = rb33_github_theme_version();
+    $installed_version = $theme->get('Version');
+    if ($remote_version === '' || !version_compare($remote_version, $installed_version, '>')) return $transient;
+    if (!isset($transient->response) || !is_array($transient->response)) $transient->response = array();
+    $transient->response[$repo['theme']] = array(
+        'theme' => $repo['theme'],
+        'new_version' => $remote_version,
+        'url' => $repo['repository'],
+        'package' => $repo['package'],
+    );
+    return $transient;
+}
+add_filter('site_transient_update_themes', 'rb33_github_theme_update_transient');
+
+function rb33_github_theme_update_check() {
+    if (!current_user_can('update_themes')) return;
+    check_admin_referer('rb33_github_theme_check');
+    rb33_github_theme_version(true);
+    delete_site_transient('update_themes');
+    wp_update_themes();
+    wp_safe_redirect(add_query_arg(array('page' => 'rbarut33-system', 'rb33_update_checked' => '1'), admin_url('options-general.php')));
+    exit;
+}
+add_action('admin_post_rb33_github_theme_check', 'rb33_github_theme_update_check');
+
+function rb33_github_theme_update_notice() {
+    if (!current_user_can('update_themes') || !isset($_GET['rb33_update_checked'])) return;
+    $theme = wp_get_theme('rbarut33');
+    $remote = rb33_github_theme_version();
+    if ($remote !== '' && version_compare($remote, $theme->get('Version'), '>')) {
+        echo '<div class="notice notice-warning"><p><strong>RBarut33 tema güncellemesi bulundu:</strong> ' . esc_html($theme->get('Version')) . ' → ' . esc_html($remote) . '. <a href="' . esc_url(admin_url('update-core.php')) . '">WordPress güncelleme ekranına git</a></p></div>';
+    } else {
+        echo '<div class="notice notice-success"><p><strong>RBarut33 güncelleme kontrolü tamamlandı.</strong> Tema güncel görünüyor.</p></div>';
+    }
+}
+add_action('admin_notices', 'rb33_github_theme_update_notice');
+
+function rb33_github_theme_settings_button() {
+    if (!current_user_can('update_themes')) return;
+    echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'), 'rb33_github_theme_check')) . '">GitHub tema güncellemelerini kontrol et</a></p>';
+}
+add_action('rbarut33_system_update_tools', 'rb33_github_theme_settings_button');
