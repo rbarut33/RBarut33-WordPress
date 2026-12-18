@@ -757,3 +757,44 @@ html.wp-toolbar{padding-top:46px!important}
     max-width:100%!important;
   }
 }
+
+
+/* Yönlendirme ve bakım modu: tıklanabilir, kaydırmalı aç/kapat anahtarı. */
+.rb33-admin-wrap .rb33-mode-switch{
+  display:inline-flex!important;align-items:center!important;gap:11px!important;
+  min-height:38px!important;margin:2px 0!important;padding:4px 0!important;
+  cursor:pointer!important;user-select:none!important;vertical-align:middle!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-input{
+  appearance:none!important;-webkit-appearance:none!important;
+  position:relative!important;display:inline-block!important;flex:0 0 54px!important;
+  width:54px!important;min-width:54px!important;max-width:54px!important;
+  height:30px!important;min-height:30px!important;margin:0!important;padding:0!important;
+  border:2px solid #7a6a63!important;border-radius:999px!important;
+  background:#8b8582!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)!important;
+  opacity:1!important;visibility:visible!important;vertical-align:middle!important;
+  cursor:pointer!important;outline-offset:3px!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-input:before{
+  content:""!important;position:absolute!important;top:2px!important;left:2px!important;
+  display:block!important;width:22px!important;height:22px!important;
+  border:0!important;border-radius:50%!important;background:#fff!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.35)!important;
+  transform:translateX(0)!important;transition:transform .18s ease!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-input:checked{
+  border-color:#006400!important;background:#006400!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-input:checked:before{
+  transform:translateX(24px)!important;
+}
+.rb33-admin-wrap .rb33-mode-switch-text{font-size:14px!important;color:#3c302b!important;line-height:1.4!important}
+.rb33-admin-wrap .rb33-mode-switch-text strong{color:#800020!important}
+.rb33-admin-wrap .rb33-mode-switch-input:checked + .rb33-mode-switch-track + .rb33-mode-switch-text strong{color:#006400!important}
+.rb33-admin-wrap .rb33-mode-switch-input:focus-visible{outline:2px solid #c9a45c!important}
+@media(max-width:782px){
+ .rb33-admin-wrap .rb33-mode-switch{gap:9px!important;min-height:42px!important}
+ .rb33-admin-wrap .rb33-mode-switch-input{width:56px!important;min-width:56px!important;flex-basis:56px!important;height:32px!important}
+ .rb33-admin-wrap .rb33-mode-switch-input:before{width:24px!important;height:24px!important}
+ .rb33-admin-wrap .rb33-mode-switch-input:checked:before{transform:translateX(24px)!important}
+}
