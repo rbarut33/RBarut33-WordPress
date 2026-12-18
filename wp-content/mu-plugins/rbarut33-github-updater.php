@@ -80,3 +80,25 @@ function rb33_github_theme_settings_button() {
     echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'), 'rb33_github_theme_check')) . '">GitHub tema güncellemelerini kontrol et</a></p>';
 }
 add_action('rbarut33_system_update_tools', 'rb33_github_theme_settings_button');
+
+
+function rb33_github_dashboard_widget() {
+    if (!current_user_can('update_themes')) return;
+    $theme = wp_get_theme('rbarut33');
+    $remote = rb33_github_theme_version();
+    echo '<div class="rb33-update-widget" style="border-left:4px solid #800020;padding:12px 14px;background:#faf3e0;color:#1f1f1f">';
+    echo '<p style="margin-top:0"><strong>RBarut33 tema güncellemeleri</strong></p>';
+    echo '<p>Kurulu sürüm: <strong>' . esc_html($theme->get('Version')) . '</strong>';
+    if ($remote !== '' && version_compare($remote, $theme->get('Version'), '>')) {
+        echo ' · Yeni sürüm: <strong style="color:#800020">' . esc_html($remote) . '</strong></p>';
+        echo '<p><a class="button button-primary" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'), 'rb33_github_theme_check')) . '">Güncellemeyi kontrol et</a> <a class="button" href="' . esc_url(admin_url('update-core.php')) . '">Güncelleme ekranına git</a></p>';
+    } else {
+        echo ' · Güncel</p>';
+        echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'), 'rb33_github_theme_check')) . '">Güncellemeleri kontrol et</a></p>';
+    }
+    echo '</div>';
+}
+function rb33_github_add_dashboard_widget() {
+    if (current_user_can('update_themes')) add_meta_box('rb33_github_updates', 'RBarut33 Güncellemeleri', 'rb33_github_dashboard_widget', 'dashboard', 'normal', 'high');
+}
+add_action('wp_dashboard_setup', 'rb33_github_add_dashboard_widget', 30);
