@@ -78,9 +78,9 @@ add_action( 'admin_bar_menu', function ( $bar ) {
     if ( is_admin() ) {
         $bar->add_node( array(
             'id' => 'rb33-view-site',
-            'title' => '<span class="ab-icon dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><span class="ab-label">Siteyi gör</span>',
+            'title' => '<span class="ab-icon dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><span class="ab-label">Siteyi göster</span>',
             'href' => home_url( '/' ),
-            'meta' => array( 'class' => 'rb33-view-site', 'title' => 'Siteyi gör' ),
+            'meta' => array( 'class' => 'rb33-view-site', 'title' => 'Siteyi göster' ),
         ) );
     } else {
         $bar->add_node( array(
