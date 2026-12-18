@@ -14,7 +14,7 @@ function rbarut33_redirect_page() {
     if ((function_exists('wp_doing_ajax') && wp_doing_ajax()) || (function_exists('wp_doing_cron') && wp_doing_cron()) || (defined('REST_REQUEST') && REST_REQUEST)) return;
     if (is_feed() || is_trackback()) return;
 
-    $base = untrailingslashit((string) get_option('rbmu_yon_adres', ''));
+    $base = untrailingslashit((string) get_option('rbmu_yon_adres', 'https://rbarut33.wordpress.com'));
     $host = wp_parse_url($base, PHP_URL_HOST);
     if (!$host || 0 === strcasecmp($host, (string) wp_parse_url(home_url(), PHP_URL_HOST))) return;
 
@@ -48,10 +48,10 @@ function rbarut33_redirect_page() {
     nocache_headers();
     $logo = function_exists('rbarut33_logo_url') ? rbarut33_logo_url() : '';
     $social = array(
-        'MicUp' => get_option('rb_bakim_sosyal_micup', 'https://micup.gg/invite/NZVBy1Vz'),
-        'Facebook' => get_option('rb_bakim_sosyal_facebook', 'https://www.facebook.com/RBarut33Web'),
-        'X' => get_option('rb_bakim_sosyal_x', 'https://x.com/RBarut33'),
-        'E-posta' => get_option('rb_bakim_sosyal_email', 'mailto:rbarut33@gmail.com'),
+        'MicUp' => get_option('rb_yon_sosyal_micup', get_option('rb_bakim_sosyal_micup', 'https://micup.gg/invite/NZVBy1Vz')),
+        'Facebook' => get_option('rb_yon_sosyal_facebook', get_option('rb_bakim_sosyal_facebook', 'https://www.facebook.com/RBarut33Web')),
+        'X' => get_option('rb_yon_sosyal_x', get_option('rb_bakim_sosyal_x', 'https://x.com/RBarut33')),
+        'E-posta' => get_option('rb_yon_sosyal_email', get_option('rb_bakim_sosyal_email', 'mailto:rbarut33@gmail.com')),
     );
     ?><!doctype html>
 <html lang="tr"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#800020"><meta name="robots" content="noindex,nofollow"><meta name="description" content="RBarut33 yeni adresine taşındı."><title>RBarut33 Yeni Adresine Taşındı</title><?php if (!$preview) : ?><meta http-equiv="refresh" content="3;url=<?php echo esc_attr($go); ?>"><?php endif; ?>
