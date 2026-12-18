@@ -115,18 +115,20 @@ function rb33_fonts_admin_page() {
 
     echo '<section class="rb33-font-panel"><h2>Yazı tipi platformu</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
     wp_nonce_field('rb33_font_choice');
-    echo '<input type="hidden" name="action" value="rb33_font_choice"><label for="rb33-font-platform">Platform</label><select id="rb33-font-platform" name="font_platform"><option value="local">Yüklenen yazı tiplerim</option><option value="google">Google Fonts</option></select>';
-    echo '<p><label for="rb33-local-font">Yüklü yazı tipleri</label><select id="rb33-local-font" name="font_file"><option value="">Varsayılan yazı tipi</option>';
+    echo '<input type="hidden" name="action" value="rb33_font_choice"></form>';
+    echo '<label for="rb33-font-platform">Yazı tipi platformu</label><select id="rb33-font-platform"><option value="installed">Yüklü yazı tipleri</option><option value="google">Google Fonts</option><option value="upload">Dosyadan yükle</option></select>';
+    echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-font-panel="installed">'; wp_nonce_field('rb33_font_choice'); echo '<input type="hidden" name="action" value="rb33_font_choice"><p><label for="rb33-local-font">Yüklü yazı tipleri</label><select id="rb33-local-font" name="font_file"><option value="">Varsayılan yazı tipi</option>';
     foreach ($fonts as $font) {
         echo '<option value="' . esc_attr($font['file']) . '" ' . selected($active, $font['file'], false) . '>' . esc_html($font['family']) . '</option>';
     }
-    echo '</select></p><p><label for="rb33-google-font">Google Fonts</label><select id="rb33-google-font" name="google_font"><option value="">Google Fonts kullanma</option>';
+    echo '</select></p><p><button class="button button-primary">Yazı tipini kullan</button></p></form>';
+    echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-font-panel="google">'; wp_nonce_field('rb33_font_choice'); echo '<input type="hidden" name="action" value="rb33_font_choice"><p><label for="rb33-google-font">Google Fonts</label><select id="rb33-google-font" name="google_font"><option value="">Google Fonts kullanma</option>';
     foreach (array('Lora','Merriweather','Roboto','Open Sans','Montserrat','Nunito Sans','Source Sans 3','Playfair Display','PT Serif') as $family) {
         echo '<option value="' . esc_attr($family) . '" ' . selected($google, $family, false) . '>' . esc_html($family) . '</option>';
     }
     echo '</select></p><p><button class="button button-primary">Yazı tipini kullan</button></p></form></section>';
 
-    echo '<section class="rb33-font-panel"><h2>Yeni yazı tipi yükle</h2><p>Dosyalar yalnızca yazı tipleri klasörüne kaydedilir: <code>wp-content/uploads/rbarut33-fonts/</code></p><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">';
+    echo '<section class="rb33-font-panel" data-font-panel="upload"><h2>Yeni yazı tipi yükle</h2><p>Dosyalar yalnızca yazı tipleri klasörüne kaydedilir: <code>wp-content/uploads/rbarut33-fonts/</code></p><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">';
     wp_nonce_field('rb33_font_upload');
     echo '<input type="hidden" name="action" value="rb33_font_upload"><input type="file" name="rb33_font_file" accept=".woff,.woff2,.ttf,.otf" required><button class="button button-primary">Yükle</button></form></section>';
 
@@ -139,6 +141,7 @@ function rb33_fonts_admin_page() {
     }
     echo '</section></div><style>
       .rb33-fonts-wrap{max-width:1000px}
+      .rb33-fonts-wrap [data-font-panel][hidden]{display:none!important}
       .rb33-font-panel{margin:18px 0;padding:20px;background:#fffaf0;border:1px solid #d2b48c;border-left:5px solid #800020}
       .rb33-font-panel h2{margin-top:0;color:#800020}
       .rb33-font-panel label{display:block;margin:8px 0;color:#800020;font-weight:700}
@@ -147,7 +150,7 @@ function rb33_fonts_admin_page() {
       .rb33-font-row small{display:block;color:#5c0017}
       .rb33-font-row form{margin:0}
       @media(max-width:600px){.rb33-font-row{align-items:flex-start}}
-    </style>';
+    </style><script>(function(){var s=document.getElementById("rb33-font-platform");if(!s)return;function show(){document.querySelectorAll("[data-font-panel]").forEach(function(p){p.hidden=p.getAttribute("data-font-panel")!==s.value;});}s.addEventListener("change",show);show();})();</script>';
 }
 
 function rb33_fonts_enqueue() {
