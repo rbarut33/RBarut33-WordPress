@@ -31,6 +31,15 @@ function rb33_fonts_save() {
     wp_safe_redirect(admin_url('themes.php?page=rb33-fonts&saved=1')); exit;
 }
 add_action('admin_post_rb33_font_save','rb33_fonts_save');
+function rb33_fonts_reset() {
+    if (!current_user_can('manage_options')) wp_die('Bu işlem için yetkiniz bulunmuyor.');
+    check_admin_referer('rb33_font_reset');
+    delete_option('rb33_font_source');
+    delete_option('rb33_font_remote_family');
+    wp_safe_redirect(admin_url('themes.php?page=rb33-fonts&reset=1'));
+    exit;
+}
+add_action('admin_post_rb33_font_reset','rb33_fonts_reset');
 function rb33_fonts_admin_page() {
     if (!current_user_can('manage_options')) return;
     $catalog=rb33_fonts_remote_catalog();
@@ -55,7 +64,10 @@ function rb33_fonts_admin_page() {
         $shown++;
     }
     if(!$shown)echo '<option value="">Filtreye uygun yazı tipi bulunamadı.</option>';
-    echo '</select><p><button class="button button-primary">Seçimi kaydet</button></p></form></section>';
+    echo '</select><p><button class="button button-primary">Seçimi kaydet</button></p></form>';
+    echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
+    wp_nonce_field('rb33_font_reset');
+    echo '<input type="hidden" name="action" value="rb33_font_reset"><button class="button button-link-delete" type="submit" onclick="return confirm(\'Seçili yazı tipi kaldırılıp varsayılan yazı tipine dönülsün mü?\')">Seçili yazı tipini kaldır</button></form></section>';
     echo '<style>.rb33-fonts-wrap{max-width:900px}.rb33-font-panel{margin:18px 0;padding:20px;background:#fffaf0;border:1px solid #d2b48c;border-left:5px solid #800020}.rb33-font-panel label{display:block;margin:12px 0 5px;color:#800020;font-weight:700}.rb33-font-panel input,.rb33-font-panel select{max-width:100%;min-height:40px}@media(max-width:600px){.rb33-font-panel{padding:12px}.rb33-font-panel select[size]{height:48vh}}</style></div>';
 }
 function rb33_fonts_enqueue() {
