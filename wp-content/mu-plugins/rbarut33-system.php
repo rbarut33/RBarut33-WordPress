@@ -89,6 +89,18 @@ add_action('admin_menu', function () {
 
 require_once __DIR__ . '/rbarut33-system/redirect-page.php';
 
+/* Tema/eklenti kaynaklı kritik PHP hatalarında sonraki ziyaretler bakım ekranına alınır.
+   Yönlendirme açıksa bakım yerine yönlendirme tasarımı korunur. */
+register_shutdown_function(function () {
+    $last = error_get_last();
+    if (!$last || !in_array((int) $last['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR), true)) return;
+    if (function_exists('rbarut33_feature_enabled') && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))) {
+        update_option('rb_bakim_acik', false);
+        return;
+    }
+    update_option('rb_bakim_acik', true);
+});
+
 function rbarut33_error_help_links() {
     return array(
         'Ana sayfaya dön' => home_url('/'),
@@ -110,6 +122,13 @@ function rbarut33_wp_help_for_error($status) {
 }
 
 function rbarut33_error_screen($status, $title, $reason, $details = array()) {
+    if ((int) $status >= 500 && !is_admin()) {
+        if (function_exists('rbarut33_feature_enabled') && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))) {
+            update_option('rb_bakim_acik', false);
+        } else {
+            update_option('rb_bakim_acik', true);
+        }
+    }
     status_header((int) $status);
     nocache_headers();
     $request = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '/';
