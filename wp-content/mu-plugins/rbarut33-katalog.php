@@ -49,6 +49,7 @@ function rb33_catalog_envato_results($section, $query, $token) {
     if (isset($items['matches']) && is_array($items['matches'])) $items = $items['matches'];
     if (!is_array($items)) $items = array();
     $items = array_values(array_filter($items, function($item) {
+        if (!is_array($item)) return false;
         $classification = strtolower((string)($item['classification'] ?? ''));
         return $classification === '' || strpos($classification, 'wordpress') !== false || !empty($item['wordpress_theme_metadata']) || !empty($item['wordpress_plugin_metadata']);
     }));
@@ -251,7 +252,9 @@ function rb33_catalog_page() {
               $name = (string)($item['name'] ?? '');
               $url = (string)($item['url'] ?? ($is_theme ? 'https://themeforest.net/' : 'https://codecanyon.net/'));
               $description = (string)($item['description'] ?? '');
-              $image = (string)($item['thumbnail'] ?? ($item['thumbnail_url'] ?? ''));
+              $image = $item['thumbnail'] ?? ($item['thumbnail_url'] ?? '');
+              if (is_array($image)) $image = (string)($image['url'] ?? $image['landscape_url'] ?? '');
+              $image = is_string($image) ? $image : '';
               $sales = isset($item['number_of_sales']) ? (int)$item['number_of_sales'] : 0;
               $price = $item['cost'] ?? ($item['price'] ?? '');
               if ($price === '' && isset($item['price_cents'])) $price = number_format(((float)$item['price_cents']) / 100, 2);
@@ -280,7 +283,7 @@ function rb33_catalog_page() {
       .rb33-catalog-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
       .rb33-catalog-search .button{height:42px;padding:0 24px;white-space:nowrap}
       .rb33-catalog-search select:focus,.rb33-catalog-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
-      .rb33-envato-connect{margin:14px 0;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020}.rb33-envato-connect label{display:block;margin:8px 0 5px;color:#800020;font-weight:600}.rb33-envato-connect input[type=password]{width:min(100%,520px);min-height:40px}.rb33-envato-connect .token-remove{display:inline-block;margin-left:12px}.rb33-catalog-price{padding:7px 9px;background:#f4ead5;color:#800020;border-left:3px solid #800020;font-size:13px}.rb33-catalog-results-title{margin:18px 0;color:#800020}
+      .rb33-envato-connect{margin:14px 0;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020}.rb33-envato-connect label{display:block;margin:8px 0 5px;color:#800020;font-weight:600}.rb33-envato-connect input[type=password]{width:min(100%,520px);min-height:40px}.rb33-envato-connect .rb33-token-remove{display:inline-block;margin-left:12px}.rb33-catalog-price{padding:7px 9px;background:#f4ead5;color:#800020;border-left:3px solid #800020;font-size:13px}.rb33-catalog-results-title{margin:18px 0;color:#800020}
       .rb33-catalog-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
       .rb33-catalog-item{min-width:0;overflow:hidden;background:#fffaf0;border:1px solid #d2b48c;border-top:5px solid #800020;display:flex;flex-direction:column}
       .rb33-catalog-item>img{display:block;width:100%;height:150px;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
