@@ -20,6 +20,7 @@ $ACCESS_FILE = __DIR__ . '/.rb33-setup-access';
 $ACCESS_COOKIE = 'rb33_setup_access';
 $SETUP_AUTH_FILE = __DIR__ . '/.rb33-owner-auth';
 $INITIAL_PASSWORD_HASH = '$2y$12$4TwcW9xR0jtEPKPXdkFEf.Romd04nab2rbugYM8by6V468VmcSvDK';
+$rb33_existing_install = file_exists(__DIR__ . '/wp-config.php');
 
 // Dosyalar tamamen yeniden yüklendiyse eski tarayıcı oturumunu geçersiz kıl.
 // Böylece yeni kurulumda anahtar simgesi ve şifre ekranı tekrar zorunlu olur.
@@ -73,10 +74,6 @@ function rb33_setup_page($title, $message, $error = false)
     </main></body></html>
     <?php
     exit;
-}
-
-if (file_exists(__DIR__ . '/wp-config.php')) {
-    rb33_setup_page('WordPress zaten kurulu', 'Bu web sitesinde wp-config.php bulunduğu için yeniden kurulum yapılmadı. Mevcut WordPress kurulumu korunuyor.', false);
 }
 
 // Paket henüz yüklenmemiş boş web kökünde ana adres de bakım ekranı göstersin.
@@ -182,12 +179,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
     <body><main class="panel">
         <a class="logo-link" href="/" aria-label="Ana sayfaya git"><img class="logo" src="<?php echo htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8'); ?>" alt="RBarut33 logosu"></a>
         <div class="line"></div>
-        <h1>WordPress kurulumu</h1>
-        <p class="intro">RBarut33 WordPress dosyalarını bu web sitesine yüklemek üzeresiniz. Seçiminizi yaptıktan sonra yükleme başlayacak ve WordPress kurulum ekranına aktarılacaksınız.</p>
+        <h1><?php echo $rb33_existing_install ? 'RBarut33 güncelleme yönetimi' : 'WordPress kurulumu'; ?></h1>
+        <p class="intro"><?php echo $rb33_existing_install ? 'Mevcut WordPress kurulumu korunarak güncel çekirdek, RBarut33 sistem dosyaları ve seçerseniz tema dosyaları yüklenecek.' : 'RBarut33 WordPress dosyalarını bu web sitesine yüklemek üzeresiniz. Seçiminizi yaptıktan sonra yükleme başlayacak ve WordPress kurulum ekranına aktarılacaksınız.'; ?></p>
         <form method="post">
-            <div class="option"><label><input type="checkbox" name="rb33_core" value="1" checked disabled><span><strong>WordPress çekirdek paketini yükle</strong><br>WordPress kurulum dosyaları zorunlu olarak aktarılır.</span></label><small>Bu seçenek zorunludur ve kaldırılamaz.</small></div><div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>İsterseniz bu seçimi kaldırabilirsiniz. Tema zorunlu olarak etkinleştirilmez; bakım modu açık kalır.</small></div><div class="button-wrap"><button class="button" type="submit" name="rb33_install" value="1">WordPress dosyalarını yükle</button></div>
+            <div class="option"><label><input type="checkbox" name="rb33_core" value="1" checked disabled><span><strong>WordPress çekirdek ve sistem dosyalarını güncelle</strong><br>Güncel paket aktarılır; wp-config.php ve kullanıcı verileri korunur.</span></label><small>Veritabanı, uploads klasörü ve mevcut site ayarları silinmez.</small></div><div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>İsterseniz bu seçimi kaldırabilirsiniz. Tema zorunlu olarak etkinleştirilmez.</small></div><div class="button-wrap"><button class="button" type="submit" name="rb33_install" value="1"><?php echo $rb33_existing_install ? 'Güncellemeleri güvenli şekilde yükle' : 'WordPress dosyalarını yükle'; ?></button></div>
         </form>
-        <p class="note">Mevcut wp-config.php dosyası korunur; kurulum tamamlandıktan sonra bu kurulum dosyasını silin.</p>
+        <p class="note">wp-config.php, wp-content/uploads, veritabanı ve kullanıcı içerikleri korunur. İşlem öncesi yine de hosting yedeği alın.</p>
     </main></body></html>
     <?php
     exit;
@@ -249,7 +246,8 @@ if ($installTheme) {
     $iconSource = __DIR__ . '/wp-content/themes/rbarut33/assets/img/icon.png';
     if (is_file($iconSource)) { if (!is_dir($logoDir)) @mkdir($logoDir, 0755, true); @copy($iconSource, $logoDir . '/rbarut33-icon.png'); @chmod($logoDir . '/rbarut33-icon.png', 0644); }
 }
-// WordPress kurulumu tamamlanana kadar ana sayfayı bakım ekranında tut.
+// Yalnızca yeni kurulumda ana sayfayı geçici bakım ekranında tut. Mevcut
+// kurulumun index.php dosyası güncelleme sırasında kesinlikle ezilmez.
 $bootstrapIndex = <<<'RB33_INDEX'
 <?php
 session_start();
@@ -286,10 +284,10 @@ if (!$owner) {
 }
 ?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 kurulum yönetimi</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf3e0;color:#3e2723;font-family:Georgia,serif}.box{width:min(94%,700px);padding:35px;background:#fff;border:2px solid #800020;border-radius:0;text-align:center}.logo-link{display:block;text-decoration:none}.logo{max-width:240px;max-height:110px}.button,input{padding:10px;border:1px solid #800020;border-radius:0}.button{background:#800020;color:#fff;cursor:pointer;margin:5px}.notice{padding:12px;background:#f5e3bd;margin:15px 0}</style></head><body><main class="box"><a class="logo-link" href="/" aria-label="Ana sayfaya git"><img class="logo" src="/wp-content/uploads/rbarut33-logo.png" alt="RBarut33 logosu"></a><h1>Kurulum yönetimi</h1><?php if ($notice): ?><p class="notice"><?php echo htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?><p>Kurulum dosyasına erişim açıldı. WordPress kurulumu tamamlanana kadar ana sayfa bakımda kalır.</p><?php if (!file_exists(__DIR__ . '/wp-config.php')): ?><p><a class="button" href="/wp-admin/install.php">WordPress kurulumuna geç</a></p><?php endif; ?><?php if (file_exists(__DIR__ . '/wp-config.php')): ?><p><a class="button" href="/wp-admin/update-core.php">WordPress güncellemelerini kontrol et</a></p><?php endif; ?><div class="notice"><strong>İlk giriş uyarısı:</strong> Bu, geçici kurulum şifresidir. İsterseniz aşağıdan yeni şifre belirleyin. Kurulum dosyasını hemen silmek yerine, WordPress kurulumu tamamlandıktan sonra otomatik kaldırılmasını seçebilirsiniz.</div><form method="post"><h2>Şifreyi değiştir (isteğe bağlı)</h2><input type="password" name="new_password" placeholder="Yeni kalıcı şifre" minlength="8" required><button class="button" name="rb33_change" value="1">Yeni şifreyi kaydet</button></form><form method="post"><label><input type="checkbox" name="auto_remove" value="1" <?php echo !empty($auth['auto_remove']) ? 'checked' : ''; ?>> WordPress kurulumu tamamlanınca kurulum.php dosyasını otomatik kaldır</label><br><button class="button" name="rb33_auto_remove" value="1">Bu tercihi kaydet</button></form><p>Kurulum dosyası WordPress kurulumu tamamlanmadan silinmez.</p></main></body></html><?php
 RB33_INDEX;
-@file_put_contents(__DIR__ . '/index.php', $bootstrapIndex);
+if (!$rb33_existing_install) @file_put_contents(__DIR__ . '/index.php', $bootstrapIndex);
 
 @unlink($zipFile);
 exec('rm -rf ' . escapeshellarg($tmpDir));
-header('Location: /wp-admin/install.php');
-echo 'WordPress kurulum sihirbazına yönlendiriliyorsunuz...';
+header('Location: ' . ($rb33_existing_install ? '/wp-admin/update-core.php' : '/wp-admin/install.php'));
+echo $rb33_existing_install ? 'WordPress güncelleme ekranına yönlendiriliyorsunuz...' : 'WordPress kurulum sihirbazına yönlendiriliyorsunuz...';
 exit;
