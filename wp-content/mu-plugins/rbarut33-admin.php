@@ -53,7 +53,7 @@ add_action( 'admin_notices', function () {
 /* Katalog sayfaları arama yapılmadıkça WordPress.org'a hiç istek göndermez (veri tasarrufu, öneri/reklam yok) */
 function rbmu_catalog_idle( $args ) {
     $a = (array) $args;
-    foreach ( array( 'search', 'author', 'tag', 'user', 'slug' ) as $k ) { if ( ! empty( $a[ $k ] ) ) { return false; } }
+    foreach ( array( 'search', 'author', 'tag', 'user', 'slug', 'browse' ) as $k ) { if ( ! empty( $a[ $k ] ) ) { return false; } }
     return true;
 }
 add_filter( 'plugins_api', function ( $res, $action, $args ) {
@@ -82,33 +82,42 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
     return $pre;
 }, 10, 3 );
 
-/* Başlık düğmeleri: "Ekle" ve "Yükle" iki ayrı, renkli düğme */
+/* Tema ve eklenti ekranlarında Ekle/Yükle düğmeleri içerik alanında tutulur. */
 add_action( 'admin_footer', function () {
     global $pagenow;
-    if ( ! in_array( $pagenow, array( 'themes.php', 'plugins.php', 'theme-install.php', 'plugin-install.php' ), true ) ) { return; }
+    if ( ! in_array( $pagenow, array( 'themes.php', 'plugins.php' ), true ) ) { return; }
+    $is_themes = 'themes.php' === $pagenow;
+    $catalog = admin_url( 'admin.php?page=' . ( $is_themes ? 'rb33-theme-catalog' : 'rb33-plugin-catalog' ) );
+    $upload = admin_url( $is_themes ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload' );
     ?>
-<script>
-(function () {
-  var p = location.pathname.split('/').pop(), q = location.search;
-  function mk(href, txt, cls) { var a = document.createElement('a'); a.href = href; a.className = 'page-title-action ' + cls; a.textContent = txt; return a; }
-  if (p === 'themes.php' || p === 'plugins.php') {
-    var t = (p === 'themes.php') ? 'theme-install.php' : 'plugin-install.php';
-    var add = document.querySelector('.wrap a.page-title-action[href$="' + t + '"]');
-    if (add) { add.textContent = 'Ekle'; add.classList.add('rb-ico-add'); add.href = t; var up = mk(t + '?tab=upload', 'Yükle', 'rb-ico-up'); add.parentNode.insertBefore(up, add); }
-  } else {
-    var h = document.querySelector('.wrap h1.wp-heading-inline') || document.querySelector('.wrap h1');
-    if (h && !document.querySelector('.rb-ys-up')) {
-      var old = document.querySelector('.upload-view-toggle'); if (old) old.style.display = 'none';
-      var isUp = /tab=upload/.test(q);
-      var u = mk((p === 'theme-install.php' ? 'theme-install.php' : 'plugin-install.php') + '?tab=upload', 'Yükle', 'rb-ico-up rb-ys-up'),
-          e = mk(p, 'Ekle', 'rb-ico-add rb-ys-add');
-      h.parentNode.insertBefore(u, h.nextSibling); h.parentNode.insertBefore(e, u.nextSibling);
-      if (p === 'theme-install.php' && isUp && old) { var go = function () { old.click(); }; if (document.readyState === 'complete') { setTimeout(go, 300); } else { window.addEventListener('load', function () { setTimeout(go, 300); }); } }
-      var sr = document.querySelector('.wp-filter input[type=search]'); if (sr && !isUp) { sr.setAttribute('placeholder', 'Aramak için yazın…'); }
-    }
-  }
-})();
-</script>
+    <script>
+    (function () {
+      var wrap = document.querySelector('.wrap');
+      if (!wrap) return;
+      var heading = wrap.querySelector('h1.wp-heading-inline') || wrap.querySelector('h1');
+      if (!heading || wrap.querySelector('.rb33-page-actions')) return;
+      var coreAdd = wrap.querySelector('a.page-title-action');
+      var actions = document.createElement('span');
+      actions.className = 'rb33-page-actions';
+      var add = coreAdd || document.createElement('a');
+      add.href = <?php echo wp_json_encode( $catalog ); ?>;
+      add.textContent = 'Ekle';
+      add.className = 'page-title-action rb33-add-action';
+      var upload = document.createElement('a');
+      upload.href = <?php echo wp_json_encode( $upload ); ?>;
+      upload.textContent = 'Yükle';
+      upload.className = 'page-title-action rb33-upload-action';
+      actions.appendChild(add);
+      actions.appendChild(upload);
+      heading.parentNode.insertBefore(actions, heading.nextSibling);
+    })();
+    </script>
+    <style>
+      .rb33-page-actions{display:inline-flex;align-items:center;gap:8px;margin-left:10px;vertical-align:middle}
+      .rb33-page-actions .page-title-action{margin:0!important;padding:5px 14px!important;border:1px solid #800020!important;border-radius:0!important;background:#800020!important;color:#fff!important;text-decoration:none!important}
+      .rb33-page-actions .page-title-action:hover{background:#006400!important;border-color:#006400!important;color:#fff!important}
+      @media(max-width:600px){.rb33-page-actions{display:flex;margin:10px 0 0}.rb33-page-actions .page-title-action{flex:1;text-align:center}}
+    </style>
     <?php
 } );
 
