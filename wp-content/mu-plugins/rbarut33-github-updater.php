@@ -17,6 +17,10 @@ function rb33_github_theme_repo() {
     );
 }
 
+function rb33_github_theme_installed() {
+    return is_dir(WP_CONTENT_DIR . '/themes/rbarut33') && wp_get_theme('rbarut33')->exists();
+}
+
 function rb33_github_theme_version($force = false) {
     $key = 'rb33_github_theme_version';
     if (!$force) {
@@ -53,7 +57,7 @@ function rb33_github_theme_update_transient($transient) {
 add_filter('site_transient_update_themes', 'rb33_github_theme_update_transient');
 
 function rb33_github_theme_update_check() {
-    if (!current_user_can('update_themes')) return;
+    if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
     check_admin_referer('rb33_github_theme_check');
     rb33_github_theme_version(true);
     delete_site_transient('update_themes');
@@ -65,6 +69,7 @@ add_action('admin_post_rb33_github_theme_check', 'rb33_github_theme_update_check
 
 function rb33_github_theme_install() {
     if (!current_user_can('update_themes')) wp_die('Bu güncellemeyi yükleme yetkiniz yok.');
+    if (!rb33_github_theme_installed()) wp_die('RBarut33 teması kurulu olmadığı için tema güncellemesi çalıştırılamaz.');
     check_admin_referer('rb33_github_theme_install');
     $repo = rb33_github_theme_repo();
     $theme = wp_get_theme('rbarut33');
@@ -83,7 +88,7 @@ function rb33_github_theme_install() {
 add_action('admin_post_rb33_github_theme_install', 'rb33_github_theme_install');
 
 function rb33_github_theme_update_notice() {
-    if (!current_user_can('update_themes')) return;
+    if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
     if (isset($_GET['rb33_update_result'])) {
         $result = sanitize_key($_GET['rb33_update_result']);
         if ($result === 'updated') echo '<div class="notice notice-success"><p><strong>RBarut33 teması güncellendi.</strong></p></div>';
@@ -103,14 +108,14 @@ function rb33_github_theme_update_notice() {
 add_action('admin_notices', 'rb33_github_theme_update_notice');
 
 function rb33_github_theme_settings_button() {
-    if (!current_user_can('update_themes')) return;
+    if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
     echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_github_theme_check'), 'rb33_github_theme_check')) . '">GitHub tema güncellemelerini kontrol et</a></p>';
 }
 add_action('rbarut33_system_update_tools', 'rb33_github_theme_settings_button');
 
 
 function rb33_github_dashboard_widget() {
-    if (!current_user_can('update_themes')) return;
+    if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
     $theme = wp_get_theme('rbarut33');
     $remote = rb33_github_theme_version();
     echo '<div class="rb33-update-widget" style="border-left:4px solid #800020;padding:12px 14px;background:#faf3e0;color:#1f1f1f">';
@@ -126,6 +131,6 @@ function rb33_github_dashboard_widget() {
     echo '</div>';
 }
 function rb33_github_add_dashboard_widget() {
-    if (current_user_can('update_themes')) add_meta_box('rb33_github_updates', 'RBarut33 Güncellemeleri', 'rb33_github_dashboard_widget', 'dashboard', 'normal', 'high');
+    if (current_user_can('update_themes') && rb33_github_theme_installed()) add_meta_box('rb33_github_updates', 'RBarut33 Güncellemeleri', 'rb33_github_dashboard_widget', 'dashboard', 'normal', 'high');
 }
 add_action('wp_dashboard_setup', 'rb33_github_add_dashboard_widget', 30);
