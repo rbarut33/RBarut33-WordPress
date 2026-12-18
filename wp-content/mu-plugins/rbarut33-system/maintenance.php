@@ -191,6 +191,9 @@ function rbarut33_maintenance_gate() {
         if (rbarut33_maintenance_active()) update_option('rb_bakim_acik', false);
         return;
     }
+    // Yönlendirme önizlemesi, bakım modu açık olsa bile kendi ekranına ulaşabilmelidir.
+    $yonlendirme_onizleme = isset($_GET['rbtest']) && $_GET['rbtest'] === 'yonlendirme' && current_user_can('manage_options');
+    if ($yonlendirme_onizleme) return;
     $onizleme = isset($_GET['rbtest']) && $_GET['rbtest'] === 'bakim' && current_user_can('manage_options');
     if (!$onizleme && (!rbarut33_maintenance_active() || current_user_can('edit_posts') || is_customize_preview())) {
         return;
