@@ -225,7 +225,7 @@ function rbarut33_maintenance_admin_page() {
       <form method="post" enctype="multipart/form-data">
         <?php wp_nonce_field('rb33_save_maintenance_action'); ?>
         <table class="form-table" role="presentation">
-          <tr><th scope="row">Bakım durumu</th><td><label><input type="checkbox" name="rb_bakim_acik" value="1" <?php checked($enabled); ?>> Bakım modunu etkinleştir</label></td></tr>
+          <tr><th scope="row">Bakım durumu</th><td><label class="rb33-mode-switch"><input class="rb33-mode-switch-input" type="checkbox" name="rb_bakim_acik" value="1" <?php checked($enabled); ?>><span class="rb33-mode-switch-track" aria-hidden="true"></span><span class="rb33-mode-switch-text">Bakım modunu <strong><?php echo $enabled ? "açık" : "kapalı"; ?></strong> tut</span></label></td></tr>
           <tr><th scope="row"><label for="rb_bakim_bitis">Tahmini bitiş</label></th><td><input type="datetime-local" id="rb_bakim_bitis" name="rb_bakim_bitis" value="<?php echo esc_attr((string)get_option('rb_bakim_bitis','')); ?>"></td></tr>
         </table>
         <h2>İsteğe bağlı iletişim bağlantıları</h2>
