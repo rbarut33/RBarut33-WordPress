@@ -34,14 +34,16 @@ function rbarut33_redirect_admin_save() {
         add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
         return;
     }
-    if ($enabled === '1') {
-        update_option('rb_bakim_acik', false);
+    if ($enabled && $address === '') {
+        add_settings_error('rb33_redirect', 'rb33_redirect_missing', 'Yönlendirmeyi açmak için geçerli bir yeni site adresi girin.', 'error');
+        return;
     }
     update_option('rbmu_yon_adres', $address);
     update_option('rbmu_yon_acik', $enabled);
     update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
     update_option('rb_yon_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_yon_mesaj'] ?? 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.')));
-    add_settings_error('rb33_redirect', 'rb33_redirect_saved', 'Yönlendirme ayarları kaydedildi.', 'updated');
+    wp_safe_redirect(add_query_arg('rb33_redirect_saved', '1', admin_url('options-general.php?page=rb33-redirect')));
+    exit;
 }
 add_action('admin_init', 'rbarut33_redirect_admin_save');
 
