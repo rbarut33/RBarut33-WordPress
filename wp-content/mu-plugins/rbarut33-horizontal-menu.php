@@ -30,13 +30,17 @@ add_action( 'admin_menu', function () {
         'dashicons-admin-users',
         999
     );
-    add_submenu_page( 'profile.php', 'Profilim', 'Profilim', 'read', 'profile.php' );
-    add_submenu_page( 'profile.php', 'Çıkış yap', 'Çıkış yap', 'read', wp_logout_url( admin_url() ) );
+    remove_submenu_page( 'users.php', 'profile.php' );
+    /* Alt menüye doğrudan güvenli WordPress çıkış adresi eklenir. */
+    global $submenu;
+    if ( isset( $submenu['profile.php'] ) ) {
+        $submenu['profile.php'][] = array( 'Çıkış yap', 'read', wp_logout_url( admin_url() ) );
+    }
 }, 9999 );
 
 add_action( 'admin_bar_menu', function ( $bar ) {
-    /* WordPress'in sağ üstteki profil açılır menüsü kaldırılır. */
-    $bar->remove_node( 'my-account' );
+    /* Profil yalnızca yönetim ekranında sağ üstten kaldırılır; sol menüde Hesap altında yer alır. */
+    if ( is_admin() ) { $bar->remove_node( 'my-account' ); }
 
     $items = rb33_horizontal_menu_items();
     if ( ! current_user_can( 'manage_options' ) || empty( $items ) ) { return; }
