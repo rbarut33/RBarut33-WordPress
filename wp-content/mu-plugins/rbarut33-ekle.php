@@ -157,7 +157,7 @@ function rb33_add_page() {
           <label for="rb33-add-q"><?php echo $is_theme ? 'Tema ara' : 'Eklenti ara'; ?></label>
           <input id="rb33-add-q" type="search" name="q" value="<?php echo esc_attr($query); ?>" placeholder="<?php echo $is_theme ? 'Tema adı veya özellik...' : 'Eklenti adı veya özellik...'; ?>">
         </div>
-        <?php if ($query !== '') : ?><div class="rb33-language-filter"><label for="rb33-add-language">Dil</label><select id="rb33-add-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div><?php endif; ?>
+        <?php if ($query !== '' && $platform === 'wordpress') : ?><div class="rb33-language-filter"><label for="rb33-add-language">Dil</label><select id="rb33-add-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div><?php endif; ?>
         <button class="button button-primary" type="submit">Ara</button>
         <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">Yükle</a>
       </form>
