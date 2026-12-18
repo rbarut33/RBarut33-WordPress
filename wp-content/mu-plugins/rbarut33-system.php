@@ -403,7 +403,7 @@ add_action('admin_head', 'rbarut33_admin_branding');
 function rbarut33_status_admin_bar($bar) {
     if (!is_object($bar) || !current_user_can('manage_options')) return;
     if (function_exists('rbarut33_maintenance_active') && rbarut33_maintenance_active()) {
-        $bar->add_node(array('id' => 'rb33-status-maintenance', 'title' => '<span class="rb33-status-icon" title="Bakım modu açık" aria-label="Bakım modu açık">🛠</span>', 'href' => admin_url('customize.php'), 'meta' => array('title' => 'Bakım modu açık')));
+        $bar->add_node(array('id' => 'rb33-status-maintenance', 'title' => '<span class="rb33-status-icon" title="Bakım modu açık" aria-label="Bakım modu açık">🛠</span>', 'href' => admin_url('options-general.php?page=rb33-maintenance'), 'meta' => array('title' => 'Bakım modu açık')));
     } elseif (get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres')) {
         $bar->add_node(array('id' => 'rb33-status-redirect', 'title' => '<span class="rb33-status-icon" title="Yönlendirme açık" aria-label="Yönlendirme açık">↪</span>', 'href' => admin_url('options-general.php?page=rb33-redirect'), 'meta' => array('title' => 'Yönlendirme açık')));
     }
