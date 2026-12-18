@@ -50,6 +50,10 @@ function rbarut33_redirect_admin_save() {
     }
     update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
     update_option('rb_yon_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_yon_mesaj'] ?? 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.')));
+    foreach (array('micup', 'facebook', 'x', 'email') as $key) {
+        $value = trim((string) wp_unslash($_POST['rb_yon_sosyal_' . $key] ?? ''));
+        update_option('rb_yon_sosyal_' . $key, $value === '' ? '' : esc_url_raw($value));
+    }
     set_transient('rb33_redirect_saved_' . get_current_user_id(), 1, MINUTE_IN_SECONDS);
     wp_safe_redirect(admin_url('options-general.php?page=rb33-redirect'));
     exit;
@@ -62,6 +66,17 @@ function rbarut33_redirect_admin_page() {
     $address = (string) get_option('rbmu_yon_adres', 'https://rbarut33.wordpress.com');
     $title = (string) get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
     $message = (string) get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
+    $social_defaults = array(
+        'micup' => 'https://micup.gg/invite/NZVBy1Vz',
+        'facebook' => 'https://www.facebook.com/RBarut33Web',
+        'x' => 'https://x.com/RBarut33',
+        'email' => 'mailto:rbarut33@gmail.com',
+    );
+    $social = array();
+    foreach ($social_defaults as $key => $default) {
+        $legacy = get_option('rb_bakim_sosyal_' . $key, $default);
+        $social[$key] = (string) get_option('rb_yon_sosyal_' . $key, $legacy);
+    }
     ?>
     <div class="wrap">
         <h1>Yönlendirme</h1>
@@ -75,6 +90,10 @@ function rbarut33_redirect_admin_page() {
                 <tr><th scope="row"><label for="rbmu_yon_adres">Yeni site adresi</label></th><td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com"></td></tr>
                 <tr><th scope="row"><label for="rb_yon_baslik">Ekran başlığı</label></th><td><input class="regular-text" type="text" id="rb_yon_baslik" name="rb_yon_baslik" value="<?php echo esc_attr($title); ?>"></td></tr>
                 <tr><th scope="row"><label for="rb_yon_mesaj">Bilgilendirme mesajı</label></th><td><textarea class="large-text" rows="3" id="rb_yon_mesaj" name="rb_yon_mesaj"><?php echo esc_textarea($message); ?></textarea></td></tr>
+                <tr><th scope="row"><label for="rb_yon_sosyal_micup">MicUp bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_yon_sosyal_micup" name="rb_yon_sosyal_micup" value="<?php echo esc_attr($social['micup']); ?>"></td></tr>
+                <tr><th scope="row"><label for="rb_yon_sosyal_facebook">Facebook bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_yon_sosyal_facebook" name="rb_yon_sosyal_facebook" value="<?php echo esc_attr($social['facebook']); ?>"></td></tr>
+                <tr><th scope="row"><label for="rb_yon_sosyal_x">X bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_yon_sosyal_x" name="rb_yon_sosyal_x" value="<?php echo esc_attr($social['x']); ?>"></td></tr>
+                <tr><th scope="row"><label for="rb_yon_sosyal_email">E-posta bağlantısı</label></th><td><input class="regular-text" type="text" id="rb_yon_sosyal_email" name="rb_yon_sosyal_email" value="<?php echo esc_attr($social['email']); ?>"><p class="description">E-posta için mailto:adres@ornek.com biçimini kullanabilirsiniz.</p></td></tr>
             </table>
             <?php submit_button('Yönlendirme ayarlarını kaydet', 'primary', 'rb33_save_redirect'); ?>
         </form>
