@@ -165,13 +165,13 @@ add_action('add_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode_adde
 
 /* Yönlendirme başka bir ekrandan veya Customizer'dan açılırsa da bakım kesin kapatılır. */
 function rbarut33_redirect_exclusive_mode($old_value, $new_value) {
-    if (rest_sanitize_boolean($new_value)) {
+    if (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($new_value) : rest_sanitize_boolean($new_value)) {
         update_option('rb_bakim_acik', false);
     }
 }
 add_action('update_option_rbmu_yon_acik', 'rbarut33_redirect_exclusive_mode', 10, 2);
 function rbarut33_redirect_exclusive_mode_added($option, $value) {
-    if (rest_sanitize_boolean($value)) {
+    if (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($value) : rest_sanitize_boolean($value)) {
         update_option('rb_bakim_acik', false);
     }
 }
