@@ -39,9 +39,8 @@ function rbmu_yazi_bas() {
     echo '<style>:root{--font:' . $f . ' !important}'
         . 'body,h1,h2,h3,h4,input,select,textarea,button,table,#adminmenu,#wpadminbar .ab-item,#wpadminbar .ab-label{font-family:' . $f . ' !important}</style>';
 }
-add_action( 'wp_head', 'rbmu_yazi_bas', 999 );
-add_action( 'admin_head', 'rbmu_yazi_bas', 999 );
-add_action( 'login_head', 'rbmu_yazi_bas', 999 );
+// Eski font seçimi korunur; tek yönetim ekranı yeni Font sayfasıdır.
+
 
 add_action( 'admin_init', function () {
     register_setting( 'rbmu_yazi', 'rbmu_yazi', array( 'sanitize_callback' => function ( $v ) {
@@ -65,25 +64,4 @@ function rbmu_yazi_liste() {
     return $secenek;
 }
 
-add_action( 'admin_menu', function () {
-    add_theme_page( 'Yazı Tipi', 'Yazı Tipi', 'manage_options', 'rbmu-yazi', function () {
-        $a     = rbmu_yazi_ayar();
-        $tr    = 0 === strpos( get_user_locale(), 'tr' );
-        $secili = '' === $a['ad'] ? '' : $a['kaynak'] . '|' . $a['ad']; ?>
-        <div class="wrap">
-            <h1><?php echo $tr ? 'Yazı Tipi' : 'Font'; ?></h1>
-            <form method="post" action="options.php" class="card">
-                <?php settings_fields( 'rbmu_yazi' ); ?>
-                <p><select name="rbmu_yazi[secim]">
-                    <option value="">Times New Roman</option>
-                    <?php $kaynaklar = rbmu_yazi_kaynaklar(); foreach ( rbmu_yazi_liste() as $s ) : $d = $s[0] . '|' . $s[1]; ?>
-                        <option value="<?php echo esc_attr( $d ); ?>" <?php selected( $secili, $d ); ?>><?php echo esc_html( $s[1] . ' (' . $kaynaklar[ $s[0] ] . ')' ); ?></option>
-                    <?php endforeach; ?>
-                </select></p>
-                <?php submit_button( $tr ? 'Kaydet' : 'Save' ); ?>
-                <p><?php echo $tr ? 'Örnek: Pijamalı hasta yağız şoföre çabucak güvendi. İIığ' : 'The quick brown fox jumps over the lazy dog.'; ?></p>
-            </form>
-        </div>
-        <?php
-    } );
-} );
+// Eski "Yazı Tipi" yönetim sayfası kaldırıldı. Tüm ayarlar Görünüm > Font altında toplanır.
