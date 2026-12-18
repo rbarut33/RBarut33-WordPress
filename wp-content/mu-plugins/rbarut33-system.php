@@ -13,6 +13,7 @@ if (is_file($rb33_legacy_redirect)) {
     @rmdir(dirname($rb33_legacy_redirect));
 }
 require_once __DIR__ . '/rbarut33-system/maintenance.php';
+require_once __DIR__ . '/rbarut33-system/fonts.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
 
@@ -685,3 +686,6 @@ add_filter('rest_post_dispatch', function($response, $server, $request) {
     }
     return $response;
 }, 10, 3);
+
+/* Eklentiler, Görünüm altında tek bir yönetim alanında yer alır. */
+add_action('admin_menu', function () { if (!current_user_can('activate_plugins')) return; remove_menu_page('plugins.php'); add_submenu_page('themes.php', 'Eklentiler', 'Eklentiler', 'activate_plugins', 'plugins.php'); }, 999);
