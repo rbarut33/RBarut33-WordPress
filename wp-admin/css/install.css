@@ -417,3 +417,12 @@ html{background:#FAF3E0}
 #logo{width:240px;height:91px;margin:-137px auto 25px;background-image:url(../../wp-content/themes/rbarut33/assets/img/logo.png);background-size:contain}
 .wp-core-ui .button,.wp-core-ui .button-primary{background:#800020;border-color:#800020;color:#fff}
 .wp-core-ui .button:hover,.wp-core-ui .button-primary:hover{background:#006400;border-color:#006400;color:#fff}
+
+/* RBarut33 WordPress ilk kurulum: bakım sayfasıyla aynı altın zemin ve defter kâğıdı. */
+html{background-color:#f2d4a7!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30'%3E%3Crect width='8' height='28' fill='%23d9b78c'/%3E%3Crect y='28' width='8' height='2' fill='%23caa97b'/%3E%3C/svg%3E")!important;margin:0!important;min-height:100%!important}
+body{box-sizing:border-box!important;background-color:#faf3e0!important;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px)!important;border:2px solid #c9a45c!important;border-top:9px solid #800020!important;color:#3e2723!important;font-family:"Times New Roman",Times,serif!important;text-align:left!important}
+h1,h2{color:#800020!important;border-color:rgba(128,0,32,.28)!important;font-family:"Times New Roman",Times,serif!important}
+.form-table th,.form-table td{text-align:left!important;vertical-align:middle!important}
+.form-table input,.form-table textarea,.form-table select{max-width:100%!important;box-sizing:border-box!important;border:1px solid #c9a45c!important;background:#fffdf6!important}
+.wp-core-ui .button,.wp-core-ui .button-primary{background:#800020!important;border-color:#800020!important;color:#fff!important;border-radius:0!important;font-family:"Times New Roman",Times,serif!important}
+.wp-core-ui .button:hover,.wp-core-ui .button-primary:hover{background:#006400!important;border-color:#006400!important;color:#fff!important}
