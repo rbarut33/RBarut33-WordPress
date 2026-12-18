@@ -16,7 +16,7 @@ require_once __DIR__ . '/rbarut33-system/maintenance.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
 
-/* Yönlendirme ayarları: Ayarlar > Yönlendirme altında doğrudan yönetilir. */
+/* Yönlendirme ayarları: mevcut RBarut33 geçiş tasarımıyla birlikte yönetilir. */
 function rbarut33_redirect_admin_save() {
     if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_save_redirect'])) return;
     check_admin_referer('rb33_save_redirect_action');
@@ -26,12 +26,11 @@ function rbarut33_redirect_admin_save() {
         add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
         return;
     }
-    if ($enabled === '1') {
-        // Yönlendirme açılırsa bakım modu kapanır; aynı anda yalnızca biri etkin kalır.
-        update_option('rb_bakim_acik', false);
-    }
+    if ($enabled === '1') update_option('rb_bakim_acik', false);
     update_option('rbmu_yon_adres', $address);
     update_option('rbmu_yon_acik', $enabled);
+    update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
+    update_option('rb_yon_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_yon_mesaj'] ?? 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.')));
     add_settings_error('rb33_redirect', 'rb33_redirect_saved', 'Yönlendirme ayarları kaydedildi.', 'updated');
 }
 add_action('admin_init', 'rbarut33_redirect_admin_save');
@@ -39,27 +38,26 @@ add_action('admin_init', 'rbarut33_redirect_admin_save');
 function rbarut33_redirect_admin_page() {
     if (!current_user_can('manage_options')) return;
     $enabled = (bool) get_option('rbmu_yon_acik');
-    $address = (string) get_option('rbmu_yon_adres');
+    $address = (string) get_option('rbmu_yon_adres', 'https://rbarut33.wordpress.com');
+    $title = (string) get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
+    $message = (string) get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
     ?>
     <div class="wrap">
         <h1>Yönlendirme</h1>
-        <p>Eski sitenize gelen ziyaretçileri, aynı sayfa yolu korunarak belirlediğiniz yeni kök adrese yönlendirir. WordPress yöneticileri ve editörleri yönlendirilmez.</p>
+        <p>Ziyaretçilere mevcut RBarut33 otomatik yönlendirme tasarımı gösterilir. Geri sayım tamamlandığında yeni adrese geçilir; ziyaretçi isterse bağlantıya kendisi de dokunabilir.</p>
         <?php settings_errors('rb33_redirect'); ?>
         <form method="post">
             <?php wp_nonce_field('rb33_save_redirect_action'); ?>
             <table class="form-table" role="presentation">
-                <tr>
-                    <th scope="row">Yönlendirme durumu</th>
-                    <td><label><input type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>> Yönlendirmeyi etkinleştir</label></td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="rbmu_yon_adres">Yeni kök adres</label></th>
-                    <td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com"><p class="description">Örnek: https://yenisite.com</p></td>
-                </tr>
+                <tr><th scope="row">Yönlendirme durumu</th><td><label><input type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>> Yönlendirmeyi etkinleştir</label></td></tr>
+                <tr><th scope="row"><label for="rbmu_yon_adres">Yeni site adresi</label></th><td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com" required></td></tr>
+                <tr><th scope="row"><label for="rb_yon_baslik">Ekran başlığı</label></th><td><input class="regular-text" type="text" id="rb_yon_baslik" name="rb_yon_baslik" value="<?php echo esc_attr($title); ?>"></td></tr>
+                <tr><th scope="row"><label for="rb_yon_mesaj">Bilgilendirme mesajı</label></th><td><textarea class="large-text" rows="3" id="rb_yon_mesaj" name="rb_yon_mesaj"><?php echo esc_textarea($message); ?></textarea></td></tr>
             </table>
             <?php submit_button('Yönlendirme ayarlarını kaydet', 'primary', 'rb33_save_redirect'); ?>
         </form>
         <p><strong>Mevcut durum:</strong> <?php echo $enabled && $address ? 'Yönlendirme açık' : 'Yönlendirme kapalı'; ?></p>
+        <p><a class="button" href="<?php echo esc_url(add_query_arg('rbtest', 'yonlendirme', home_url('/'))); ?>" target="_blank" rel="noopener">Yönlendirme tasarımını önizle</a></p>
     </div>
     <?php
 }
@@ -67,17 +65,7 @@ add_action('admin_menu', function () {
     add_options_page('Yönlendirme', 'Yönlendirme', 'manage_options', 'rb33-redirect', 'rbarut33_redirect_admin_page');
 }, 25);
 
-add_action('template_redirect', function () {
-    if (!get_option('rbmu_yon_acik') || current_user_can('manage_options') || is_customize_preview()) return;
-    $hedef = untrailingslashit((string) get_option('rbmu_yon_adres'));
-    $host = wp_parse_url($hedef, PHP_URL_HOST);
-    if (!$host || 0 === strcasecmp($host, (string) wp_parse_url(home_url(), PHP_URL_HOST))) return;
-    $istek = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
-    $taban = untrailingslashit((string) wp_parse_url(home_url(), PHP_URL_PATH));
-    if ('' !== $taban && 0 === strpos($istek, $taban . '/')) $istek = substr($istek, strlen($taban));
-    wp_redirect(esc_url_raw(add_query_arg('kaynak', 'yonlendirme', $hedef . $istek)), 302);
-    exit;
-}, 0);
+require_once __DIR__ . '/rbarut33-system/redirect-page.php';
 
 function rbarut33_theme_switch_notice() {
     set_transient('rbarut33_theme_switch_notice', 1, HOUR_IN_SECONDS);
@@ -89,7 +77,7 @@ function rbarut33_show_theme_switch_notice() {
         return;
     }
     delete_transient('rbarut33_theme_switch_notice');
-    echo '<div class="notice notice-warning is-dismissible"><p><strong>RBarut33 bakım modu açık.</strong> Tema etkinleştirildi; ziyaretçilere bakım sayfası gösterilmeye devam ediyor. Hazır olduğunuzda <a href="customize.php?autofocus[section]=rbarut33_bakim">Bakım ayarlarından</a> kapatabilirsiniz.</p></div>';
+    echo '<div class="notice notice-warning is-dismissible"><p><strong>RBarut33 bakım modu açık.</strong> Tema etkinleştirildi; ziyaretçilere bakım sayfası gösterilmeye devam ediyor. Hazır olduğunuzda <a href="options-general.php?page=rb33-maintenance">Bakım ayarlarından</a> kapatabilirsiniz.</p></div>';
 }
 add_action('admin_notices', 'rbarut33_show_theme_switch_notice');
 
