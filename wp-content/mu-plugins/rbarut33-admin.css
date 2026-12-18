@@ -561,3 +561,11 @@ html.wp-toolbar{padding-top:46px!important}
  #rb33-add-modal .rb33-add-modal-panel{width:100vw;height:100dvh;max-height:100dvh;border-left:0;border-right:0;border-bottom:0}
  #rb33-add-modal .rb33-add-modal-panel>header{padding:9px 12px}
 }
+
+#wpadminbar .rb33-view-site>.ab-item,
+#wpadminbar .rb33-view-site>.ab-item .ab-icon,
+#wpadminbar .rb33-view-site>.ab-item .ab-label,
+#wpadminbar .rb33-view-site>.ab-item .ab-icon:before{color:#fff!important}
+#wpadminbar .rb33-view-site>.ab-item{background:#5c0017!important;font-weight:700!important}
+#wpadminbar .rb33-view-site>.ab-item:hover,
+#wpadminbar .rb33-view-site>.ab-item:focus{background:#006400!important;color:#fff!important}
