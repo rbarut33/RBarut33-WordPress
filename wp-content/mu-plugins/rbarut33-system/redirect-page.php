@@ -10,7 +10,7 @@ function rbarut33_redirect_page() {
     $redirect_enabled = function_exists('rbarut33_feature_enabled')
         ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))
         : in_array(strtolower(trim((string) get_option('rbmu_yon_acik', false))), array('1', 'true', 'yes', 'on'), true);
-    if ((!$redirect_enabled && !$preview) || is_admin() || is_customize_preview()) return;
+    if ((!$redirect_enabled && !$preview) || is_admin() || (current_user_can('edit_posts') && !$preview) || is_customize_preview()) return;
     if ((function_exists('wp_doing_ajax') && wp_doing_ajax()) || (function_exists('wp_doing_cron') && wp_doing_cron()) || (defined('REST_REQUEST') && REST_REQUEST)) return;
     if (is_feed() || is_trackback()) return;
 
