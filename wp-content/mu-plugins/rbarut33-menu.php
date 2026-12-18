@@ -26,7 +26,7 @@ add_action( 'admin_print_footer_scripts', function () { ?>
     var a = e.target.closest('a.menu-top');
     if (!a) return;
     var li = a.parentNode, sub = li.querySelector(':scope > .wp-submenu');
-    if (!sub) return;
+    if (!sub || sub.querySelectorAll('li').length <= 1) return;
     e.preventDefault(); e.stopPropagation();
     var acik = li.classList.contains('rb-acik');
     kapat();
