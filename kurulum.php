@@ -70,7 +70,7 @@ function rb33_setup_page($title, $message, $error = false)
         <a class="logo-link" href="/" aria-label="Ana sayfaya git"><img class="logo" src="<?php echo htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8'); ?>" alt="RBarut33 logosu"></a>
         <div class="line"></div>
         <h1><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
-        <?php if ($error): ?><div class="error"><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></div><?php else: ?><p><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></p><?php endif; ?><?php if (!$error && $title === 'Güncelleme tamamlandı'): ?><p><a class="button" href="/wp-admin/">WordPress başlangıcına dön</a><a class="button" href="/wp-admin/themes.php">Tema yönetimine dön</a><a class="button" href="/">Site ana sayfasına dön</a></p><p><small>Gerekli bir veritabanı işlemi varsa WordPress yönetim ekranı sizi otomatik olarak ilgili adıma yönlendirir.</small></p><?php endif; ?>
+        <?php if ($error): ?><div class="error"><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></div><?php else: ?><p><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></p><?php endif; ?><?php if (!$error && $title === 'Güncelleme tamamlandı'): ?><script>window.location.replace('/wp-admin/');</script><p>WordPress başlangıç bölümü açılıyor...</p><?php endif; ?>
         <small>RBarut33 WordPress kurulum sistemi</small>
     </main></body></html>
     <?php
@@ -177,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
             .option small{display:block;margin:8px 0 0 32px;line-height:1.5;color:#6d5b52}.option input[type=password]{padding:11px;border:1px solid var(--bordo);border-radius:0;margin:10px 0;max-width:100%}
             .button-wrap{text-align:center}.button{background:var(--bordo);color:#fff;border:0;border-radius:0;padding:14px 34px;font:700 17px Georgia,serif;cursor:pointer}.button:hover{background:var(--yesil)}
             .note{text-align:center;color:#6d5b52;font-size:13px;line-height:1.5;margin-top:22px}
-            #rb33-live-progress{width:100%;max-width:100%;min-height:120px;box-sizing:border-box;margin:24px 0 8px;padding:0;text-align:center}#rb33-live-progress[hidden]{display:none}
+            #rb33-live-progress{width:100%;max-width:100%;min-height:120px;box-sizing:border-box;margin:24px 0 8px;padding:0;text-align:center;display:none}#rb33-live-progress:not([hidden]){display:block}#rb33-live-progress[hidden]{display:none!important}
             #rb33-live-progress .track{display:block;width:100%;height:22px;box-sizing:border-box;border:2px solid var(--bordo);background:#fff8e9;margin:24px 0 12px;overflow:hidden}
             #rb33-live-progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--bordo),#a64b22);transition:width .25s ease}
             #rb33-live-progress .percent{font-size:30px;font-weight:bold;color:var(--bordo)}
@@ -213,10 +213,6 @@ echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="vie
 window.rb33Update=function(p,t){
  var bar=document.getElementById("rb33-bar"),percent=document.getElementById("rb33-percent"),track=document.getElementById("rb33-track"),status=document.getElementById("rb33-status");
  if(bar)bar.style.width=p+"%";if(percent)percent.textContent=p+"%";if(track)track.setAttribute("aria-valuenow",p);if(status)status.textContent=t;
- if(p>=100){
-  var actions=document.getElementById("rb33-completion-actions");
-  if(!actions){actions=document.createElement("div");actions.id="rb33-completion-actions";var admin=document.createElement("a");admin.className="button";admin.href="/wp-admin/";admin.textContent="WordPress arayüzüne dön";var home=document.createElement("a");home.className="button";home.href="/";home.textContent="Site ana sayfasına dön";actions.appendChild(admin);actions.appendChild(home);document.querySelector(".panel").appendChild(actions);}
- }
  if(parent!==window && parent.rb33Update)parent.rb33Update(p,t);
 };
 window.rb33ShowError=function(t,m){window.rb33Update(0,t+": "+m);};
@@ -351,8 +347,8 @@ if (!$rb33_existing_install) @file_put_contents(__DIR__ . '/index.php', $bootstr
 rb33_remove_tree($tmpDir);
 rb33_progress(100, 'Yükleme tamamlandı.');
 if ($rb33_existing_install) {
-    echo '<script>window.rb33Update(100,"Güncelleme tamamlandı. WordPress ve seçtiğiniz dosyalar başarıyla yüklendi.");</script>';
+    echo '<script>window.rb33Update(100,"Güncelleme tamamlandı. WordPress başlangıç bölümü açılıyor...");setTimeout(function(){window.location.replace("/wp-admin/")},900);</script>';
 } else {
-    echo '<script>window.rb33Update(100,"WordPress kurulum sihirbazına yönlendiriliyorsunuz...");setTimeout(function(){window.location.href="/wp-admin/install.php"},900);</script>';
+    echo '<script>window.rb33Update(100,"Dosyalar yüklendi. WordPress kurulum sihirbazı açılıyor...");setTimeout(function(){window.location.replace("/wp-admin/install.php")},900);</script>';
 }
 exit;
