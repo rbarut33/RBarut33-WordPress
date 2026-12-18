@@ -199,14 +199,14 @@ function rbarut33_mcp_connection_page() {
     $bearer = 'Bearer ' . $token;
     $generic = wp_json_encode(array('mcpServers' => array('RBarut33' => array('url' => $endpoint, 'headers' => array('Authorization' => $bearer)))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $gemini = wp_json_encode(array('mcpServers' => array('RBarut33' => array('httpUrl' => $endpoint, 'headers' => array('Authorization' => $bearer)))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $claude = "Sunucu URL\n" . $endpoint . "\n\nAuthorization header\n" . $bearer;
-    $openai = 'MCP server URL: ' . $endpoint . "\nAuthentication: Bearer token\nToken: " . $token;
-    ?><div class="wrap"><h1>RBarut33 MCP Bağlantısı</h1><p>Bağlan düğmesi ilgili platformun bağlantı ekranını veya resmi kurulum rehberini yeni sekmede açar ve bu kartın bağlantı bilgilerini panoya kopyalar. Bu sürümde bağlantı Bearer anahtarıyla elle tamamlanır; OAuth ile tek onaylı yetkilendirme henüz etkin değildir.</p><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0"><h2>Bağlantı durumu</h2><p><strong>Sunucu adresi:</strong> <code><?php echo esc_html($endpoint); ?></code></p><p><strong>Durum:</strong> <?php echo !empty($settings['mcp_enabled']) && $token !== '' ? '<span style="color:#006400;font-weight:700">Sunucu açık, erişim anahtarı tanımlı</span>' : '<span style="color:#800020;font-weight:700">Hazır değil — sistem ayarlarından MCP’yi etkinleştirin</span>'; ?></p><p>Bu ekran yalnızca yönetici tarafından görüntülenir. Erişim anahtarını herkese açık alanlarda paylaşmayın.</p></section><?php
-    rbarut33_mcp_connection_card('Claude', 'Claude Connectors sayfasını açar ve sunucu URL / Bearer yapılandırmasını kopyalar. Açılan sayfada özel Web connector ekleyip bilgileri yapıştırın.', $claude, 'Claude ile bağlan', 'https://claude.ai/settings/connectors');
-    rbarut33_mcp_connection_card('ChatGPT / OpenAI', 'OpenAI’nin özel MCP sunucusu bağlantı rehberini açar ve sunucu bağlantı bilgilerini kopyalar. ChatGPT içindeki özel MCP sunucusu oluşturma ekranında sunucu adresini ve Bearer kimlik doğrulamasını tanımlayın.', $openai, 'ChatGPT ile bağlan', 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt');
-    rbarut33_mcp_connection_card('Gemini CLI', 'Bu platformda bağlantı bir web formu yerine yerel settings.json dosyasından yapılır. Hazır MCP yapılandırmasını kopyalayın ve dosyaya ekleyin.', $gemini);
+    $claude = "MCP Server URL\n" . $endpoint;
+    $openai = "MCP Server URL: " . $endpoint . "\nAuthentication: OAuth 2.1 (automatic discovery)";
+    ?><div class="wrap"><h1>RBarut33 MCP Bağlantısı</h1><p>Bağlan düğmesi platformun bağlantı ekranını açar ve MCP sunucu adresini kopyalar. OAuth 2.1 ve PKCE destekleyen istemciler, sunucunun yetkilendirme bilgilerini otomatik keşfeder; WordPress hesabında izin onayı istenir.</p><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0"><h2>Bağlantı durumu</h2><p><strong>Sunucu adresi:</strong> <code><?php echo esc_html($endpoint); ?></code></p><p><strong>Durum:</strong> <?php echo !empty($settings['mcp_enabled']) && $token !== '' ? '<span style="color:#006400;font-weight:700">Sunucu açık, erişim anahtarı tanımlı</span>' : '<span style="color:#800020;font-weight:700">Hazır değil — sistem ayarlarından MCP’yi etkinleştirin</span>'; ?></p><p>Bu ekran yalnızca yönetici tarafından görüntülenir. Erişim anahtarını herkese açık alanlarda paylaşmayın.</p></section><?php
+    rbarut33_mcp_connection_card('Claude', 'Claude bağlantı sayfasını açar ve MCP sunucu adresini kopyalar. OAuth destekli özel connector ekleme akışında sunucu adresini girin.', $claude, 'Claude ile bağlan', 'https://claude.ai/settings/connectors');
+    rbarut33_mcp_connection_card('ChatGPT / OpenAI', 'OpenAI’nin özel MCP sunucusu bağlantı rehberini açar ve MCP adresini kopyalar. ChatGPT özel MCP bağlantısında sunucu adresini girip OAuth yönlendirmesini tamamlayın.', $openai, 'ChatGPT ile bağlan', 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt');
+    rbarut33_mcp_connection_card('Gemini CLI', 'Gemini CLI kurulumu yerel settings.json dosyasından yapılır; bu istemcide OAuth keşfi desteklenmiyorsa eski Bearer anahtarlı yapılandırmayı kullanın.', $gemini);
     rbarut33_mcp_connection_card('Diğer MCP istemcileri', 'Genel MCP yapılandırmasını destekleyen istemciler için sunucu adresi ve Bearer kimlik doğrulaması.', $generic);
-    ?><p class="description">Harici platformlar güvenlik nedeniyle başka bir sitenin kendi formlarını uzaktan doldurmasına izin vermeyebilir. Bu düğmeler resmi bağlantı ekranını açar ve bilgileri panoya hazırlar; son ekleme ve izin onayı platformun kendi ekranında yapılır. Şu anki sunucu Bearer token kullanır; standart OAuth yetkilendirme akışı ayrıca tamamlanmalıdır.</p><script>(function(){function copy(button){var card=button.closest('.rbarut33-mcp-connect-form');var area=card.querySelector('.rbarut33-mcp-copy');var note=card.querySelector('.rbarut33-mcp-copied');var done=function(){note.textContent='Bağlantı bilgileri kopyalandı';setTimeout(function(){note.textContent=''},2200)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(area.value).then(done).catch(function(){area.select();document.execCommand('copy');done()})}else{area.select();document.execCommand('copy');done()}}document.querySelectorAll('.rbarut33-mcp-copy-button').forEach(function(button){button.addEventListener('click',function(){var url=button.getAttribute('data-connect-url');if(url){var opened=window.open(url,'_blank','noopener');if(!opened) window.location.href=url;}copy(button)})})})();</script></div><?php
+    ?><p class="description">OAuth uyumlu istemciler otomatik istemci kaydı, PKCE doğrulaması ve WordPress yönetici onayı üzerinden erişim belirteci alır. Eski Bearer anahtarı yalnızca geriye dönük uyumluluk için korunur. Platformun kendi arayüzündeki son ekleme adımı platforma göre değişebilir.</p><script>(function(){function copy(button){var card=button.closest('.rbarut33-mcp-connect-form');var area=card.querySelector('.rbarut33-mcp-copy');var note=card.querySelector('.rbarut33-mcp-copied');var done=function(){note.textContent='Bağlantı bilgileri kopyalandı';setTimeout(function(){note.textContent=''},2200)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(area.value).then(done).catch(function(){area.select();document.execCommand('copy');done()})}else{area.select();document.execCommand('copy');done()}}document.querySelectorAll('.rbarut33-mcp-copy-button').forEach(function(button){button.addEventListener('click',function(){var url=button.getAttribute('data-connect-url');if(url){var opened=window.open(url,'_blank','noopener');if(!opened) window.location.href=url;}copy(button)})})})();</script></div><?php
 }
 add_action('admin_menu', function () {
     add_submenu_page('options-general.php', 'RBarut33 MCP Bağlantısı', 'MCP Bağlantısı', 'manage_options', 'rbarut33-mcp-connection', 'rbarut33_mcp_connection_page');
@@ -508,12 +508,19 @@ function rbarut33_oauth_authorize(WP_REST_Request $request) {
     echo $html;
     exit;
 }
+function rbarut33_oauth_issue_tokens($data) {
+    $access = wp_generate_password(64,false,false);
+    $refresh = wp_generate_password(72,false,false);
+    $record = array('client_id'=>$data['client_id'],'user_id'=>$data['user_id'],'scopes'=>$data['scopes'],'resource'=>$data['resource']);
+    set_transient('rb33_oauth_access_' . hash('sha256',$access),$record,3600);
+    set_transient('rb33_oauth_refresh_' . hash('sha256',$refresh),$record,30 * DAY_IN_SECONDS);
+    return new WP_REST_Response(array('access_token'=>$access,'token_type'=>'Bearer','expires_in'=>3600,'refresh_token'=>$refresh,'refresh_token_expires_in'=>30 * DAY_IN_SECONDS,'scope'=>implode(' ',$data['scopes'])),200,array('Cache-Control'=>'no-store','Pragma'=>'no-cache'));
+}
 function rbarut33_oauth_token(WP_REST_Request $request) {
     $p = $request->get_body_params();
     if (!$p) $p = $request->get_json_params();
     if (!is_array($p)) $p = array();
     $grant = (string)($p['grant_type'] ?? '');
-    if ($grant === 'refresh_token') return new WP_REST_Response(array('error'=>'invalid_grant','error_description'=>'Bu sürümde yenileme belirteci etkin değil; istemci yeniden yetkilendirme başlatmalıdır.'),400);
     if ($grant === 'authorization_code') {
         $code = (string)($p['code'] ?? '');
         $key = 'rb33_oauth_code_' . hash('sha256',$code);
@@ -523,9 +530,15 @@ function rbarut33_oauth_token(WP_REST_Request $request) {
         if (!preg_match('/^[A-Za-z0-9._~-]{43,128}$/',$verifier) || !hash_equals((string)$data['challenge'],rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'='))) return new WP_REST_Response(array('error'=>'invalid_grant','error_description'=>'PKCE doğrulaması başarısız.'),400);
         if (!hash_equals(rbarut33_oauth_resource(),(string)($p['resource'] ?? ''))) return new WP_REST_Response(array('error'=>'invalid_target'),400);
         delete_transient($key);
-        $access = wp_generate_password(64,false,false);
-        set_transient('rb33_oauth_access_' . hash('sha256',$access),array('client_id'=>$data['client_id'],'user_id'=>$data['user_id'],'scopes'=>$data['scopes'],'resource'=>$data['resource']),3600);
-        return new WP_REST_Response(array('access_token'=>$access,'token_type'=>'Bearer','expires_in'=>3600,'scope'=>implode(' ',$data['scopes'])),200,array('Cache-Control'=>'no-store','Pragma'=>'no-cache'));
+        return rbarut33_oauth_issue_tokens($data);
+    }
+    if ($grant === 'refresh_token') {
+        $refresh = (string)($p['refresh_token'] ?? '');
+        $key = 'rb33_oauth_refresh_' . hash('sha256',$refresh);
+        $data = get_transient($key);
+        if (!$data || !hash_equals((string)$data['client_id'],(string)($p['client_id'] ?? '')) || !hash_equals(rbarut33_oauth_resource(),(string)$data['resource'])) return new WP_REST_Response(array('error'=>'invalid_grant'),400);
+        delete_transient($key);
+        return rbarut33_oauth_issue_tokens($data);
     }
     return new WP_REST_Response(array('error'=>'unsupported_grant_type'),400);
 }
