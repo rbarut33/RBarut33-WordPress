@@ -58,6 +58,7 @@ function rbarut33_redirect_admin_page() {
         <h1>Yönlendirme</h1>
         <p>Ziyaretçilere mevcut RBarut33 otomatik yönlendirme tasarımı gösterilir. Geri sayım tamamlandığında yeni adrese geçilir; ziyaretçi isterse bağlantıya kendisi de dokunabilir.</p>
         <?php settings_errors('rb33_redirect'); ?>
+        <?php if (isset($_GET['rb33_redirect_saved']) && $_GET['rb33_redirect_saved'] === '1') : ?><div class="notice notice-success is-dismissible"><p>Yönlendirme ayarları kaydedildi.</p></div><?php endif; ?>
         <form method="post">
             <?php wp_nonce_field('rb33_save_redirect_action'); ?>
             <table class="form-table" role="presentation">
