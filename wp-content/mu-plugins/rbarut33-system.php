@@ -208,9 +208,7 @@ function rbarut33_mcp_connection_page() {
     rbarut33_mcp_connection_card('OAuth destekli diğer MCP istemcileri', 'OAuth keşfini destekleyen istemciler için yalnızca sunucu adresini içeren hazır yapılandırma. Bağlantı sırasında WordPress izin ekranı açılır.', $generic);
     ?><p class="description">OAuth uyumlu istemciler otomatik istemci kaydı, PKCE doğrulaması ve WordPress yönetici onayı üzerinden erişim belirteci alır. Eski Bearer anahtarı yalnızca geriye dönük uyumluluk için korunur. Platformun kendi arayüzündeki son ekleme adımı platforma göre değişebilir.</p><script>(function(){function copy(button){var card=button.closest('.rbarut33-mcp-connect-form');var area=card.querySelector('.rbarut33-mcp-copy');var note=card.querySelector('.rbarut33-mcp-copied');var done=function(){note.textContent='Bağlantı bilgileri kopyalandı';setTimeout(function(){note.textContent=''},2200)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(area.value).then(done).catch(function(){area.select();document.execCommand('copy');done()})}else{area.select();document.execCommand('copy');done()}}document.querySelectorAll('.rbarut33-mcp-copy-button').forEach(function(button){button.addEventListener('click',function(){copy(button)})})})();</script></div><?php
 }
-add_action('admin_menu', function () {
-    add_submenu_page('options-general.php', 'RBarut33 MCP Bağlantısı', 'MCP Bağlantısı', 'manage_options', 'rbarut33-mcp-connection', 'rbarut33_mcp_connection_page');
-});
+// Eski ayrı MCP bağlantı menüsü kaldırıldı; tek ekran RBarut33 Sistem ayarları içindedir.
 
 
 function rbarut33_mcp_connection_section() {
@@ -289,7 +287,6 @@ function rbarut33_mcp_toggle_handler() {
     exit;
 }
 add_action('admin_post_rb33_toggle_mcp','rbarut33_mcp_toggle_handler');
-add_action('admin_menu', function () { remove_submenu_page('options-general.php','rbarut33-mcp-connection'); }, 999);
 
 function rbarut33_setup_password_reset() {
     if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_reset_setup_password'])) return;
