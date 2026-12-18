@@ -40,7 +40,7 @@ function rbarut33_oauth_register(WP_REST_Request $request) {
     $client_id = 'rb33_' . wp_generate_password(40, false, false);
     $client = array(
         'client_id'=>$client_id, 'client_name'=>sanitize_text_field($data['client_name']),
-        'redirect_uris'=>$redirects, 'grant_types'=>array('authorization_code','refresh_token'),
+        'redirect_uris'=>$redirects, 'grant_types'=>array('authorization_code'),
         'response_types'=>array('code'), 'token_endpoint_auth_method'=>'none',
         'scope'=>implode(' ', array_keys(rbarut33_mcp_permission_catalog()))
     );
@@ -61,7 +61,8 @@ function rbarut33_oauth_authorize(WP_REST_Request $request) {
         return rbarut33_oauth_json(array('error'=>'invalid_request','error_description'=>'OAuth istemcisi, yönlendirme adresi, PKCE veya resource bilgisi geçersiz.'), 400);
     }
     $allowed = array_keys(rbarut33_mcp_permission_catalog());
-    $scope = array_values(array_intersect($allowed, array_filter($scope)));
+    $enabled_scopes = rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']);
+    $scope = array_values(array_intersect($allowed, $enabled_scopes, array_filter($scope)));
     if (!$scope) $scope = array('site.read','content.read');
     if (!is_user_logged_in()) {
         $current = add_query_arg($p, rbarut33_oauth_auth_url());
@@ -73,14 +74,14 @@ function rbarut33_oauth_authorize(WP_REST_Request $request) {
         $posted_nonce = sanitize_text_field($request->get_param('_wpnonce') ?? '');
         if (!wp_verify_nonce($posted_nonce, 'rb33_oauth_consent_' . $client_id)) return rbarut33_oauth_json(array('error'=>'invalid_request','error_description'=>'Onay anahtarı geçersiz.'),403);
         if ($request->get_param('decision') !== 'approve') {
-            wp_safe_redirect(add_query_arg(array('error'=>'access_denied','state'=>$state),$redirect_uri)); exit;
+            wp_redirect(add_query_arg(array('error'=>'access_denied','state'=>$state),$redirect_uri), 302, 'RBarut33 MCP OAuth'); exit;
         }
         $code = wp_generate_password(48, false, false);
         set_transient('rb33_mcp_code_' . hash('sha256',$code), array(
             'client_id'=>$client_id, 'redirect_uri'=>$redirect_uri, 'challenge'=>$challenge,
             'scopes'=>$scope, 'resource'=>$resource, 'user_id'=>get_current_user_id(), 'expires'=>time()+300
         ), 5 * MINUTE_IN_SECONDS);
-        wp_safe_redirect(add_query_arg(array('code'=>$code,'state'=>$state),$redirect_uri)); exit;
+        wp_redirect(add_query_arg(array('code'=>$code,'state'=>$state),$redirect_uri), 302, 'RBarut33 MCP OAuth'); exit;
     }
     $labels = rbarut33_mcp_permission_catalog();
     $list = '';
