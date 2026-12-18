@@ -161,7 +161,7 @@ add_action('admin_footer', function () {
 add_filter('plugin_action_links', function($actions, $plugin_file) {
     if (!current_user_can('delete_plugins') || is_plugin_active($plugin_file)) return $actions;
     $url = wp_nonce_url(self_admin_url('plugins.php?action=delete&plugin=' . urlencode($plugin_file)), 'delete-plugin_' . $plugin_file);
-    $actions['delete'] = '<a href="' . esc_url($url) . '" class="delete" aria-label="' . esc_attr__('Delete') . '">' . esc_html__('Delete') . '</a>';
+    $actions['delete'] = '<a href="' . esc_url($url) . '" class="delete" aria-label="' . 'Sil' . '">' . 'Sil' . '</a>';
     return $actions;
 }, 20, 2);
 
