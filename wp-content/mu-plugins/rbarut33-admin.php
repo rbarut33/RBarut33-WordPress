@@ -17,14 +17,15 @@ if ( ! defined( 'WP_DEFAULT_THEME' ) && is_dir( WP_CONTENT_DIR . '/themes/rbarut
 function rbmu_theme_locked() {
     return ! ( defined( 'RB_THEME_UNLOCK' ) && RB_THEME_UNLOCK ) && is_dir( WP_CONTENT_DIR . '/themes/rbarut33' );
 }
-function rbmu_runtime_theme_slug() {
-    if ( is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) return 'rbarut33';
+function rbmu_runtime_theme_slug( $stored = '' ) {
+    $stored = is_string( $stored ) ? sanitize_key( $stored ) : '';
+    if ( $stored !== '' && is_dir( WP_CONTENT_DIR . '/themes/' . $stored ) ) return $stored;
     if ( is_dir( WP_CONTENT_DIR . '/themes/rbarut33-system-fallback' ) ) return 'rbarut33-system-fallback';
-    return '';
+    return $stored;
 }
-/* Etkin tema her zaman RBarut33'tür; güncelleme, içe aktarma ya da yanlış tıklama temayı değiştiremez. */
-add_filter( 'pre_option_template', function ( $v ) { $runtime = rbmu_runtime_theme_slug(); return $runtime ? $runtime : $v; } );
-add_filter( 'pre_option_stylesheet', function ( $v ) { $runtime = rbmu_runtime_theme_slug(); return $runtime ? $runtime : $v; } );
+/* Normal tema seçimi serbesttir. Yalnızca seçili tema dosyaları yoksa sistem yedek teması devreye girer. */
+add_filter( 'pre_option_template', function ( $v ) { return rbmu_runtime_theme_slug( $v ); } );
+add_filter( 'pre_option_stylesheet', function ( $v ) { return rbmu_runtime_theme_slug( $v ); } );
 /* Tema, WordPress.org'daki başka bir temayla karışıp "güncellenmesin" */
 add_filter( 'http_request_args', function ( $r, $url ) {
     if ( is_string( $url ) && 0 === strpos( $url, 'https://api.wordpress.org/themes/update-check/' ) && isset( $r['body']['themes'] ) ) {
@@ -87,7 +88,7 @@ add_action( 'admin_bar_menu', function ( $bar ) {
             'meta' => array( 'class' => 'rb33-admin-dashboard', 'title' => 'Admin paneline geç' ),
         ) );
     }
-}, 1 );
+}, 999 );
 add_action( 'admin_menu', function () {
     remove_submenu_page( 'themes.php', 'rb33-theme-add' );
     remove_submenu_page( 'plugins.php', 'rb33-plugin-add' );
@@ -173,8 +174,8 @@ add_action('admin_footer', function () {
       var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));
       if(!h||document.getElementById('rb33-add-modal'))return;
       var b=w.querySelector('a.page-title-action')||document.createElement('button');
-      b.type='button';b.href=undefined;b.textContent='Ekle';b.className='page-title-action rb33-add-action';
-      b.addEventListener('click',function(){
+      b.type='button';b.href='#rb33-add-modal';b.textContent='Ekle';b.className='page-title-action rb33-add-action';
+      b.addEventListener('click',function(e){e.preventDefault();
         var modal=document.getElementById('rb33-add-modal');
         if(!modal){modal=document.createElement('div');modal.id='rb33-add-modal';modal.innerHTML='<div class="rb33-add-modal-backdrop"></div><section class="rb33-add-modal-panel" role="dialog" aria-modal="true" aria-label="Ekle"><header><strong>Yeni içerik ekle</strong><button type="button" class="rb33-add-modal-close" aria-label="Kapat">×</button></header><iframe title="Ekle ve yükle" src="<?php echo esc_url($url); ?>"></iframe></section>';document.body.appendChild(modal);modal.querySelector('.rb33-add-modal-close').addEventListener('click',function(){modal.remove()});modal.querySelector('.rb33-add-modal-backdrop').addEventListener('click',function(){modal.remove()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('rb33-add-modal'))document.getElementById('rb33-add-modal').remove()},{once:true});}
       });
