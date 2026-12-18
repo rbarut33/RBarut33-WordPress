@@ -57,7 +57,7 @@ function rbarut33_maintenance_customizer($wp_customize) {
         'title'    => 'RBarut33 Bakım Modu',
         'priority' => 30,
     ));
-    $wp_customize->add_setting('rb_bakim_acik', array('default' => true, 'type' => 'option', 'sanitize_callback' => 'rest_sanitize_boolean'));
+    $wp_customize->add_setting('rb_bakim_acik', array('default' => false, 'type' => 'option', 'sanitize_callback' => 'rest_sanitize_boolean'));
     $wp_customize->add_control('rb_bakim_acik', array(
         'section' => 'rbarut33_bakim', 'type' => 'checkbox',
         'label'   => 'Bakım modunu aç',
@@ -90,7 +90,9 @@ add_action('customize_register', 'rbarut33_maintenance_customizer');
 function rbarut33_maintenance_admin_save() {
     if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_save_maintenance'])) return;
     check_admin_referer('rb33_save_maintenance_action');
-    update_option('rb_bakim_acik', !empty($_POST['rb_bakim_acik']));
+    $enabled = !empty($_POST['rb_bakim_acik']);
+    update_option('rb_bakim_acik', $enabled);
+    if ($enabled) update_option('rbmu_yon_acik', '');
     update_option('rb_bakim_baslik', sanitize_text_field(wp_unslash($_POST['rb_bakim_baslik'] ?? '')));
     update_option('rb_bakim_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_bakim_mesaj'] ?? '')));
     update_option('rb_bakim_bitis', sanitize_text_field(wp_unslash($_POST['rb_bakim_bitis'] ?? '')));
@@ -145,7 +147,7 @@ add_action('admin_menu', function () {
 
 
 function rbarut33_maintenance_active() {
-    return (bool) get_option('rb_bakim_acik', true);
+    return (bool) get_option('rb_bakim_acik', false);
 }
 
 /**
@@ -164,6 +166,20 @@ function rbarut33_maintenance_exclusive_mode_added($option, $value) {
     }
 }
 add_action('add_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode_added', 10, 2);
+
+/* Yönlendirme başka bir ekrandan veya Customizer'dan açılırsa da bakım kesin kapatılır. */
+function rbarut33_redirect_exclusive_mode($old_value, $new_value) {
+    if (rest_sanitize_boolean($new_value)) {
+        update_option('rb_bakim_acik', false);
+    }
+}
+add_action('update_option_rbmu_yon_acik', 'rbarut33_redirect_exclusive_mode', 10, 2);
+function rbarut33_redirect_exclusive_mode_added($option, $value) {
+    if (rest_sanitize_boolean($value)) {
+        update_option('rb_bakim_acik', false);
+    }
+}
+add_action('add_option_rbmu_yon_acik', 'rbarut33_redirect_exclusive_mode_added', 10, 2);
 
 function rbarut33_maintenance_gate() {
     $onizleme = isset($_GET['rbtest']) && $_GET['rbtest'] === 'bakim' && current_user_can('manage_options');
