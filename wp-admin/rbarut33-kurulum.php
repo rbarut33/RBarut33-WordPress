@@ -28,12 +28,12 @@ ob_start( function ( $html ) {
 html{min-height:100%;background:#e8c98a!important}
 body.wp-core-ui{box-sizing:border-box;width:min(100% - 32px,720px);min-height:calc(100vh - 36px);margin:18px auto!important;padding:26px clamp(18px,4vw,42px) 34px!important;border:1px solid rgba(128,0,32,.22);border-top:5px solid var(--rb33-burgundy);border-radius:12px;background:var(--rb33-paper)!important;box-shadow:var(--rb33-shadow);color:var(--rb33-ink)!important;font-family:var(--rb33-font)!important;font-size:16px;line-height:1.6}
 body.wp-core-ui *{box-sizing:border-box}
-#logo{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:auto!important;min-height:84px;margin:0 auto 14px!important;padding:0!important;overflow:visible!important;background:none!important;text-indent:0!important}
+#logo{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:auto!important;min-height:0!important;margin:0 auto 8px!important;padding:0!important;overflow:visible!important;background:none!important;text-indent:0!important}
 #logo img{display:block;width:auto!important;height:auto!important;max-width:min(100%,412px)!important;max-height:82px!important;object-fit:contain!important;object-position:center;margin:0 auto}
 #logo.rb33-logo-fallback{color:var(--rb33-burgundy);font-family:var(--rb33-font);font-size:clamp(27px,5vw,38px);font-weight:bold;letter-spacing:.04em}
-.rb-sekmeler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;margin:8px 0 24px;padding:0 2px;border-bottom:2px solid var(--rb33-burgundy)}
-.rb-sekmeler span{display:flex;align-items:center;justify-content:center;min-width:0;height:39px;border:1.5px solid var(--rb33-burgundy);border-bottom:0;border-radius:8px 8px 0 0;background:rgba(255,253,247,.62);color:var(--rb33-burgundy);font-size:19px;line-height:1}
-.rb-sekmeler span:first-child{height:45px;background:var(--rb33-burgundy-soft);font-weight:bold}
+.rb33-install-home-wrap{display:flex;justify-content:center;margin:0 auto 22px!important;padding:0!important}
+.rb33-install-home{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:5px 14px;border:1px solid var(--rb33-burgundy);background:var(--rb33-burgundy);color:#fff!important;font-weight:700;text-decoration:none!important}
+.rb33-install-home:hover{background:var(--rb33-green);border-color:var(--rb33-green);color:#fff!important}
 body.wp-core-ui h1,body.wp-core-ui h2,body.wp-core-ui h3,body.wp-core-ui th,body.wp-core-ui label{color:var(--rb33-burgundy)!important;font-family:var(--rb33-font)!important}
 body.wp-core-ui h1{margin:0 0 12px;font-size:clamp(25px,4vw,31px);line-height:1.2}
 body.wp-core-ui h2{margin:22px 0 8px;font-size:22px}
@@ -63,11 +63,10 @@ body.wp-core-ui a:hover{color:var(--rb33-green)}
 .rb33-db-field-error{border:2px solid #b00020!important;box-shadow:0 0 0 2px rgba(176,0,32,.1)!important;background:#fff1f1!important}
 @media(max-width:600px){
 body.wp-core-ui{width:calc(100% - 18px);min-height:calc(100vh - 18px);margin:9px auto!important;padding:18px 14px 24px!important;border-radius:9px}
-#logo{min-height:70px;margin-bottom:10px!important}
-#logo img{max-height:68px!important;max-width:100%!important}
-.rb-sekmeler{gap:4px;margin-bottom:18px}
-.rb-sekmeler span{height:34px;font-size:17px}
-.rb-sekmeler span:first-child{height:39px}
+#logo{min-height:0;margin-bottom:6px!important}
+#logo img{max-height:58px!important;max-width:100%!important}
+.rb33-install-home-wrap{margin-bottom:16px!important}
+.rb33-install-home{min-height:38px;width:100%;max-width:260px}
 body.wp-core-ui .form-table,body.wp-core-ui .form-table tbody,body.wp-core-ui .form-table tr,body.wp-core-ui .form-table th,body.wp-core-ui .form-table td{display:block;width:100%}
 body.wp-core-ui .form-table{border-spacing:0;margin-top:12px}
 body.wp-core-ui .form-table th{padding:8px 2px 4px}
