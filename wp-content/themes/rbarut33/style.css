@@ -6530,3 +6530,37 @@ img.wp-smiley, img.emoji { display: inline-block !important; width: 1.15em !impo
 .header-buttons .bookmark-tab:hover i,.header-buttons .bookmark-tab:hover svg path{color:#fff!important;stroke:#fff!important}
 button:hover,input[type=submit]:hover,.button:hover,.wp-block-button__link:hover{background-color:var(--rb-bordo-koyu)!important;color:#fff!important;border-color:var(--rb-bordo-koyu)!important}
 #loginform input,#loginform input[type=submit],.login form input,.login form input[type=submit]{border-radius:0!important}
+
+
+/* Kurulum ekranı ile aynı RBarut33 görsel sistemi. */
+:root{
+  --rb-setup-bordo:#800020;
+  --rb-setup-bordo-koyu:#520014;
+  --rb-setup-krem:#faf3e0;
+  --rb-setup-cizgi:#d2b48c;
+  --rb-setup-kahve:#3e2723;
+}
+html,body{background:var(--rb-setup-bordo)!important;color:var(--rb-setup-kahve)}
+.main-container{
+  width:min(95%,1250px)!important;
+  margin:20px auto 18px!important;
+  padding:0 18px 24px!important;
+  background:var(--rb-setup-krem)!important;
+  border:1px solid var(--rb-setup-cizgi)!important;
+  border-top:9px solid var(--rb-setup-bordo)!important;
+  border-radius:0!important;
+  box-shadow:0 15px 40px rgba(62,39,35,.28)!important;
+}
+.header-container{background:var(--rb-setup-krem)!important;border-bottom:2px solid var(--rb-setup-bordo)!important;padding-top:12px!important}
+.rb-page-frame,.page-scrollable-content{background:var(--rb-setup-krem)!important;border-radius:0!important}
+.rb-page-frame{border-top:2px solid var(--rb-setup-bordo)!important}
+.bookmark-tab{background:var(--rb-setup-krem)!important;border-color:var(--rb-setup-bordo)!important;border-radius:0!important;color:var(--rb-setup-bordo)!important}
+.bookmark-tab:hover,.bookmark-tab.active,.bookmark-tab:focus-visible{background:var(--rb-setup-bordo-koyu)!important;color:#fff!important;border-color:var(--rb-setup-bordo-koyu)!important}
+.bookmark-tab:hover i,.bookmark-tab:hover svg,.bookmark-tab.active i,.bookmark-tab.active svg{color:#fff!important;fill:#fff!important}
+.site-footer-container{background:var(--rb-setup-bordo)!important;color:#fff!important;border-radius:0!important}
+.site-footer-container a{color:#fff!important}
+.site-footer-container a:hover{color:#f2d29a!important}
+/* Kurulum görünümündeki gibi kare form ve giriş yüzeyleri. */
+button,input,select,textarea,.button,.mp-link,.mp-acc,.mp-header,.mp-body,.member-panel,.login-panel,.login-form{border-radius:0!important}
+button:hover,input[type=submit]:hover,.button:hover{background:var(--rb-setup-bordo-koyu)!important;color:#fff!important;border-color:var(--rb-setup-bordo-koyu)!important}
+@media(max-width:768px){.main-container{width:calc(100% - 20px)!important;padding-left:8px!important;padding-right:8px!important;margin-top:10px!important}}
