@@ -383,3 +383,49 @@ body.wp-admin #wpbody-content > .wrap {
   background-color:#faf3e0!important;
   background-image:none!important;
 }
+
+
+/* Üst yatay çubuk: metin etiketleri gizlenir; logo ve simgeler görünür kalır. */
+#wpadminbar #wp-toolbar > .ab-top-menu > li > .ab-item,
+#wpadminbar #wp-toolbar > .ab-top-secondary > li > .ab-item {
+  font-size:0!important;
+  white-space:nowrap!important;
+}
+#wpadminbar .ab-item .ab-icon,
+#wpadminbar .ab-item .ab-icon:before,
+#wpadminbar .rb33-status-icon {
+  font-size:19px!important;
+  line-height:44px!important;
+}
+#wpadminbar #wp-admin-bar-rb33-brand > .ab-item { font-size:0!important; }
+#wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark {
+  display:block!important;width:auto!important;max-width:190px!important;height:auto!important;max-height:36px!important;
+}
+#wpadminbar #wp-admin-bar-my-account { height:44px!important; }
+#wpadminbar #wp-admin-bar-my-account > .ab-item {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  height:44px!important;min-height:44px!important;padding:0 12px!important;line-height:44px!important;
+}
+#wpadminbar #wp-admin-bar-my-account img.avatar {
+  display:inline-block!important;float:none!important;position:static!important;
+  width:26px!important;height:26px!important;margin:0!important;border-radius:50%!important;
+  vertical-align:middle!important;
+}
+#wpadminbar #wp-admin-bar-my-account .display-name,
+#wpadminbar #wp-admin-bar-my-account .username { display:none!important; }
+#wpadminbar .ab-top-secondary { display:flex!important;align-items:center!important;height:44px!important; }
+#wpadminbar .ab-top-secondary > li { display:flex!important;align-items:center!important;height:44px!important; }
+@media(max-width:782px){
+  #wpadminbar #wp-admin-bar-my-account > .ab-item{height:44px!important;min-height:44px!important}
+}
+
+/* Bakım modu onay kutusu: kaydetmeden önce seçili durumu açıkça görülsün. */
+body.wp-admin .wrap input[type="checkbox"]{
+  width:20px!important;height:20px!important;min-width:20px!important;
+  accent-color:#800020!important;vertical-align:middle!important;
+  opacity:1!important;visibility:visible!important;appearance:auto!important;
+}
+body.wp-admin .wrap label:has(> input[type="checkbox"]){
+  display:inline-flex!important;align-items:center!important;gap:9px!important;
+  min-height:28px!important;cursor:pointer!important;
+}
