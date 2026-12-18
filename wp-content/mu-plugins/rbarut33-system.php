@@ -197,7 +197,7 @@ function rbarut33_mcp_connection_page() {
     $endpoint = rest_url('rbarut33/v1/mcp');
     $token = (string) $settings['mcp_token'];
     $bearer = 'Bearer ' . $token;
-    $generic = wp_json_encode(array('mcpServers' => array('RBarut33' => array('url' => $endpoint, 'headers' => array('Authorization' => $bearer)))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $generic = wp_json_encode(array('mcpServers' => array('RBarut33' => array('url' => $endpoint))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $gemini = wp_json_encode(array('mcpServers' => array('RBarut33' => array('httpUrl' => $endpoint, 'headers' => array('Authorization' => $bearer)))), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $claude = "MCP Server URL\n" . $endpoint;
     $openai = "MCP Server URL: " . $endpoint . "\nAuthentication: OAuth 2.1 (automatic discovery)";
@@ -205,7 +205,7 @@ function rbarut33_mcp_connection_page() {
     rbarut33_mcp_connection_card('Claude', 'Claude bağlantı sayfasını açar ve MCP sunucu adresini kopyalar. OAuth destekli özel connector ekleme akışında sunucu adresini girin.', $claude, 'Claude ile bağlan', 'https://claude.ai/settings/connectors');
     rbarut33_mcp_connection_card('ChatGPT / OpenAI', 'OpenAI’nin özel MCP sunucusu bağlantı rehberini açar ve MCP adresini kopyalar. ChatGPT özel MCP bağlantısında sunucu adresini girip OAuth yönlendirmesini tamamlayın.', $openai, 'ChatGPT ile bağlan', 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt');
     rbarut33_mcp_connection_card('Gemini CLI', 'Gemini CLI kurulumu yerel settings.json dosyasından yapılır; bu istemcide OAuth keşfi desteklenmiyorsa eski Bearer anahtarlı yapılandırmayı kullanın.', $gemini);
-    rbarut33_mcp_connection_card('Diğer MCP istemcileri', 'Genel MCP yapılandırmasını destekleyen istemciler için sunucu adresi ve Bearer kimlik doğrulaması.', $generic);
+    rbarut33_mcp_connection_card('OAuth destekli diğer MCP istemcileri', 'OAuth keşfini destekleyen istemciler için yalnızca sunucu adresini içeren hazır yapılandırma. Bağlantı sırasında WordPress izin ekranı açılır.', $generic);
     ?><p class="description">OAuth uyumlu istemciler otomatik istemci kaydı, PKCE doğrulaması ve WordPress yönetici onayı üzerinden erişim belirteci alır. Eski Bearer anahtarı yalnızca geriye dönük uyumluluk için korunur. Platformun kendi arayüzündeki son ekleme adımı platforma göre değişebilir.</p><script>(function(){function copy(button){var card=button.closest('.rbarut33-mcp-connect-form');var area=card.querySelector('.rbarut33-mcp-copy');var note=card.querySelector('.rbarut33-mcp-copied');var done=function(){note.textContent='Bağlantı bilgileri kopyalandı';setTimeout(function(){note.textContent=''},2200)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(area.value).then(done).catch(function(){area.select();document.execCommand('copy');done()})}else{area.select();document.execCommand('copy');done()}}document.querySelectorAll('.rbarut33-mcp-copy-button').forEach(function(button){button.addEventListener('click',function(){var url=button.getAttribute('data-connect-url');if(url){var opened=window.open(url,'_blank','noopener');if(!opened) window.location.href=url;}copy(button)})})})();</script></div><?php
 }
 add_action('admin_menu', function () {
@@ -473,6 +473,7 @@ function rbarut33_oauth_register_client(WP_REST_Request $request) {
     return new WP_REST_Response($clients[$client_id],201);
 }
 function rbarut33_oauth_authorize(WP_REST_Request $request) {
+    if (empty(rbarut33_system_settings()['mcp_enabled'])) return new WP_REST_Response(array('error'=>'server_error','error_description'=>'RBarut33 MCP sunucusu şu anda kapalı.'),503);
     $p = $request->get_params();
     $client_id = sanitize_text_field($p['client_id'] ?? '');
     $client = rbarut33_oauth_client_store()[$client_id] ?? null;
@@ -533,6 +534,7 @@ function rbarut33_oauth_consent_submit() {
 }
 add_action('admin_post_rb33_oauth_consent','rbarut33_oauth_consent_submit');
 function rbarut33_oauth_token(WP_REST_Request $request) {
+    if (empty(rbarut33_system_settings()['mcp_enabled'])) return new WP_REST_Response(array('error'=>'server_error','error_description'=>'RBarut33 MCP sunucusu şu anda kapalı.'),503);
     $p = $request->get_body_params();
     if (!$p) $p = $request->get_json_params();
     if (!is_array($p)) $p = array();
