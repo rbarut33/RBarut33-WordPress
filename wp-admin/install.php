@@ -74,7 +74,7 @@ function display_header( $body_classes = '' ) {
 	<?php require ABSPATH . 'wp-admin/rbarut33-kurulum.php'; ?>
 </head>
 <body class="wp-core-ui admin-color-modern<?php echo $body_classes; ?>">
-	<p id="logo" aria-label="RBarut33"><?php _e( 'RBarut33' ); ?></p>
+	<p id="logo" aria-label="RBarut33"><?php $rb33_logo_url = rbarut33_kurulum_logo_url(); if ( $rb33_logo_url ) : ?><img src="<?php echo esc_url( $rb33_logo_url ); ?>" alt="RBarut33" /><?php else : ?><span class="rb33-logo-fallback">RBarut33</span><?php endif; ?></p>
 <div class="rb-sekmeler" aria-hidden="true"><span>&#9776;</span><span>&#8644;</span><span>&#9998;</span><span>&#9993;</span><span>?</span></div>
 
 	<?php
