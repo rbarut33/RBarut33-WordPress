@@ -18,7 +18,7 @@ add_action('admin_menu', function () {
 
 function rb33_add_github_results($section, $platform, $query) {
     $terms = trim($query);
-    $search = ($terms !== '' ? $terms . ' ' : '') . ($section === 'themes' ? 'wordpress theme' : 'wordpress plugin');
+    $search = ($terms !== '' ? $terms . ' ' : '') . ($section === 'themes' ? 'topic:wordpress-theme' : 'topic:wordpress-plugin');
     $url = add_query_arg(array('q' => $search, 'sort' => 'stars', 'order' => 'desc', 'per_page' => 24), 'https://api.github.com/search/repositories');
     $cache_key = 'rb33_add_' . md5($section . '|' . $platform . '|' . strtolower($terms));
     $cached = get_transient($cache_key);
@@ -93,7 +93,7 @@ function rb33_add_language_names($section, $slug, $version) {
 }
 
 function rb33_add_wordpress_results($section, $query) {
-    $args = array('browse' => 'popular', 'per_page' => 24);
+    $args = array('browse' => 'featured', 'per_page' => 24);
     if (trim($query) !== '') {
         $args['search'] = $query;
         unset($args['browse']);
