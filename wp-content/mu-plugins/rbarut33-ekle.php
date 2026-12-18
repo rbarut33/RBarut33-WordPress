@@ -120,7 +120,7 @@ function rb33_add_upload_package() {
     $upgrader = $is_theme ? new Theme_Upgrader($skin) : new Plugin_Upgrader($skin);
     $installed = $upgrader->install($upload['file']);
     if (file_exists($upload['file'])) @unlink($upload['file']);
-    $target = admin_url($is_theme ? 'themes.php?page=rb33-theme-add' : 'plugins.php?page=rb33-plugin-add');
+    $target = admin_url(($is_theme ? 'themes.php?page=rb33-theme-add' : 'plugins.php?page=rb33-plugin-add') . '&embedded=1');
     wp_safe_redirect(add_query_arg('rb33_uploaded', $installed ? '1' : '0', $target));
     exit;
 }
@@ -163,6 +163,7 @@ function rb33_add_page() {
       <p class="description"><?php echo $is_theme ? 'Platformu seçin; temalar aşağıda listelensin.' : 'Platformu seçin; eklentiler aşağıda listelensin.'; ?></p>
       <form method="get" class="rb33-add-search">
         <input type="hidden" name="page" value="<?php echo esc_attr($page); ?>">
+        <?php if (!empty($_GET['embedded'])) : ?><input type="hidden" name="embedded" value="1"><?php endif; ?>
         <div class="rb33-platform-select">
           <label for="rb33-add-platform">Platform</label>
           <select id="rb33-add-platform" name="platform" aria-label="Platform seçin" onchange="this.form.submit()">
