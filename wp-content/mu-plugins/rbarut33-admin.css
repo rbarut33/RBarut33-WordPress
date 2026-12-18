@@ -88,10 +88,6 @@ body.wp-admin .wrap .page-title-action, body.wp-admin .wrap a.page-title-action,
 body.wp-admin .wrap .page-title-action:hover, body.wp-admin .wrap .page-title-action:focus, body.wp-admin .wrap .upload-view-toggle:hover, body.wp-admin .wrap .upload-view-toggle:focus {
   color: #fff !important; background: var(--rb-yesil) !important; border-color: var(--rb-yesil) !important; }
 body.wp-admin .wrap .page-title-action .dashicons, body.wp-admin .wrap .page-title-action i, body.wp-admin .wrap .page-title-action svg { color: inherit !important; fill: currentColor; }
-body.rb-idle-catalog.plugin-install-php .wp-filter ~ *:not(script):not(.clear),
-body.rb-idle-catalog.plugin-install-php .wp-filter .filter-links,
-body.rb-idle-catalog.theme-install-php .wp-filter .filter-links,
-body.rb-idle-catalog.theme-install-php .wp-filter .drawer-toggle, body.rb-idle-catalog.theme-install-php .filter-drawer { display: none !important; }
 
 body.show-upload-view .theme-browser, body.show-upload-view .no-themes, body.show-upload-view .wp-filter .search-form, body.show-upload-view .wp-filter .filter-links { display: none !important; }
 body.show-upload-view .upload-theme, body.show-upload-view .upload-plugin { display: block !important; }
