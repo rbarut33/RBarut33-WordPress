@@ -515,3 +515,21 @@ html.wp-toolbar{padding-top:46px!important}
 }
 
 /* Kurulum ilerlemesi, ilk kurulum panelinin genişliğini ve konumunu aynen korur. */
+
+/* Mobilde WordPress'in dar ekran menü daraltmasını kapat; masaüstü simge satırını koru. */
+@media screen and (max-width:782px){
+  #wpadminbar.mobile #wp-toolbar{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;overflow:visible!important}
+  #wpadminbar.mobile #wp-admin-bar-menu-toggle{display:none!important}
+  #wpadminbar.mobile #wp-admin-bar-root-default{display:flex!important;flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 48px)!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+  #wpadminbar.mobile #wp-admin-bar-root-default::-webkit-scrollbar{display:none!important}
+  #wpadminbar.mobile #wp-admin-bar-root-default>li,#wpadminbar.mobile .quicklinks .ab-top-menu>li{display:flex!important;visibility:visible!important;float:none!important;flex:0 0 auto!important;height:44px!important;min-height:44px!important}
+  #wpadminbar.mobile #wp-admin-bar-root-default>li>.ab-item,#wpadminbar.mobile .quicklinks .ab-top-menu>li>.ab-item{display:flex!important;align-items:center!important;justify-content:center!important;height:44px!important;min-height:44px!important;padding:0 7px!important}
+  #wpadminbar.mobile #wp-admin-bar-top-secondary{display:flex!important;flex:0 0 42px!important;min-width:42px!important;margin-left:auto!important;position:relative!important;right:auto!important;top:auto!important}
+  #wpadminbar.mobile #wp-admin-bar-my-account{display:flex!important;visibility:visible!important}
+}
+/* Profil açılır menüsünün yazıları ve bağlantıları Modern Defter renkleriyle okunur. */
+#wpadminbar #wp-admin-bar-my-account .ab-sub-wrapper,#wpadminbar #wp-admin-bar-my-account .ab-submenu{min-width:210px!important;background:#5c0017!important;border:1px solid #c9a45c!important;box-shadow:0 8px 20px rgba(0,0,0,.22)!important}
+#wpadminbar #wp-admin-bar-my-account .ab-sub-wrapper .ab-item,#wpadminbar #wp-admin-bar-my-account .ab-submenu a,#wpadminbar #wp-admin-bar-user-actions a{display:flex!important;align-items:center!important;min-height:34px!important;padding:7px 12px!important;color:#fff4e6!important;background:#5c0017!important;font-size:13px!important;line-height:1.4!important;white-space:normal!important;text-shadow:none!important}
+#wpadminbar #wp-admin-bar-my-account .ab-sub-wrapper .ab-item:hover,#wpadminbar #wp-admin-bar-my-account .ab-submenu a:hover,#wpadminbar #wp-admin-bar-user-actions a:hover{color:#fff!important;background:#006400!important}
+#wpadminbar #wp-admin-bar-user-info .display-name,#wpadminbar #wp-admin-bar-user-info .username{display:block!important;color:#fff4e6!important;font-size:13px!important}
+#wpadminbar #wp-admin-bar-my-account .ab-sub-wrapper{z-index:100000!important}
