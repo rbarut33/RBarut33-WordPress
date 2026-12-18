@@ -177,10 +177,7 @@ function rb33_catalog_page() {
         <div class="notice notice-warning"><p><?php echo esc_html($results->get_error_message()); ?></p></div>
       <?php elseif (empty($results)) : ?>
         <p><?php
-          if ($price_filter === 'paid' && $platform === 'wordpress') echo 'WordPress.org kataloğunda ücretsiz dağıtılan içerikler listelenir.';
-          elseif ($price_filter === 'paid' && in_array($platform, array('github','gitlab','codeberg'), true)) echo 'Kod depoları ücretli satış fiyatını doğrulamaz; ücretli içerik kaydı bulunamadı.';
-          elseif ($price_filter === 'free' && ($platform === 'themeforest' || $platform === 'codecanyon')) echo 'Bu pazaryerindeki WordPress ürünleri ücretlidir. Ücretli filtresini seçerek popüler ürünleri görüntüleyin.';
-          else echo 'Bu platformda seçilen filtreye uygun sonuç bulunamadı.';
+          echo 'Bu platformda seçilen filtreye uygun sonuç bulunamadı.';
         ?></p>
       <?php else : ?>
         <div class="rb33-catalog-results">
@@ -222,7 +219,6 @@ function rb33_catalog_page() {
             <?php elseif (in_array($platform, array('github','gitlab','codeberg'), true)) :
               $is_free = rb33_catalog_github_is_free($item);
               if ($price_filter === 'free' && !$is_free) continue;
-              if ($price_filter === 'paid') continue;
               if ($platform === 'github') {
                 $name = (string)($item['full_name'] ?? '');
                 $url = (string)($item['html_url'] ?? '');
@@ -283,7 +279,7 @@ function rb33_catalog_page() {
       .rb33-catalog-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
       .rb33-catalog-search .button{height:42px;padding:0 24px;white-space:nowrap}
       .rb33-catalog-search select:focus,.rb33-catalog-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
-      .rb33-envato-connect{margin:14px 0;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020}.rb33-envato-connect label{display:block;margin:8px 0 5px;color:#800020;font-weight:600}.rb33-envato-connect input[type=password]{width:min(100%,520px);min-height:40px}.rb33-envato-connect .rb33-token-remove{display:inline-block;margin-left:12px}.rb33-catalog-price{padding:7px 9px;background:#f4ead5;color:#800020;border-left:3px solid #800020;font-size:13px}.rb33-catalog-results-title{margin:18px 0;color:#800020}
+      rb33-catalog-price{padding:7px 9px;background:#f4ead5;color:#800020;border-left:3px solid #800020;font-size:13px}.rb33-catalog-results-title{margin:18px 0;color:#800020}
       .rb33-catalog-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
       .rb33-catalog-item{min-width:0;overflow:hidden;background:#fffaf0;border:1px solid #d2b48c;border-top:5px solid #800020;display:flex;flex-direction:column}
       .rb33-catalog-item>img{display:block;width:100%;height:150px;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
