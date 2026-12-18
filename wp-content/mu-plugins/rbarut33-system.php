@@ -410,24 +410,48 @@ function rbarut33_system_verification_tags() {
 }
 add_action('wp_head', 'rbarut33_system_verification_tags', 2);
 function rbarut33_admin_branding() {
-    $logo = get_option('rbarut33_site_icon_url', '');
-    if (!$logo) $logo = content_url('uploads/rbarut33-icon.png');
-    $wordmark = file_exists(WP_CONTENT_DIR . '/themes/rbarut33/assets/img/logo.png') ? content_url('themes/rbarut33/assets/img/logo.png') : content_url('uploads/rbarut33-logo.png');
-    $home = esc_url(home_url('/'));
-    echo '<style>#wpadminbar{background:#5c0017!important}#wpadminbar .ab-item:hover{background:#800020!important;color:#fff!important}#wpadminbar .rbarut33-admin-brand{border-radius:0!important}#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#8fbc8f!important}#adminmenu a:hover{background:#006400!important;color:#fff!important}#adminmenu .current a{color:#fff!important}.rbarut33-admin-brand img{height:34px;width:160px;object-fit:contain;border-radius:0!important;vertical-align:middle}.rbarut33-admin-brand{display:flex!important;align-items:center;gap:7px}</style>';
-    // Üst çubuk markası tek noktadan rbarut33-admin.php içinde yönetilir.
+    $wordmark = function_exists('rbarut33_logo_url')
+        ? rbarut33_logo_url()
+        : content_url('uploads/rbarut33-logo.png');
+    $wordmark = esc_url($wordmark);
+    echo '<style>
+      #wpadminbar{background:#5c0017!important}
+      #wpadminbar .ab-item:hover{background:#800020!important;color:#fff!important}
+      #adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#8fbc8f!important}
+      #adminmenu a:hover{background:#006400!important;color:#fff!important}
+      #adminmenu .current a{color:#fff!important}
+      #adminmenuwrap:before{
+        content:"";display:block;width:auto;height:54px;margin:0 8px 8px;padding:8px 4px;
+        box-sizing:content-box;background-image:url("' . $wordmark . '");
+        background-repeat:no-repeat;background-position:center;background-size:contain;
+      }
+      @media(max-width:782px){
+        #adminmenuwrap:before{height:48px;margin:0 8px 6px;padding:8px 4px;background-size:contain}
+      }
+    </style>';
 }
 add_action('admin_head', 'rbarut33_admin_branding');
 
-/** Admin üst çubuğunda yalnızca gerçek durumları simge olarak göster. */
+/** Tek durum işareti: yalnızca bakım veya yönlendirme gerçekten açıkken gösterilir. */
 function rbarut33_status_admin_bar($bar) {
     if (!is_object($bar) || !current_user_can('manage_options')) return;
-    $bar->add_node(array('id' => 'rb33-redirect-settings', 'title' => '<span class="rb33-status-icon" title="Yönlendirme ayarları" aria-label="Yönlendirme ayarları">↪</span>', 'href' => admin_url('admin.php?page=rb33-redirect'), 'meta' => array('title' => 'Yönlendirme ayarlarını aç')));
-    if (function_exists('rbarut33_maintenance_active') && rbarut33_maintenance_active()) {
-        $bar->add_node(array('id' => 'rb33-status-maintenance', 'title' => '<span class="rb33-status-icon" title="Bakım modu açık" aria-label="Bakım modu açık">🛠</span>', 'href' => admin_url('options-general.php?page=rb33-maintenance'), 'meta' => array('title' => 'Bakım modu açık')));
-    } elseif (get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres')) {
-        $bar->add_node(array('id' => 'rb33-status-redirect', 'title' => '<span class="rb33-status-icon" title="Yönlendirme açık" aria-label="Yönlendirme açık">↪</span>', 'href' => admin_url('options-general.php?page=rb33-redirect'), 'meta' => array('title' => 'Yönlendirme açık')));
-    }
+
+    $maintenance_on = function_exists('rbarut33_maintenance_active') && rbarut33_maintenance_active();
+    $redirect_on = !$maintenance_on && get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres');
+
+    if (!$maintenance_on && !$redirect_on) return;
+
+    $label = $maintenance_on ? 'Bakım modu açık' : 'Yönlendirme açık';
+    $target = $maintenance_on
+        ? admin_url('options-general.php?page=rb33-maintenance')
+        : admin_url('options-general.php?page=rb33-redirect');
+
+    $bar->add_node(array(
+        'id' => 'rb33-status-active',
+        'title' => '<span class="rb33-status-icon" aria-hidden="true">✓</span>',
+        'href' => $target,
+        'meta' => array('title' => $label, 'aria-label' => $label),
+    ));
 }
 add_action('admin_bar_menu', 'rbarut33_status_admin_bar', 90);
 
