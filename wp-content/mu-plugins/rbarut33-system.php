@@ -131,7 +131,7 @@ function rbarut33_system_sanitize($input) {
         'bing_verification' => sanitize_text_field($input['bing_verification'] ?? $d['bing_verification']),
         'mcp_endpoint' => esc_url_raw($input['mcp_endpoint'] ?? $d['mcp_endpoint']),
         'mcp_token' => sanitize_text_field($input['mcp_token'] ?? $d['mcp_token']),
-        'mcp_permissions' => implode('\n', array_values(array_intersect(array('site.read','content.read','content.write','media.read','users.read','settings.read'), array_map('sanitize_key', (array) (is_array($input['mcp_permissions'] ?? null) ? $input['mcp_permissions'] : preg_split('/\r?\n/', (string) ($input['mcp_permissions'] ?? $d['mcp_permissions']))))))),
+        'mcp_permissions' => implode("\n", rbarut33_mcp_permissions_array($input['mcp_permissions'] ?? $d['mcp_permissions'])),
     );
 }
 function rbarut33_system_settings_register() {
@@ -170,7 +170,8 @@ function rbarut33_mcp_permission_catalog() {
 }
 function rbarut33_mcp_permissions_array($value) {
     $items = is_array($value) ? $value : preg_split('/\r?\n/', (string) $value);
-    return array_values(array_intersect(array_keys(rbarut33_mcp_permission_catalog()), array_map('sanitize_key', (array) $items)));
+    $items = array_map(function ($item) { return trim((string) $item); }, (array) $items);
+    return array_values(array_intersect(array_keys(rbarut33_mcp_permission_catalog()), $items));
 }
 function rbarut33_mcp_permission_allowed($permission) {
     return in_array($permission, rbarut33_mcp_permissions_array(rbarut33_system_settings()['mcp_permissions']), true);
@@ -184,26 +185,76 @@ function rbarut33_mcp_authenticate(WP_REST_Request $request) {
     if (!$token || !hash_equals((string) $settings['mcp_token'], $token)) return new WP_Error('mcp_forbidden', 'MCP erişim anahtarı geçersiz.', array('status' => 401));
     return true;
 }
+function rbarut33_mcp_tools() {
+    return array(
+        'site_info' => array('title' => 'Site bilgilerini oku', 'permission' => 'site.read', 'description' => 'RBarut33 sitesinin adı, adresi ve açıklamasını döndürür.', 'inputSchema' => array('type' => 'object', 'properties' => array())),
+        'list_content' => array('title' => 'İçerikleri listele', 'permission' => 'content.read', 'description' => 'Yayınlanmış yazı ve sayfaları listeler.', 'inputSchema' => array('type' => 'object', 'properties' => array('limit' => array('type' => 'integer', 'minimum' => 1, 'maximum' => 100)))),
+        'list_media' => array('title' => 'Medya listesini oku', 'permission' => 'media.read', 'description' => 'WordPress medya dosyalarını listeler.', 'inputSchema' => array('type' => 'object', 'properties' => array('limit' => array('type' => 'integer', 'minimum' => 1, 'maximum' => 100)))),
+        'list_users' => array('title' => 'Kullanıcıları oku', 'permission' => 'users.read', 'description' => 'Kullanıcıların herkese açık olmayan yönetim listesini döndürür; yalnızca bu yetki açılırsa kullanılabilir.', 'inputSchema' => array('type' => 'object', 'properties' => array())),
+        'site_settings' => array('title' => 'Site ayarlarını oku', 'permission' => 'settings.read', 'description' => 'Site URL, ana adres, saat dilimi ve WordPress sürümünü döndürür.', 'inputSchema' => array('type' => 'object', 'properties' => array())),
+        'create_or_update_post' => array('title' => 'Yazı oluştur veya güncelle', 'permission' => 'content.write', 'description' => 'İzin verilirse başlık ve içerikle yazı oluşturur; id verilirse günceller. Varsayılan durum taslaktır.', 'inputSchema' => array('type' => 'object', 'properties' => array('id' => array('type' => 'integer'), 'title' => array('type' => 'string'), 'content' => array('type' => 'string'), 'status' => array('type' => 'string', 'enum' => array('draft', 'pending'))), 'required' => array('title', 'content'))),
+    );
+}
+function rbarut33_mcp_error($id, $code, $message) {
+    return new WP_REST_Response(array('jsonrpc' => '2.0', 'id' => $id, 'error' => array('code' => (int) $code, 'message' => $message)), 200);
+}
+function rbarut33_mcp_result($id, $result) {
+    return new WP_REST_Response(array('jsonrpc' => '2.0', 'id' => $id, 'result' => $result), 200);
+}
+function rbarut33_mcp_call_tool($name, $args) {
+    $limit = max(1, min(100, (int) ($args['limit'] ?? 50)));
+    if ($name === 'site_info') return array('name' => get_bloginfo('name'), 'url' => home_url('/'), 'description' => get_bloginfo('description'), 'language' => get_bloginfo('language'));
+    if ($name === 'list_content') return array('items' => array_map(function ($post) { return array('id' => $post->ID, 'type' => $post->post_type, 'title' => get_the_title($post), 'url' => get_permalink($post), 'status' => $post->post_status); }, get_posts(array('numberposts' => $limit, 'post_status' => 'publish', 'post_type' => array('post', 'page')))));
+    if ($name === 'list_media') return array('items' => array_map(function ($post) { return array('id' => $post->ID, 'title' => get_the_title($post), 'url' => wp_get_attachment_url($post->ID), 'mime' => get_post_mime_type($post->ID)); }, get_posts(array('post_type' => 'attachment', 'numberposts' => $limit, 'post_status' => 'inherit'))));
+    if ($name === 'list_users') return array('items' => array_map(function ($user) { return array('id' => $user->ID, 'name' => $user->display_name, 'roles' => $user->roles); }, get_users(array('number' => $limit))));
+    if ($name === 'site_settings') return array('site_url' => site_url('/'), 'home_url' => home_url('/'), 'timezone' => wp_timezone_string(), 'version' => get_bloginfo('version'));
+    if ($name === 'create_or_update_post') {
+        $title = sanitize_text_field($args['title'] ?? '');
+        $content = wp_kses_post($args['content'] ?? '');
+        if ($title === '' || $content === '') return new WP_Error('mcp_invalid_arguments', 'Başlık ve içerik zorunludur.');
+        $post = array('post_title' => $title, 'post_content' => $content, 'post_status' => in_array(($args['status'] ?? 'draft'), array('draft', 'pending'), true) ? $args['status'] : 'draft', 'post_type' => 'post');
+        if (!empty($args['id'])) $post['ID'] = (int) $args['id'];
+        $id = wp_insert_post($post, true);
+        if (is_wp_error($id)) return $id;
+        return array('id' => (int) $id, 'url' => get_edit_post_link($id, 'raw'), 'status' => get_post_status($id));
+    }
+    return new WP_Error('mcp_unknown_tool', 'Bilinmeyen MCP aracı.');
+}
 function rbarut33_mcp_endpoint(WP_REST_Request $request) {
     $auth = rbarut33_mcp_authenticate($request);
     if (is_wp_error($auth)) return $auth;
-    $permission = sanitize_key($request->get_param('permission') ?: 'site.read');
-    if (!rbarut33_mcp_permission_allowed($permission)) return new WP_Error('mcp_permission_denied', 'Bu yetki RBarut33 Sistem ayarlarında verilmemiş.', array('status' => 403));
-    if ($permission === 'site.read') return array('name' => get_bloginfo('name'), 'url' => home_url('/'), 'description' => get_bloginfo('description'), 'language' => get_bloginfo('language'));
-    if ($permission === 'content.read') return array('items' => array_map(function($post) { return array('id' => $post->ID, 'type' => $post->post_type, 'title' => get_the_title($post), 'url' => get_permalink($post), 'status' => $post->post_status); }, get_posts(array('numberposts' => 50, 'post_status' => 'publish'))));
-    if ($permission === 'media.read') return array('items' => array_map(function($post) { return array('id' => $post->ID, 'title' => get_the_title($post), 'url' => wp_get_attachment_url($post->ID)); }, get_posts(array('post_type' => 'attachment', 'numberposts' => 50, 'post_status' => 'inherit'))));
-    if ($permission === 'users.read') return array('items' => array_map(function($user) { return array('id' => $user->ID, 'name' => $user->display_name, 'roles' => $user->roles); }, get_users(array('number' => 100))));
-    if ($permission === 'settings.read') return array('site_url' => site_url('/'), 'home_url' => home_url('/'), 'timezone' => wp_timezone_string(), 'version' => get_bloginfo('version'));
-    return new WP_Error('mcp_write_not_available', 'Yazma yetkisi arayüzde seçilebilir; güvenli yerel adaptörde henüz etkinleştirilmedi.', array('status' => 501));
+    $body = json_decode((string) $request->get_body(), true);
+    if (!is_array($body)) return rbarut33_mcp_error(null, -32700, 'Geçerli JSON gönderilmedi.');
+    $id = $body['id'] ?? null;
+    $method = (string) ($body['method'] ?? '');
+    $params = is_array($body['params'] ?? null) ? $body['params'] : array();
+    if ($method === 'initialize') return rbarut33_mcp_result($id, array('protocolVersion' => '2025-11-25', 'capabilities' => array('tools' => array()), 'serverInfo' => array('name' => 'RBarut33 MCP', 'version' => '1.0.0')));
+    if ($method === 'notifications/initialized') return new WP_REST_Response(null, 202);
+    if ($method === 'ping') return rbarut33_mcp_result($id, array());
+    if ($method === 'tools/list') {
+        $tools = array();
+        foreach (rbarut33_mcp_tools() as $name => $tool) if (rbarut33_mcp_permission_allowed($tool['permission'])) $tools[] = array('name' => $name, 'title' => $tool['title'], 'description' => $tool['description'], 'inputSchema' => $tool['inputSchema']);
+        return rbarut33_mcp_result($id, array('tools' => $tools));
+    }
+    if ($method === 'tools/call') {
+        $name = sanitize_key($params['name'] ?? '');
+        $tools = rbarut33_mcp_tools();
+        if (!isset($tools[$name])) return rbarut33_mcp_error($id, -32602, 'Bu MCP aracı bulunamadı veya etkin değil.');
+        if (!rbarut33_mcp_permission_allowed($tools[$name]['permission'])) return rbarut33_mcp_error($id, -32003, 'Bu araç için WordPress RBarut33 Sistem ayarlarında yetki verilmemiş.');
+        $value = rbarut33_mcp_call_tool($name, is_array($params['arguments'] ?? null) ? $params['arguments'] : array());
+        if (is_wp_error($value)) return rbarut33_mcp_error($id, -32602, $value->get_error_message());
+        return rbarut33_mcp_result($id, array('content' => array(array('type' => 'text', 'text' => wp_json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))), 'structuredContent' => $value, 'isError' => false));
+    }
+    return rbarut33_mcp_error($id, -32601, 'MCP yöntemi desteklenmiyor.');
 }
-add_action('rest_api_init', function() {
-    register_rest_route('rbarut33/v1', '/mcp', array('methods' => WP_REST_Server::READABLE, 'callback' => 'rbarut33_mcp_endpoint', 'permission_callback' => '__return_true'));
+add_action('rest_api_init', function () {
+    register_rest_route('rbarut33/v1', '/mcp', array('methods' => 'POST', 'callback' => 'rbarut33_mcp_endpoint', 'permission_callback' => '__return_true'));
 });
 
 function rbarut33_system_settings_page() {
     if (!current_user_can('manage_options')) return;
     $s = rbarut33_system_settings();
-    ?><div class="wrap"><h1>RBarut33 Sistem Ayarları</h1><p>Bu ayarlar temadan bağımsız WordPress sisteminde tutulur.</p><?php settings_errors('rbarut33_system'); ?><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0;"><h2>WordPress çekirdek güncellemeleri</h2><p>Bu bölüm yalnızca WordPress’in kendi sistem ve güvenlik güncellemeleri içindir.</p><?php do_action('rbarut33_core_update_tools'); ?></section><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0;"><h2>RBarut33 Tasarım güncellemeleri</h2><p>Bu bölüm yalnızca RBarut33 temasının ve tasarım dosyalarının GitHub sürümünü kontrol eder.</p><?php do_action('rbarut33_design_update_tools'); ?></section><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0;"><h2>Kurulum erişim şifresi</h2><p>Kurulum şifresini unutursanız, WordPress yönetici hesabınızla buradan yeni bir şifre belirleyebilirsiniz. Eski şifre gösterilmez.</p><form method="post"><?php wp_nonce_field('rb33_reset_setup_password_action'); ?><input type="password" name="rb33_new_setup_password" placeholder="Yeni kurulum şifresi" minlength="8" autocomplete="new-password" required><button class="button button-primary" type="submit" name="rb33_reset_setup_password" value="1">Kurulum şifresini güncelle</button></form></section><form method="post" action="options.php"><?php settings_fields('rbarut33_system_group'); ?><h2>Arama motoru doğrulama</h2><p>Google, Yandex veya Bing’in verdiği doğrulama kodunun yalnızca içerik kısmını girin. Kodlar sitenin üst bölümüne otomatik eklenir.</p><table class="form-table"><tr><th>Google doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[google_verification]" value="<?php echo esc_attr($s['google_verification']); ?>" placeholder="google-site-verification kodu"></td></tr><tr><th>Yandex doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[yandex_verification]" value="<?php echo esc_attr($s['yandex_verification']); ?>" placeholder="Yandex doğrulama kodu"></td></tr><tr><th>Bing doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[bing_verification]" value="<?php echo esc_attr($s['bing_verification']); ?>" placeholder="Bing doğrulama kodu"></td></tr></table><h2>MCP adaptörü</h2><p>MCP sunucusunun adresini ve erişim yetkilerini buradan tanımlayabilirsiniz. Token yalnızca bağlantı için kullanılır; tema dosyalarına yazılmaz.</p><table class="form-table"><tr><th>MCP sunucu adresi</th><td><input class="regular-text code" type="url" name="rbarut33_system_settings[mcp_endpoint]" value="<?php echo esc_attr($s['mcp_endpoint']); ?>" placeholder="https://mcp.example.com"></td></tr><tr><th>MCP erişim anahtarı</th><td><input class="regular-text code" type="password" name="rbarut33_system_settings[mcp_token]" value="<?php echo esc_attr($s['mcp_token']); ?>" autocomplete="new-password"></td></tr><tr><th>İzin verilen yetkiler</th><td><?php $mcp_permissions = rbarut33_mcp_permissions_array($s['mcp_permissions']); foreach (rbarut33_mcp_permission_catalog() as $permission_key => $permission_label) : ?><label style="display:block;margin:8px 0"><input type="checkbox" name="rbarut33_system_settings[mcp_permissions][]" value="<?php echo esc_attr($permission_key); ?>" <?php checked(in_array($permission_key, $mcp_permissions, true)); ?>> <?php echo esc_html($permission_label); ?> <code><?php echo esc_html($permission_key); ?></code></label><?php endforeach; ?><p class="description">MCP sunucusuna yalnızca burada tiklediğiniz yetkiler açılır. Adaptör adresi: <code><?php echo esc_html(rest_url('rbarut33/v1/mcp')); ?></code></p></td></tr></table><?php submit_button('Sistem ayarlarını kaydet'); ?></form></div><?php
+    ?><div class="wrap"><h1>RBarut33 Sistem Ayarları</h1><p>Bu ayarlar temadan bağımsız WordPress sisteminde tutulur.</p><?php settings_errors('rbarut33_system'); ?><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0;"><h2>WordPress çekirdek güncellemeleri</h2><p>Bu bölüm yalnızca WordPress’in kendi sistem ve güvenlik güncellemeleri içindir.</p><?php do_action('rbarut33_core_update_tools'); ?></section><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0;"><h2>RBarut33 Tasarım güncellemeleri</h2><p>Bu bölüm yalnızca RBarut33 temasının ve tasarım dosyalarının GitHub sürümünü kontrol eder.</p><?php do_action('rbarut33_design_update_tools'); ?></section><section style="border:1px solid #d2b48c;padding:18px;margin:18px 0;background:#faf3e0;"><h2>Kurulum erişim şifresi</h2><p>Kurulum şifresini unutursanız, WordPress yönetici hesabınızla buradan yeni bir şifre belirleyebilirsiniz. Eski şifre gösterilmez.</p><form method="post"><?php wp_nonce_field('rb33_reset_setup_password_action'); ?><input type="password" name="rb33_new_setup_password" placeholder="Yeni kurulum şifresi" minlength="8" autocomplete="new-password" required><button class="button button-primary" type="submit" name="rb33_reset_setup_password" value="1">Kurulum şifresini güncelle</button></form></section><form method="post" action="options.php"><?php settings_fields('rbarut33_system_group'); ?><h2>Arama motoru doğrulama</h2><p>Google, Yandex veya Bing’in verdiği doğrulama kodunun yalnızca içerik kısmını girin. Kodlar sitenin üst bölümüne otomatik eklenir.</p><table class="form-table"><tr><th>Google doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[google_verification]" value="<?php echo esc_attr($s['google_verification']); ?>" placeholder="google-site-verification kodu"></td></tr><tr><th>Yandex doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[yandex_verification]" value="<?php echo esc_attr($s['yandex_verification']); ?>" placeholder="Yandex doğrulama kodu"></td></tr><tr><th>Bing doğrulama</th><td><input class="regular-text" name="rbarut33_system_settings[bing_verification]" value="<?php echo esc_attr($s['bing_verification']); ?>" placeholder="Bing doğrulama kodu"></td></tr></table><h2>MCP adaptörü</h2><p>Bu sitenin kendi MCP sunucusu aşağıdaki adreste çalışır. Yapay zekâ istemcisine bu adresi ve aşağıdaki Bearer anahtarını verin. Token yalnızca bağlantı için kullanılır; tema dosyalarına yazılmaz.</p><p><strong>MCP sunucu adresi:</strong> <code><?php echo esc_html(rest_url('rbarut33/v1/mcp')); ?></code></p><table class="form-table"><tr><th>MCP erişim anahtarı</th><td><input class="regular-text code" type="password" name="rbarut33_system_settings[mcp_token]" value="<?php echo esc_attr($s['mcp_token']); ?>" autocomplete="new-password"></td></tr><tr><th>İzin verilen yetkiler</th><td><?php $mcp_permissions = rbarut33_mcp_permissions_array($s['mcp_permissions']); foreach (rbarut33_mcp_permission_catalog() as $permission_key => $permission_label) : ?><label style="display:block;margin:8px 0"><input type="checkbox" name="rbarut33_system_settings[mcp_permissions][]" value="<?php echo esc_attr($permission_key); ?>" <?php checked(in_array($permission_key, $mcp_permissions, true)); ?>> <?php echo esc_html($permission_label); ?> <code><?php echo esc_html($permission_key); ?></code></label><?php endforeach; ?><p class="description">MCP sunucusuna yalnızca burada tiklediğiniz yetkiler açılır. Adaptör adresi: <code><?php echo esc_html(rest_url('rbarut33/v1/mcp')); ?></code></p></td></tr></table><?php submit_button('Sistem ayarlarını kaydet'); ?></form></div><?php
 }
 function rbarut33_system_verification_tags() {
     $s = rbarut33_system_settings();
