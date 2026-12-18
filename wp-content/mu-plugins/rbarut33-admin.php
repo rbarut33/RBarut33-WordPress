@@ -17,9 +17,14 @@ if ( ! defined( 'WP_DEFAULT_THEME' ) && is_dir( WP_CONTENT_DIR . '/themes/rbarut
 function rbmu_theme_locked() {
     return ! ( defined( 'RB_THEME_UNLOCK' ) && RB_THEME_UNLOCK ) && is_dir( WP_CONTENT_DIR . '/themes/rbarut33' );
 }
+function rbmu_runtime_theme_slug() {
+    if ( is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) return 'rbarut33';
+    if ( is_dir( WP_CONTENT_DIR . '/themes/rbarut33-system-fallback' ) ) return 'rbarut33-system-fallback';
+    return '';
+}
 /* Etkin tema her zaman RBarut33'tür; güncelleme, içe aktarma ya da yanlış tıklama temayı değiştiremez. */
-add_filter( 'pre_option_template', function ( $v ) { if ( rbmu_theme_locked() ) return 'rbarut33'; return ( 'rbarut33' === $v && ! is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) ? '' : $v; } );
-add_filter( 'pre_option_stylesheet', function ( $v ) { if ( rbmu_theme_locked() ) return 'rbarut33'; return ( 'rbarut33' === $v && ! is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) ? '' : $v; } );
+add_filter( 'pre_option_template', function ( $v ) { $runtime = rbmu_runtime_theme_slug(); return $runtime ? $runtime : $v; } );
+add_filter( 'pre_option_stylesheet', function ( $v ) { $runtime = rbmu_runtime_theme_slug(); return $runtime ? $runtime : $v; } );
 /* Tema, WordPress.org'daki başka bir temayla karışıp "güncellenmesin" */
 add_filter( 'http_request_args', function ( $r, $url ) {
     if ( is_string( $url ) && 0 === strpos( $url, 'https://api.wordpress.org/themes/update-check/' ) && isset( $r['body']['themes'] ) ) {
@@ -74,6 +79,10 @@ add_filter( 'themes_api', function ( $res, $action, $args ) {
     if ( 'feature_list' === $action ) { return array(); }
     return $res;
 }, 5, 3 );
+add_filter( 'wp_prepare_themes_for_js', function ( $themes ) {
+    unset( $themes['rbarut33-system-fallback'] );
+    return $themes;
+} );
 /* Gereksiz arka plan istekleri: tarayıcı uyarısı, PHP uyarısı, etkinlik/haber akışı */
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
     if ( is_string( $url ) && preg_match( '~^https?://api\.wordpress\.org/(core/browse-happy|events)/~', $url ) ) {
