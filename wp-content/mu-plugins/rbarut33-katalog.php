@@ -15,9 +15,9 @@ function rb33_catalog_github_results($section, $platform, $query) {
     $kind = $section === 'themes' ? 'wordpress-theme' : 'wordpress-plugin';
     $terms = trim($query);
     if ($platform === 'rbarut33') {
-        $search = 'user:rbarut33 topic:' . $kind . ($terms !== '' ? ' ' . $terms : '');
+        $search = 'user:rbarut33 ' . ($section === 'themes' ? 'theme' : 'plugin') . ($terms !== '' ? ' ' . $terms : '');
     } else {
-        $search = ($terms !== '' ? $terms . ' ' : '') . 'topic:' . $kind;
+        $search = ($terms !== '' ? $terms . ' ' : '') . ($section === 'themes' ? 'wordpress theme' : 'wordpress plugin');
     }
     $url = add_query_arg(array('q' => $search, 'sort' => 'stars', 'order' => 'desc', 'per_page' => 24), 'https://api.github.com/search/repositories');
     $cache_key = 'rb33_catalog_' . md5($section . '|' . $platform . '|' . strtolower($terms));
@@ -104,7 +104,7 @@ function rb33_catalog_page() {
                   <h3><?php echo esc_html($name); ?></h3>
                   <p><?php echo esc_html(wp_trim_words($description, 24)); ?></p>
                   <div class="rb33-catalog-item-actions">
-                    <a class="button" href="<?php echo esc_url($target); ?>" <?php echo $is_theme ? 'target="_blank" rel="noopener"' : 'class="button thickbox"'; ?>>Ayrıntılar</a>
+                    <a class="button <?php echo !$is_theme ? 'thickbox' : ''; ?>" href="<?php echo esc_url($target); ?>" <?php echo $is_theme ? 'target="_blank" rel="noopener"' : ''; ?>>Ayrıntılar</a>
                     <a class="button button-primary" href="<?php echo esc_url($install); ?>">Kur</a>
                   </div>
                 </div>
