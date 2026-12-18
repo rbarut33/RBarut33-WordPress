@@ -79,7 +79,23 @@ add_action( 'admin_bar_menu', function ( $bar ) {
     $bar->remove_node( 'rb33-design-shortcut' );
     $bar->remove_node( 'customize-background' );
     $bar->remove_node( 'customize-header' );
-}, 999 );
+    if ( current_user_can( 'manage_options' ) ) {
+        $bar->add_node( array(
+            'id' => 'rb33-admin-dashboard',
+            'title' => '<span class="ab-icon dashicons dashicons-admin-home" aria-hidden="true"></span><span class="ab-label">Admin paneline geç</span>',
+            'href' => admin_url(),
+            'meta' => array( 'class' => 'rb33-admin-dashboard', 'title' => 'Admin paneline geç' ),
+        ) );
+    }
+}, 1 );
+add_action( 'admin_menu', function () {
+    remove_submenu_page( 'themes.php', 'rb33-theme-add' );
+    remove_submenu_page( 'plugins.php', 'rb33-plugin-add' );
+}, 1001 );
+add_action( 'admin_head', function () {
+    if ( empty( $_GET['embedded'] ) || empty( $_GET['page'] ) || ! in_array( sanitize_key( $_GET['page'] ), array( 'rb33-theme-add', 'rb33-plugin-add' ), true ) ) return;
+    echo '<style>#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin-left:0!important;padding-left:0!important}#wpbody{padding-top:0!important}#wpbody-content>.wrap.rb33-add-wrap{max-width:none!important;margin:0!important;padding:12px!important}html.wp-toolbar{padding-top:0!important}body.wp-admin{background:#faf3e0!important}</style>';
+}, 99 );
 add_filter( 'admin_footer_text', function () { return 'RBarut33 • Modern Defter yönetimi'; } );
 add_filter( 'update_footer', '__return_empty_string', 99 );
 add_filter( 'xmlrpc_enabled', '__return_false' );
@@ -149,10 +165,21 @@ add_action( 'login_enqueue_scripts', function () {
 /* Tema ve eklenti listelerindeki Ekle düğmesi tek RBarut33 ekleme ekranını açar. */
 add_action('admin_footer', function () {
     global $pagenow;
-    if (!in_array($pagenow, array('themes.php', 'plugins.php'), true)) return;
-    $url = admin_url('admin.php?page=' . ('themes.php' === $pagenow ? 'rb33-theme-add' : 'rb33-plugin-add'));
+    if (!in_array($pagenow, array('themes.php', 'plugins.php'), true) || !current_user_can('manage_options')) return;
+    $page = 'themes.php' === $pagenow ? 'rb33-theme-add' : 'rb33-plugin-add';
+    $url = admin_url('admin.php?page=' . $page . '&embedded=1');
     ?>
-    <script>(function(){var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));if(!h)return;var b=w.querySelector('a.page-title-action')||document.createElement('a');b.href=<?php echo wp_json_encode($url); ?>;b.textContent='Ekle';b.className='page-title-action rb33-add-action';if(!b.parentNode)h.parentNode.insertBefore(b,h.nextSibling);})();</script>
+    <script>(function(){
+      var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));
+      if(!h||document.getElementById('rb33-add-modal'))return;
+      var b=w.querySelector('a.page-title-action')||document.createElement('button');
+      b.type='button';b.href=undefined;b.textContent='Ekle';b.className='page-title-action rb33-add-action';
+      b.addEventListener('click',function(){
+        var modal=document.getElementById('rb33-add-modal');
+        if(!modal){modal=document.createElement('div');modal.id='rb33-add-modal';modal.innerHTML='<div class="rb33-add-modal-backdrop"></div><section class="rb33-add-modal-panel" role="dialog" aria-modal="true" aria-label="Ekle"><header><strong>Yeni içerik ekle</strong><button type="button" class="rb33-add-modal-close" aria-label="Kapat">×</button></header><iframe title="Ekle ve yükle" src="<?php echo esc_url($url); ?>"></iframe></section>';document.body.appendChild(modal);modal.querySelector('.rb33-add-modal-close').addEventListener('click',function(){modal.remove()});modal.querySelector('.rb33-add-modal-backdrop').addEventListener('click',function(){modal.remove()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('rb33-add-modal'))document.getElementById('rb33-add-modal').remove()},{once:true});}
+      });
+      if(!b.parentNode)h.parentNode.insertBefore(b,h.nextSibling);
+    })();</script>
     <?php
 });
 
@@ -165,15 +192,41 @@ add_filter('plugin_action_links', function($actions, $plugin_file) {
     return $actions;
 }, 20, 2);
 
-/* Etkin olmayan temalarda da WordPress'in yerleşik silme onayı görünür. */
+/* Tema silme: etkin tema da güvenli biçimde sistem yedeğine geçilerek silinebilir. */
+function rb33_delete_theme_request() {
+    if ( ! current_user_can( 'delete_themes' ) ) wp_die( 'Bu işlem için yetkiniz yok.' );
+    $slug = isset( $_GET['stylesheet'] ) ? sanitize_key( wp_unslash( $_GET['stylesheet'] ) ) : '';
+    if ( ! $slug || 'rbarut33-system-fallback' === $slug ) wp_die( 'Sistem yedek teması silinemez.' );
+    check_admin_referer( 'rb33_delete_theme_' . $slug );
+    if ( ! function_exists( 'delete_theme' ) ) require_once ABSPATH . 'wp-admin/includes/theme.php';
+    $themes = wp_get_themes();
+    if ( ! isset( $themes[ $slug ] ) ) wp_die( 'Tema bulunamadı.' );
+    if ( get_stylesheet() === $slug ) {
+        if ( ! is_dir( WP_CONTENT_DIR . '/themes/rbarut33-system-fallback' ) ) wp_die( 'Sistem yedek teması bulunamadı; etkin tema silinmedi.' );
+        switch_theme( 'rbarut33-system-fallback' );
+    }
+    $deleted = delete_theme( $slug );
+    if ( is_wp_error( $deleted ) || false === $deleted || null === $deleted ) {
+        wp_die( is_wp_error( $deleted ) ? esc_html( $deleted->get_error_message() ) : 'Tema silinemedi. Sunucu dosya izinlerini kontrol edin.' );
+    }
+    $remaining = array_diff( array_keys( wp_get_themes() ), array( 'rbarut33-system-fallback' ) );
+    if ( empty( $remaining ) ) {
+        update_option( 'rbmu_yon_acik', false );
+        update_option( 'rb_bakim_acik', true );
+    }
+    wp_safe_redirect( add_query_arg( array( 'rb33_theme_deleted' => 1 ), admin_url( 'themes.php' ) ) );
+    exit;
+}
+add_action( 'admin_post_rb33_delete_theme', 'rb33_delete_theme_request' );
+
 add_action('admin_footer-themes.php', function() {
     if (!current_user_can('delete_themes')) return;
-    $active = get_stylesheet();
     $links = array();
     foreach (wp_get_themes() as $stylesheet => $theme) {
-        if ($stylesheet === $active) continue;
-        $url = wp_nonce_url(admin_url('themes.php?action=delete&stylesheet=' . urlencode($stylesheet)), 'delete-theme_' . $stylesheet);
+        if ($stylesheet === 'rbarut33-system-fallback') continue;
+        $url = wp_nonce_url(admin_url('admin-post.php?action=rb33_delete_theme&stylesheet=' . urlencode($stylesheet)), 'rb33_delete_theme_' . $stylesheet);
         $links[$stylesheet] = $url;
     }
     echo '<script>(function(){var links=' . wp_json_encode($links) . ';document.querySelectorAll(".theme[data-slug]").forEach(function(card){var slug=card.getAttribute("data-slug");if(!links[slug]||card.querySelector(".rb33-theme-delete"))return;var actions=card.querySelector(".theme-actions")||card.querySelector(".theme-id-container");if(!actions)return;var a=document.createElement("a");a.className="button button-link-delete rb33-theme-delete";a.href=links[slug];a.textContent="Temayı sil";a.addEventListener("click",function(e){if(!window.confirm("Bu temayı kalıcı olarak silmek istiyor musunuz?"))e.preventDefault();});actions.appendChild(a);});})();</script>';
+    if ( isset( $_GET['rb33_theme_deleted'] ) ) echo '<div class="notice notice-success is-dismissible"><p>Tema silindi.</p></div>';
 });
