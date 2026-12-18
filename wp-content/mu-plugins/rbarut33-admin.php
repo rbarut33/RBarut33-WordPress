@@ -74,29 +74,30 @@ add_action( 'wp_dashboard_setup', function () {
 }, 100 );
 /* RBarut33 yatay logosu üst çubukta değil, dikey yönetim menüsünün üzerinde gösterilir. */
 add_action( 'admin_bar_menu', function ( $bar ) {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    if ( is_admin() ) {
+        $bar->add_node( array(
+            'id' => 'rb33-view-site',
+            'title' => '<span class="ab-icon dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><span class="ab-label">Siteyi gör</span>',
+            'href' => home_url( '/' ),
+            'meta' => array( 'class' => 'rb33-view-site', 'title' => 'Siteyi gör' ),
+        ) );
+    } else {
+        $bar->add_node( array(
+            'id' => 'rb33-admin-dashboard',
+            'title' => '<span class="ab-icon dashicons dashicons-admin-home" aria-hidden="true"></span><span class="ab-label">Admin paneline geç</span>',
+            'href' => admin_url(),
+            'meta' => array( 'class' => 'rb33-admin-dashboard', 'title' => 'Admin paneline geç' ),
+        ) );
+    }
+}, 1 );
+add_action( 'admin_bar_menu', function ( $bar ) {
     $bar->remove_node( 'wp-logo' );
     $bar->remove_node( 'site-name' );
     $bar->remove_node( 'search' );
     $bar->remove_node( 'rb33-design-shortcut' );
     $bar->remove_node( 'customize-background' );
     $bar->remove_node( 'customize-header' );
-    if ( current_user_can( 'manage_options' ) ) {
-        if ( is_admin() ) {
-            $bar->add_node( array(
-                'id' => 'rb33-view-site',
-                'title' => '<span class="ab-icon dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><span class="ab-label">Siteyi gör</span>',
-                'href' => home_url( '/' ),
-                'meta' => array( 'class' => 'rb33-view-site', 'title' => 'Siteyi gör' ),
-            ) );
-        } else {
-            $bar->add_node( array(
-                'id' => 'rb33-admin-dashboard',
-                'title' => '<span class="ab-icon dashicons dashicons-admin-home" aria-hidden="true"></span><span class="ab-label">Admin paneline geç</span>',
-                'href' => admin_url(),
-                'meta' => array( 'class' => 'rb33-admin-dashboard', 'title' => 'Admin paneline geç' ),
-            ) );
-        }
-    }
 }, 999 );
 add_action( 'admin_menu', function () {
     remove_submenu_page( 'themes.php', 'rb33-theme-add' );
