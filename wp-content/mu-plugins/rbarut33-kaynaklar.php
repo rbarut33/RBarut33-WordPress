@@ -42,8 +42,8 @@ add_action( 'all_admin_notices', function () {
 } );
 
 add_action( 'admin_menu', function () {
-    add_plugins_page( 'Diğer kaynaklar', 'Diğer kaynaklar', 'install_plugins', 'rbmu-ara-eklenti', function () { rbmu_ara_sayfa( 'eklenti' ); } );
-    add_theme_page( 'Diğer kaynaklar', 'Diğer kaynaklar', 'install_themes', 'rbmu-ara-tema', function () { rbmu_ara_sayfa( 'tema' ); } );
+    add_plugins_page( 'Eklenti kaynakları', 'Eklenti kaynakları', 'install_plugins', 'rbmu-ara-eklenti', function () { rbmu_ara_sayfa( 'eklenti' ); } );
+    add_theme_page( 'Tema kaynakları', 'Tema kaynakları', 'install_themes', 'rbmu-ara-tema', function () { rbmu_ara_sayfa( 'tema' ); } );
 } );
 
 /* Arama sonuçları ortak biçime çevrilir: ad, adres, açıklama, yıldız, kimlik */
