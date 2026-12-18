@@ -131,17 +131,7 @@ add_action( 'wp_dashboard_setup', function () {
         remove_meta_box( $id, 'dashboard', 'normal' );
     }
 }, 100 );
-/* Marka düğümü en başta oluşturulur; WordPress logosu daha sonra eklenip aşağıdaki
-   geç aşama temizliğinde kaldırılır. Böylece yatay RBarut33 logosu sol başta kalır. */
-add_action( 'admin_bar_menu', function ( $bar ) {
-    $rb_wordmark = function_exists( 'rbmu_wordmark_url' ) ? rbmu_wordmark_url() : content_url( 'themes/rbarut33/assets/img/logo.png' );
-    $bar->add_node( array(
-        'id'    => 'rb33-brand',
-        'title' => $rb_wordmark ? '<img class="rb33-admin-wordmark" src="' . esc_url( $rb_wordmark ) . '" alt="" />' : '',
-        'href'  => home_url( '/' ),
-        'meta'  => array( 'title' => 'RBarut33 ana sayfasına git', 'class' => 'rb33-brand-node' ),
-    ) );
-}, 1 );
+/* RBarut33 yatay logosu üst çubukta değil, dikey yönetim menüsünün üzerinde gösterilir. */
 add_action( 'admin_bar_menu', function ( $bar ) {
     $bar->remove_node( 'wp-logo' );
     $bar->remove_node( 'site-name' );
