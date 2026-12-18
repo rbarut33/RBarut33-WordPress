@@ -16,14 +16,53 @@ require_once __DIR__ . '/rbarut33-system/maintenance.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
 
-/* Yönlendirme, ayrı bir eklenti değil RBarut33 sistem özelliğidir. */
-add_action('customize_register', function ($c) {
-    $c->add_section('rbmu_yon', array('title' => 'RBarut33 Yönlendirme', 'priority' => 31));
-    $c->add_setting('rbmu_yon_acik', array('type' => 'option', 'default' => '', 'capability' => 'manage_options', 'sanitize_callback' => function ($v) { return $v ? '1' : ''; }));
-    $c->add_control('rbmu_yon_acik', array('section' => 'rbmu_yon', 'type' => 'checkbox', 'label' => 'Yönlendirmeyi aç', 'description' => 'Ziyaretçileri aynı yol korunarak yeni kök adrese gönderir. Yönetici ve editörler yönlendirilmez.'));
-    $c->add_setting('rbmu_yon_adres', array('type' => 'option', 'default' => '', 'capability' => 'manage_options', 'sanitize_callback' => 'esc_url_raw'));
-    $c->add_control('rbmu_yon_adres', array('section' => 'rbmu_yon', 'type' => 'url', 'label' => 'Yeni kök adres', 'description' => 'Örnek: https://yenisite.com'));
-});
+/* Yönlendirme ayarları: Ayarlar > Yönlendirme altında doğrudan yönetilir. */
+function rbarut33_redirect_admin_save() {
+    if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_save_redirect'])) return;
+    check_admin_referer('rb33_save_redirect_action');
+    $enabled = !empty($_POST['rbmu_yon_acik']) ? '1' : '';
+    $address = isset($_POST['rbmu_yon_adres']) ? esc_url_raw(trim(wp_unslash($_POST['rbmu_yon_adres']))) : '';
+    if ($address !== '' && !preg_match('~^https?://~i', $address)) {
+        add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
+        return;
+    }
+    update_option('rbmu_yon_adres', $address);
+    update_option('rbmu_yon_acik', $enabled);
+    add_settings_error('rb33_redirect', 'rb33_redirect_saved', 'Yönlendirme ayarları kaydedildi.', 'updated');
+}
+add_action('admin_init', 'rbarut33_redirect_admin_save');
+
+function rbarut33_redirect_admin_page() {
+    if (!current_user_can('manage_options')) return;
+    $enabled = (bool) get_option('rbmu_yon_acik');
+    $address = (string) get_option('rbmu_yon_adres');
+    ?>
+    <div class="wrap">
+        <h1>Yönlendirme</h1>
+        <p>Eski sitenize gelen ziyaretçileri, aynı sayfa yolu korunarak belirlediğiniz yeni kök adrese yönlendirir. WordPress yöneticileri ve editörleri yönlendirilmez.</p>
+        <?php settings_errors('rb33_redirect'); ?>
+        <form method="post">
+            <?php wp_nonce_field('rb33_save_redirect_action'); ?>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row">Yönlendirme durumu</th>
+                    <td><label><input type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>> Yönlendirmeyi etkinleştir</label></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="rbmu_yon_adres">Yeni kök adres</label></th>
+                    <td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com"><p class="description">Örnek: https://yenisite.com</p></td>
+                </tr>
+            </table>
+            <?php submit_button('Yönlendirme ayarlarını kaydet', 'primary', 'rb33_save_redirect'); ?>
+        </form>
+        <p><strong>Mevcut durum:</strong> <?php echo $enabled && $address ? 'Yönlendirme açık' : 'Yönlendirme kapalı'; ?></p>
+    </div>
+    <?php
+}
+add_action('admin_menu', function () {
+    add_options_page('Yönlendirme', 'Yönlendirme', 'manage_options', 'rb33-redirect', 'rbarut33_redirect_admin_page');
+}, 25);
+
 add_action('template_redirect', function () {
     if (!get_option('rbmu_yon_acik') || current_user_can('manage_options') || is_customize_preview()) return;
     $hedef = untrailingslashit((string) get_option('rbmu_yon_adres'));
@@ -309,7 +348,7 @@ function rbarut33_status_admin_bar($bar) {
     if (function_exists('rbarut33_maintenance_active') && rbarut33_maintenance_active()) {
         $bar->add_node(array('id' => 'rb33-status-maintenance', 'title' => '<span class="rb33-status-icon" title="Bakım modu açık" aria-label="Bakım modu açık">🛠</span>', 'href' => admin_url('customize.php'), 'meta' => array('title' => 'Bakım modu açık')));
     } elseif (get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres')) {
-        $bar->add_node(array('id' => 'rb33-status-redirect', 'title' => '<span class="rb33-status-icon" title="Yönlendirme açık" aria-label="Yönlendirme açık">↪</span>', 'href' => admin_url('customize.php'), 'meta' => array('title' => 'Yönlendirme açık')));
+        $bar->add_node(array('id' => 'rb33-status-redirect', 'title' => '<span class="rb33-status-icon" title="Yönlendirme açık" aria-label="Yönlendirme açık">↪</span>', 'href' => admin_url('options-general.php?page=rb33-redirect'), 'meta' => array('title' => 'Yönlendirme açık')));
     }
 }
 add_action('admin_bar_menu', 'rbarut33_status_admin_bar', 90);
