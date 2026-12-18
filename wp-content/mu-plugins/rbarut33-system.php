@@ -26,6 +26,10 @@ function rbarut33_redirect_admin_save() {
         add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
         return;
     }
+    if ($enabled === '1') {
+        // Yönlendirme açılırsa bakım modu kapanır; aynı anda yalnızca biri etkin kalır.
+        update_option('rb_bakim_acik', false);
+    }
     update_option('rbmu_yon_adres', $address);
     update_option('rbmu_yon_acik', $enabled);
     add_settings_error('rb33_redirect', 'rb33_redirect_saved', 'Yönlendirme ayarları kaydedildi.', 'updated');
