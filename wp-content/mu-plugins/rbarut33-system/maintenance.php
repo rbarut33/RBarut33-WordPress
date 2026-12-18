@@ -57,12 +57,8 @@ function rbarut33_maintenance_customizer($wp_customize) {
         'title'    => 'RBarut33 Bakım Modu',
         'priority' => 30,
     ));
-    $wp_customize->add_setting('rb_bakim_acik', array('default' => false, 'type' => 'option', 'sanitize_callback' => 'rest_sanitize_boolean'));
-    $wp_customize->add_control('rb_bakim_acik', array(
-        'section' => 'rbarut33_bakim', 'type' => 'checkbox',
-        'label'   => 'Bakım modunu aç',
-        'description' => 'Açıkken ziyaretçiler bakım sayfasını görür. Giriş yapmış yöneticiler ve editörler siteyi normal görür.',
-    ));
+    // Bakım aç/kapat anahtarı yalnızca Ayarlar > Bakım Modu ekranında bulunur.
+    // Özelleştir alanı yalnızca bakım sayfası metinlerini ve bağlantılarını düzenler.
     $wp_customize->add_setting('rb_bakim_baslik', array('default' => 'Bakımdayız, Onarımdayız', 'type' => 'option', 'sanitize_callback' => 'sanitize_text_field'));
     $wp_customize->add_control('rb_bakim_baslik', array('section' => 'rbarut33_bakim', 'type' => 'text', 'label' => 'Başlık'));
     $wp_customize->add_setting('rb_bakim_mesaj', array('default' => 'Şu anda sitemizde planlı bir bakım, onarım ve iyileştirme çalışması yürütüyoruz. Daha hızlı, daha temiz ve daha keyifli bir deneyim için kısa bir süreliğine kapılarımızı kapattık. Anlayışınız için teşekkür ederiz.', 'type' => 'option', 'sanitize_callback' => 'sanitize_textarea_field'));
@@ -147,7 +143,7 @@ add_action('admin_menu', function () {
 
 
 function rbarut33_maintenance_active() {
-    return (bool) get_option('rb_bakim_acik', false);
+    return function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled(get_option('rb_bakim_acik', false)) : in_array(strtolower(trim((string) get_option('rb_bakim_acik', false))), array('1', 'true', 'yes', 'on'), true);
 }
 
 /**
@@ -155,13 +151,13 @@ function rbarut33_maintenance_active() {
  * Böylece ziyaretçilere aynı anda yalnızca tek bir geçiş/bilgilendirme sayfası gösterilir.
  */
 function rbarut33_maintenance_exclusive_mode($old_value, $new_value) {
-    if (rest_sanitize_boolean($new_value)) {
+    if (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($new_value) : rest_sanitize_boolean($new_value)) {
         update_option('rbmu_yon_acik', '');
     }
 }
 add_action('update_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode', 10, 2);
 function rbarut33_maintenance_exclusive_mode_added($option, $value) {
-    if (rest_sanitize_boolean($value)) {
+    if (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($value) : rest_sanitize_boolean($value)) {
         update_option('rbmu_yon_acik', '');
     }
 }
