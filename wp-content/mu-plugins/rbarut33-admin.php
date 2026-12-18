@@ -241,3 +241,7 @@ add_action('admin_footer-themes.php', function() {
     echo '<script>(function(){var links=' . wp_json_encode($links) . ';function apply(){document.querySelectorAll(".theme[data-slug=\"rbarut33-system-fallback\"]").forEach(function(card){card.remove();});document.querySelectorAll(".theme[data-slug]").forEach(function(card){var slug=card.getAttribute("data-slug");if(!links[slug]||card.querySelector(".rb33-theme-delete"))return;var actions=card.querySelector(".theme-actions")||card.querySelector(".theme-id-container");if(!actions)return;var a=document.createElement("a");a.className="button button-link-delete rb33-theme-delete";a.href=links[slug];a.textContent="Temayı sil";a.addEventListener("click",function(e){if(!window.confirm("Bu temayı kalıcı olarak silmek istiyor musunuz?"))e.preventDefault();});actions.appendChild(a);});}if(document.readyState==="complete")apply();else window.addEventListener("load",apply);})();</script>';
     if ( isset( $_GET['rb33_theme_deleted'] ) ) echo '<div class="notice notice-success is-dismissible"><p>Tema silindi.</p></div>';
 });
+
+
+/* Yatay menü yönetimi ve hesap bağlantılarının dikey menüye taşınması. */
+require_once __DIR__ . '/rbarut33-horizontal-menu.php';
