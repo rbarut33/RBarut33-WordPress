@@ -51,6 +51,7 @@ function rb33_catalog_language_names($section, $slug, $version) {
         }
     }
     $names = array_values(array_unique($names));
+    usort($names, function($a, $b) { $at = stripos($a, 'tr_TR') !== false ? 0 : 1; $bt = stripos($b, 'tr_TR') !== false ? 0 : 1; return $at <=> $bt; });
     set_transient($key, $names, 12 * HOUR_IN_SECONDS);
     return $names;
 }
@@ -77,6 +78,7 @@ function rb33_catalog_page() {
     $platform = isset($_GET['platform']) ? sanitize_key($_GET['platform']) : 'wordpress';
     if (!in_array($platform, array('wordpress', 'github'), true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
+    $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : (get_locale() === 'tr_TR' ? 'tr_TR' : 'all');
     $is_theme = $section === 'themes';
     $heading = $is_theme ? 'Tema Ekle' : 'Eklenti Ekle';
     $results = $platform === 'wordpress' ? rb33_catalog_wordpress_results($section, $query) : rb33_catalog_github_results($section, $platform, $query);
@@ -97,6 +99,7 @@ function rb33_catalog_page() {
           <label for="rb33-catalog-q"><?php echo $is_theme ? 'Tema ara' : 'Eklenti ara'; ?></label>
           <input id="rb33-catalog-q" type="search" name="q" value="<?php echo esc_attr($query); ?>" placeholder="<?php echo $is_theme ? 'Tema adı veya özellik...' : 'Eklenti adı veya özellik...'; ?>">
         </div>
+        <div class="rb33-language-filter"><label for="rb33-catalog-language">Dil desteği</label><select id="rb33-catalog-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div>
         <button class="button button-primary" type="submit">Ara</button>
       </form>
       <h2 class="rb33-catalog-results-title"><?php echo $query === '' ? 'Popüler ' . ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
@@ -113,6 +116,7 @@ function rb33_catalog_page() {
               $description = isset($item->description) ? wp_strip_all_tags($item->description) : '';
               $item_version = isset($item->version) ? (string) $item->version : '';
               $language_names = rb33_catalog_language_names($section, $slug, $item_version);
+              if ($language_filter === 'tr_TR' && $platform === 'wordpress' && !array_filter($language_names, function($language_name) { return stripos($language_name, 'tr_TR') !== false; })) continue;
               $language_text = $language_names ? implode(', ', array_slice($language_names, 0, 8)) : 'WordPress.org dil paketi listesinde bilgi bulunamadı.';
               $image = '';
               $target = '';
@@ -161,8 +165,8 @@ function rb33_catalog_page() {
     </div>
     <style>
       .rb33-catalog-wrap{max-width:1180px}
-      .rb33-catalog-search{display:grid;grid-template-columns:minmax(190px,230px) minmax(240px,1fr) auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
-      .rb33-platform-select,.rb33-platform-query{display:flex;flex-direction:column;gap:6px;min-width:0}
+      .rb33-catalog-search{display:grid;grid-template-columns:minmax(170px,210px) minmax(200px,1fr) minmax(130px,170px) auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
+      .rb33-platform-select,.rb33-platform-query,.rb33-language-filter{display:flex;flex-direction:column;gap:6px;min-width:0}
       .rb33-catalog-search label{display:block;color:#800020;font-weight:600;font-size:13px}
       .rb33-catalog-search select{display:block;width:100%;min-width:0;max-width:100%;height:42px;border:1px solid #800020;border-radius:3px;background-color:#fffdf6;color:#222;padding:0 34px 0 11px;box-sizing:border-box}
       .rb33-catalog-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
