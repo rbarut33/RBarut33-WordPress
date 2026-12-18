@@ -151,8 +151,9 @@ function rbarut33_maintenance_active() {
  * Böylece ziyaretçilere aynı anda yalnızca tek bir geçiş/bilgilendirme sayfası gösterilir.
  */
 function rbarut33_maintenance_exclusive_mode($old_value, $new_value) {
-    if (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($new_value) : rest_sanitize_boolean($new_value)) {
-        update_option('rbmu_yon_acik', '');
+    if ((function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($new_value) : rest_sanitize_boolean($new_value))
+        && (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false)) : rest_sanitize_boolean(get_option('rbmu_yon_acik', false)))) {
+        update_option('rbmu_yon_acik', false);
     }
 }
 add_action('update_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode', 10, 2);
