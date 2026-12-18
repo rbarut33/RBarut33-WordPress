@@ -136,6 +136,9 @@ function rb33_catalog_page() {
     if ($platform === 'wordpress') $results = rb33_catalog_wordpress_results($section, $query);
     elseif ($platform === 'github') $results = rb33_catalog_github_results($section, $platform, $query);
     else $results = rb33_catalog_envato_results($section, $query, $envato_token);
+    if ($platform === 'github' && $price_filter === 'free' && is_array($results)) {
+        $results = array_values(array_filter($results, 'rb33_catalog_github_is_free'));
+    }
     ?>
     <div class="wrap rb33-catalog-wrap">
       <h1><?php echo esc_html($heading); ?></h1>
