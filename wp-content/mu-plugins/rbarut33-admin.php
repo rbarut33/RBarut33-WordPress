@@ -12,14 +12,14 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /* ---------------------------------------------------------------- Tema: değişmez ---------- */
-if ( ! defined( 'WP_DEFAULT_THEME' ) ) { define( 'WP_DEFAULT_THEME', 'rbarut33' ); }
+if ( ! defined( 'WP_DEFAULT_THEME' ) && is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) { define( 'WP_DEFAULT_THEME', 'rbarut33' ); }
 
 function rbmu_theme_locked() {
     return ! ( defined( 'RB_THEME_UNLOCK' ) && RB_THEME_UNLOCK ) && is_dir( WP_CONTENT_DIR . '/themes/rbarut33' );
 }
 /* Etkin tema her zaman RBarut33'tür; güncelleme, içe aktarma ya da yanlış tıklama temayı değiştiremez. */
-add_filter( 'pre_option_template', function ( $v ) { return rbmu_theme_locked() ? 'rbarut33' : $v; } );
-add_filter( 'pre_option_stylesheet', function ( $v ) { return rbmu_theme_locked() ? 'rbarut33' : $v; } );
+add_filter( 'pre_option_template', function ( $v ) { if ( rbmu_theme_locked() ) return 'rbarut33'; return ( 'rbarut33' === $v && ! is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) ? '' : $v; } );
+add_filter( 'pre_option_stylesheet', function ( $v ) { if ( rbmu_theme_locked() ) return 'rbarut33'; return ( 'rbarut33' === $v && ! is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) ? '' : $v; } );
 /* Tema, WordPress.org'daki başka bir temayla karışıp "güncellenmesin" */
 add_filter( 'http_request_args', function ( $r, $url ) {
     if ( is_string( $url ) && 0 === strpos( $url, 'https://api.wordpress.org/themes/update-check/' ) && isset( $r['body']['themes'] ) ) {
@@ -45,6 +45,14 @@ add_action( 'admin_menu', function () {
         add_submenu_page( 'plugins.php', 'Eklenti yükle', 'Eklenti yükle', 'install_plugins', 'plugin-install.php?tab=upload' );
     }
 }, 99 );
+
+/* Kurulumda tema seçilmediyse boş/kırık tema kartı yerine açık yönlendirme göster. */
+add_action( 'admin_notices', function () {
+    if ( ! current_user_can( 'install_themes' ) || is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) return;
+    global $pagenow;
+    if ( 'themes.php' !== $pagenow && 'index.php' !== $pagenow ) return;
+    echo '<div class="notice notice-info"><p><strong>RBarut33 teması bu kurulumda yüklenmedi.</strong> Yeni bir sayfa tasarımı için üstteki <a href="' . esc_url( admin_url( 'theme-install.php' ) ) . '">Ekle</a> veya <a href="' . esc_url( admin_url( 'theme-install.php?tab=upload' ) ) . '">Yükle</a> seçeneğini kullanabilirsiniz.</p></div>';
+} );
 
 /* Katalog sayfaları arama yapılmadıkça WordPress.org'a hiç istek göndermez (veri tasarrufu, öneri/reklam yok) */
 function rbmu_catalog_idle( $args ) {
@@ -156,7 +164,7 @@ function rbmu_icon_url() {
     foreach ( array( 'assets/img/icon-192.png', 'assets/img/icon.png', 'assets/img/logo.png' ) as $f ) {
         if ( file_exists( WP_CONTENT_DIR . '/themes/rbarut33/' . $f ) ) { return content_url( 'themes/rbarut33/' . $f ); }
     }
-    return '';
+    return file_exists( WP_CONTENT_DIR . '/uploads/rbarut33-icon.png' ) ? content_url( 'uploads/rbarut33-icon.png' ) : '';
 }
 add_action( 'admin_enqueue_scripts', function () {
     wp_enqueue_style( 'rbarut33-admin', content_url( 'mu-plugins/rbarut33-admin.css' ), array(), filemtime( __DIR__ . '/rbarut33-admin.css' ) );

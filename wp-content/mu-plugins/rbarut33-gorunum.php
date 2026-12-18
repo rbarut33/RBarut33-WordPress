@@ -5,7 +5,12 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function rbmu_logo() { return content_url( 'themes/rbarut33/assets/img/icon.png' ); }
+function rbmu_logo() {
+    $theme_icon = WP_CONTENT_DIR . '/themes/rbarut33/assets/img/icon.png';
+    if ( file_exists( $theme_icon ) ) return content_url( 'themes/rbarut33/assets/img/icon.png' );
+    $uploaded_icon = WP_CONTENT_DIR . '/uploads/rbarut33-icon.png';
+    return file_exists( $uploaded_icon ) ? content_url( 'uploads/rbarut33-icon.png' ) : '';
+}
 
 /* Site simgesi seçilmemişse (sekme, düzenleyici, favicon) RBarut33 simgesi kullanılır */
 add_filter( 'get_site_icon_url', function ( $url ) { return $url ? $url : rbmu_logo(); } );
