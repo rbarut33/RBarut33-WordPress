@@ -114,7 +114,7 @@ function rb33_add_upload_package() {
     if (empty($_FILES['rb33_package']['name'])) wp_die('Yüklenecek ZIP dosyasını seçin.');
     require_once ABSPATH . 'wp-admin/includes/file.php';
     require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-    $upload = wp_handle_upload($_FILES['rb33_package'], array('test_form'=>false,'mimes'=>array('zip'=>'application/zip,application/x-zip-compressed,multipart/x-zip')));
+    $upload = wp_handle_upload($_FILES['rb33_package'], array('test_form'=>false,'mimes'=>array('zip'=>'application/zip')));
     if (isset($upload['error'])) wp_die(esc_html($upload['error']));
     $skin = new Automatic_Upgrader_Skin();
     $upgrader = $is_theme ? new Theme_Upgrader($skin) : new Plugin_Upgrader($skin);
