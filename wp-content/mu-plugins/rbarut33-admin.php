@@ -42,13 +42,6 @@ add_filter( 'auto_update_theme', function ( $update, $item = null ) {
 }, 10, 2 );
 /* WordPress'in kendi Görünüm > Temalar ve Eklentiler > Yeni ekle menüleri kullanılır. */
 
-/* Kurulumda tema seçilmediyse boş/kırık tema kartı yerine açık yönlendirme göster. */
-add_action( 'admin_notices', function () {
-    if ( ! current_user_can( 'install_themes' ) || is_dir( WP_CONTENT_DIR . '/themes/rbarut33' ) ) return;
-    global $pagenow;
-    if ( 'themes.php' !== $pagenow && 'index.php' !== $pagenow ) return;
-    echo '<div class="notice notice-info"><p><strong>RBarut33 teması bu kurulumda yüklenmedi.</strong> Yeni bir sayfa tasarımı için üstteki <a href="' . esc_url( admin_url( 'theme-install.php' ) ) . '">Ekle</a> veya <a href="' . esc_url( admin_url( 'theme-install.php?tab=upload' ) ) . '">Yükle</a> seçeneğini kullanabilirsiniz.</p></div>';
-} );
 
 /* Gereksiz arka plan istekleri: tarayıcı uyarısı, PHP uyarısı, etkinlik/haber akışı */
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
@@ -58,15 +51,6 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
     return $pre;
 }, 10, 3 );
 
-/* Tek Ekle düğmesi RBarut33 kataloğunu açar. */
-add_action( 'admin_footer', function () {
- global $pagenow;
- if ( ! in_array( $pagenow, array( 'themes.php', 'plugins.php' ), true ) ) return;
- $url = admin_url( 'admin.php?page=' . ( 'themes.php' === $pagenow ? 'rb33-theme-catalog' : 'rb33-plugin-catalog' ) );
- ?>
- <script>(function(){var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));if(!h)return;var b=w.querySelector('a.page-title-action')||document.createElement('a');b.href=<?php echo wp_json_encode($url); ?>;b.textContent='Ekle';b.className='page-title-action rb33-add-action';if(!b.parentNode)h.parentNode.insertBefore(b,h.nextSibling);})();</script>
- <?php
-} );
 
 /* ---------------------------------------------------------------- Güncellemeler: açık ---------- */
 if ( ! ( defined( 'RB_NO_AUTO_UPDATE' ) && RB_NO_AUTO_UPDATE ) ) {
@@ -161,9 +145,13 @@ add_action( 'login_enqueue_scripts', function () {
     if ( $i ) { wp_add_inline_style( 'rbarut33-login', '.login h1 a{background-image:url("' . esc_url_raw( $i ) . '") !important}' ); }
 } );
 
-/* Katalog sayfaları arama yapılmadıkça boş kalır: öneri, etiket bulutu ve hata kutusu gösterilmez */
-add_filter( 'admin_body_class', function ( $c ) {
+
+/* Tema ve eklenti listelerindeki Ekle düğmesi tek RBarut33 ekleme ekranını açar. */
+add_action('admin_footer', function () {
     global $pagenow;
-    if ( in_array( $pagenow, array( 'plugin-install.php', 'theme-install.php' ), true ) && empty( $_GET['s'] ) ) { $c .= ' rb-idle-catalog'; }
-    return $c;
-} );
+    if (!in_array($pagenow, array('themes.php', 'plugins.php'), true)) return;
+    $url = admin_url('admin.php?page=' . ('themes.php' === $pagenow ? 'rb33-theme-add' : 'rb33-plugin-add'));
+    ?>
+    <script>(function(){var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));if(!h)return;var b=w.querySelector('a.page-title-action')||document.createElement('a');b.href=<?php echo wp_json_encode($url); ?>;b.textContent='Ekle';b.className='page-title-action rb33-add-action';if(!b.parentNode)h.parentNode.insertBefore(b,h.nextSibling);})();</script>
+    <?php
+});
