@@ -30,12 +30,8 @@ function rbarut33_redirect_admin_save() {
     check_admin_referer('rb33_save_redirect_action');
     $enabled = !empty($_POST['rbmu_yon_acik']);
     $address = isset($_POST['rbmu_yon_adres']) ? esc_url_raw(trim(wp_unslash($_POST['rbmu_yon_adres']))) : '';
-    if ($address !== '' && !preg_match('~^https?://~i', $address)) {
-        add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
-        return;
-    }
-    if ($enabled && $address === '') {
-        add_settings_error('rb33_redirect', 'rb33_redirect_missing', 'Yönlendirmeyi açmak için geçerli bir yeni site adresi girin.', 'error');
+    if ($enabled && ($address === '' || !preg_match('~^https?://~i', $address))) {
+        add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yönlendirmeyi açmak için http:// veya https:// ile başlayan geçerli bir yeni site adresi girin.', 'error');
         return;
     }
     update_option('rbmu_yon_adres', $address);
