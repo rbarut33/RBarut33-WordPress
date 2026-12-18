@@ -106,10 +106,6 @@ body.show-upload-view .upload-theme, body.show-upload-view .upload-plugin { disp
 #wpadminbar #wp-toolbar > ul > li > .ab-item{border:0;border-radius:0;background:#5c0017;color:#fff;margin-right:4px;box-sizing:border-box}
 #wpadminbar #wp-toolbar > ul > li > .ab-item:before,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon:before,#wpadminbar #wp-toolbar > ul > li > .ab-item:after,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-label{color:#fff!important}
 #wpadminbar #wp-toolbar > ul > li:hover > .ab-item,#wpadminbar #wp-toolbar > ul > li.hover > .ab-item{background:#006400;color:#fff}
-#wpadminbar #wp-admin-bar-wp-logo{display:block!important;width:180px!important;max-width:180px!important;height:46px!important}
-#wpadminbar #wp-admin-bar-wp-logo > .ab-item{display:flex!important;align-items:center;height:46px!important;width:180px!important;padding:0 10px!important;background:#5c0017!important}
-#wpadminbar #wp-admin-bar-wp-logo > .ab-item:hover{background:#800020!important}
-#wpadminbar #wp-admin-bar-wp-logo .rb33-admin-wordmark{display:block;width:160px;height:34px;object-fit:contain}
 
 /* düzenli sayfa içi: kutular, yazı akışı, yükleme ve içe aktarma ekranları */
 .wrap p, .wrap li, .wrap td, .wrap .description { text-align:left; line-height:1.55; overflow-wrap:break-word; }
@@ -328,10 +324,6 @@ body.wp-admin .wrap .button-primary:focus:hover {
   color:#fff!important;
 }
 
-/* Yönlendirme ayarına tek tık erişim. */
-#wpadminbar #wp-admin-bar-rb33-redirect-settings > .ab-item{background:#800020!important;min-width:34px!important;text-align:center!important;font-size:20px!important;padding:0 10px!important}
-#wpadminbar #wp-admin-bar-rb33-redirect-settings > .ab-item:hover{background:#006400!important}
-
 /* WordPress kurulum sihirbazı: bakım sayfasındaki altın zemin ve defter çizgileri. */
 body.wp-core-ui:not(.wp-admin):not(.login){background-color:#f2d4a7!important;background-image:repeating-linear-gradient(0deg,rgba(128,0,32,.09) 0 1px,transparent 1px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c)!important;color:#3e2723!important;font-family:"Times New Roman",Times,serif!important}
 body.wp-core-ui:not(.wp-admin):not(.login) #setup,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content{max-width:560px!important;margin:36px auto!important;padding:32px!important;box-sizing:border-box!important;background-color:#faf3e0!important;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px)!important;border:2px solid #c9a45c!important;border-top:9px solid #800020!important;box-shadow:0 15px 40px rgba(62,39,35,.22)!important;text-align:center!important}
@@ -340,32 +332,6 @@ body.wp-core-ui:not(.wp-admin):not(.login) #setup form,body.wp-core-ui:not(.wp-a
 body.wp-core-ui:not(.wp-admin):not(.login) #setup .button,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content .button{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:8px auto!important;background:#800020!important;color:#fff!important;border:0!important}
 body.wp-core-ui:not(.wp-admin):not(.login) #setup .button:hover,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content .button:hover{background:#006400!important}
 @media(max-width:600px){body.wp-core-ui:not(.wp-admin):not(.login) #setup,body.wp-core-ui:not(.wp-admin):not(.login) #setup-content{width:calc(100% - 24px)!important;margin:16px auto!important;padding:22px 16px!important}}
-
-
-/* RBarut33 yatay marka alanı: WordPress simgesinin yerine sol başta sabitlenir. */
-html.wp-toolbar{padding-top:46px!important}
-#wpadminbar{height:46px!important;min-height:46px!important;background:#5c0017!important;border-bottom:2px solid #c9a45c!important;box-sizing:border-box!important}
-#wpadminbar #wp-toolbar,
-#wpadminbar #wp-toolbar > .ab-top-menu,
-#wpadminbar #wp-toolbar > .ab-top-menu > li{height:44px!important;min-height:44px!important}
-#wpadminbar #wp-admin-bar-rb33-brand{display:block!important;float:left!important;height:44px!important;min-width:190px!important;max-width:220px!important;margin:0 10px 0 0!important}
-#wpadminbar #wp-admin-bar-rb33-brand > .ab-item{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:44px!important;min-height:44px!important;padding:0 14px!important;margin:0!important;background:#5c0017!important;box-sizing:border-box!important;border-right:1px solid rgba(242,212,167,.25)!important}
-#wpadminbar #wp-admin-bar-rb33-brand > .ab-item:hover{background:#006400!important}
-#wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark{display:block!important;width:auto!important;max-width:190px!important;height:auto!important;max-height:36px!important;object-fit:contain!important;object-position:left center!important}
-#wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark-text{display:block!important;color:#fff!important;font:700 21px Georgia,serif!important;letter-spacing:.4px!important}
-#wpadminbar #wp-admin-bar-wp-logo,
-#wpadminbar #wp-admin-bar-site-name{display:none!important}
-#wpadminbar #wp-admin-bar-my-account > .ab-item .display-name{display:none!important}
-#wpadminbar #wp-toolbar > .ab-top-menu > li:not(#wp-admin-bar-rb33-brand) > .ab-item{height:44px!important;line-height:44px!important;padding-top:0!important;padding-bottom:0!important}
-#wpadminbar .ab-top-secondary{height:44px!important}
-@media screen and (max-width:782px){
-  #wpadminbar{height:46px!important;min-height:46px!important}
-  #wpadminbar #wp-admin-bar-rb33-brand{min-width:150px!important;max-width:170px!important;margin-right:4px!important}
-  #wpadminbar #wp-admin-bar-rb33-brand > .ab-item{padding:0 8px!important}
-  #wpadminbar #wp-admin-bar-rb33-brand .rb33-admin-wordmark{max-width:154px!important;max-height:34px!important}
-  #wpadminbar #wp-toolbar > .ab-top-menu > li:not(#wp-admin-bar-rb33-brand) > .ab-item{padding-left:7px!important;padding-right:7px!important}
-}
-
 
 
 /* Altın çizgili zemin yalnızca sayfanın dış arka planında kalır; içerik alanı sade tutulur. */
@@ -415,7 +381,71 @@ body.wp-admin #wpbody-content > .wrap {
   #wpadminbar #wp-admin-bar-my-account > .ab-item{height:44px!important;min-height:44px!important}
 }
 
-/* Yalnızca Bakım Modu ekranındaki tek etkinleştirme kutusu belirginleştirilir. */
+/* WordPress araç çubuğu: logo yok; simgeler tek satırda, profil en sağda. */
+html.wp-toolbar{padding-top:46px!important}
+#wpadminbar{
+  height:46px!important;min-height:46px!important;width:100%!important;
+  overflow:visible!important;background:#5c0017!important;border-bottom:2px solid #c9a45c!important;
+  box-sizing:border-box!important;
+}
+#wpadminbar #wp-toolbar{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  width:100%!important;height:44px!important;min-width:0!important;
+}
+#wpadminbar #wp-toolbar > .ab-top-menu{
+  display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;
+  align-items:center!important;float:none!important;min-width:0!important;height:44px!important;
+}
+#wpadminbar #wp-toolbar > .ab-top-secondary{
+  display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;
+  align-items:center!important;float:none!important;margin-left:auto!important;
+  height:44px!important;min-width:max-content!important;
+}
+#wpadminbar #wp-toolbar > ul > li{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;
+  float:none!important;height:44px!important;min-height:44px!important;white-space:nowrap!important;
+}
+#wpadminbar #wp-toolbar > ul > li > .ab-item{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  height:44px!important;min-height:44px!important;padding:0 7px!important;margin:0!important;
+  line-height:44px!important;font-size:0!important;white-space:nowrap!important;
+  background:#5c0017!important;color:#fff!important;box-sizing:border-box!important;
+}
+#wpadminbar #wp-toolbar > ul > li:hover > .ab-item,
+#wpadminbar #wp-toolbar > ul > li.hover > .ab-item{background:#006400!important}
+#wpadminbar .ab-item .ab-icon,
+#wpadminbar .ab-item .ab-icon:before,
+#wpadminbar .ab-item .ab-icon .ab-icon:before{
+  display:inline-block!important;font-size:17px!important;line-height:44px!important;color:#fff!important;
+}
+#wpadminbar .ab-item .ab-label{display:none!important}
+#wpadminbar #wp-admin-bar-my-account{
+  order:999!important;flex:0 0 auto!important;float:none!important;
+  margin-left:auto!important;height:44px!important;min-width:42px!important;
+}
+#wpadminbar #wp-admin-bar-my-account > .ab-item{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:42px!important;height:44px!important;min-height:44px!important;
+  padding:0 8px!important;line-height:44px!important;white-space:nowrap!important;
+}
+#wpadminbar #wp-admin-bar-my-account img.avatar{
+  display:block!important;float:none!important;position:static!important;
+  flex:0 0 26px!important;width:26px!important;height:26px!important;
+  min-width:26px!important;margin:0!important;border-radius:50%!important;vertical-align:middle!important;
+}
+#wpadminbar #wp-admin-bar-my-account .display-name,
+#wpadminbar #wp-admin-bar-my-account .username{display:none!important}
+#wpadminbar #wp-admin-bar-top-secondary{margin-left:auto!important}
+@media(max-width:782px){
+  html.wp-toolbar{padding-top:46px!important}
+  #wpadminbar,#wpadminbar #wp-toolbar,#wpadminbar #wp-toolbar > ul,
+  #wpadminbar #wp-toolbar > ul > li{height:44px!important;min-height:44px!important}
+  #wpadminbar #wp-toolbar > ul > li > .ab-item{padding-left:5px!important;padding-right:5px!important}
+  #wpadminbar .ab-item .ab-icon:before{font-size:16px!important}
+  #wpadminbar #wp-admin-bar-my-account > .ab-item{min-width:38px!important;padding:0 5px!important}
+}
+
+/* Bakım modu onay kutusu yalnızca kendi ayar ekranında biçimlendirilir. */
 body.settings_page_rb33-maintenance .wrap input[name="rb_bakim_acik"]{
   width:20px!important;height:20px!important;min-width:20px!important;
   accent-color:#006400!important;vertical-align:middle!important;
