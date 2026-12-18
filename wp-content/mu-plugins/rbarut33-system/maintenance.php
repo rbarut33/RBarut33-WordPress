@@ -87,11 +87,8 @@ function rbarut33_maintenance_admin_save() {
     if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_save_maintenance'])) return;
     check_admin_referer('rb33_save_maintenance_action');
     $enabled = !empty($_POST['rb_bakim_acik']);
-    update_option('rb_bakim_acik', $enabled);
-    // Bakım zaten açık olsa bile kayıt sırasında çakışan yönlendirme durumu temizlenir.
-    if ($enabled && function_exists('rbarut33_feature_enabled') && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))) {
-        update_option('rbmu_yon_acik', false);
-    }
+    $redirect_enabled = function_exists('rbarut33_feature_enabled') && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false));
+    update_option('rb_bakim_acik', $enabled && !$redirect_enabled);
     update_option('rb_bakim_baslik', sanitize_text_field(wp_unslash($_POST['rb_bakim_baslik'] ?? '')));
     update_option('rb_bakim_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_bakim_mesaj'] ?? '')));
     update_option('rb_bakim_bitis', sanitize_text_field(wp_unslash($_POST['rb_bakim_bitis'] ?? '')));
@@ -158,13 +155,14 @@ function rbarut33_maintenance_active() {
 function rbarut33_maintenance_exclusive_mode($old_value, $new_value) {
     if ((function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($new_value) : rest_sanitize_boolean($new_value))
         && (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false)) : rest_sanitize_boolean(get_option('rbmu_yon_acik', false)))) {
-        update_option('rbmu_yon_acik', false);
+        update_option('rb_bakim_acik', false);
     }
 }
 add_action('update_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode', 10, 2);
 function rbarut33_maintenance_exclusive_mode_added($option, $value) {
-    if (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($value) : rest_sanitize_boolean($value)) {
-        update_option('rbmu_yon_acik', '');
+    if ((function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled($value) : rest_sanitize_boolean($value))
+        && (function_exists('rbarut33_feature_enabled') ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false)) : rest_sanitize_boolean(get_option('rbmu_yon_acik', false)))) {
+        update_option('rb_bakim_acik', false);
     }
 }
 add_action('add_option_rb_bakim_acik', 'rbarut33_maintenance_exclusive_mode_added', 10, 2);
