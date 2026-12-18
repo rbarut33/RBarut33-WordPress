@@ -111,12 +111,6 @@ function setup_config_display_header( $body_classes = array() ) {
 	$body_classes   = (array) $body_classes;
 	$body_classes[] = 'wp-core-ui';
 	$body_classes[] = 'admin-color-modern';
-	$rb33_logo_file = ABSPATH . 'wp-content/uploads/rbarut33-logo.png';
-	$rb33_logo_url  = content_url( 'uploads/rbarut33-logo.png' );
-	if ( ! file_exists( $rb33_logo_file ) ) {
-		$rb33_logo_file = ABSPATH . 'wp-content/themes/rbarut33/assets/img/logo.png';
-		$rb33_logo_url  = content_url( 'themes/rbarut33/assets/img/logo.png' );
-	}
 
 	if ( is_rtl() ) {
 		$body_classes[] = 'rtl';
@@ -135,7 +129,7 @@ function setup_config_display_header( $body_classes = array() ) {
 	<?php require ABSPATH . 'wp-admin/rbarut33-kurulum.php'; ?>
 </head>
 <body class="<?php echo implode( ' ', $body_classes ); ?>">
-<p id="logo" aria-label="RBarut33" style="background-image:url('<?php echo esc_url( $rb33_logo_url ); ?>')"><?php _e( 'RBarut33' ); ?></p>
+<p id="logo" aria-label="RBarut33"><?php $rb33_logo_url = rbarut33_kurulum_logo_url(); if ( $rb33_logo_url ) : ?><img src="<?php echo esc_url( $rb33_logo_url ); ?>" alt="RBarut33" /><?php else : ?><span class="rb33-logo-fallback">RBarut33</span><?php endif; ?></p>
 <div class="rb-sekmeler" aria-hidden="true"><span>&#9776;</span><span>&#8644;</span><span>&#9998;</span><span>&#9993;</span><span>?</span></div>
 	<?php
 } // End function setup_config_display_header();
