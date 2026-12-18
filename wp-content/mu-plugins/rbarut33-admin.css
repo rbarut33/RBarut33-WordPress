@@ -455,3 +455,15 @@ body.settings_page_rb33-maintenance .wrap label:has(> input[name="rb_bakim_acik"
   display:inline-flex!important;align-items:center!important;gap:9px!important;
   min-height:28px!important;cursor:pointer!important;
 }
+
+
+/* Mobilde kaldırılmış marka/logoların ayırdığı boşlukları da kapat. */
+@media screen and (max-width:782px){
+  #wpadminbar #wp-admin-bar-wp-logo,
+  #wpadminbar #wp-admin-bar-wp-logo > .ab-item,
+  #adminmenuwrap .rb33-sidebar-logo,
+  #adminmenuwrap .rb33-admin-logo,
+  #adminmenuwrap .rb33-branding{display:none!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+  #wpadminbar #wp-toolbar > ul > li{margin-top:0!important;margin-bottom:0!important}
+  #adminmenuwrap{padding-top:0!important;margin-top:0!important}
+}
