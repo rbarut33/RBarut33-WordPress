@@ -176,9 +176,9 @@ add_action( 'login_enqueue_scripts', function () {
 /* Tema ve eklenti listelerindeki Ekle düğmesi tek RBarut33 ekleme ekranını açar. */
 add_action('admin_footer', function () {
     global $pagenow;
-    if (!in_array($pagenow, array('themes.php', 'plugins.php'), true) || !current_user_can('manage_options')) return;
+    if (!in_array($pagenow, array('themes.php', 'plugins.php'), true) || !current_user_can('manage_options') || !empty($_GET['embedded'])) return;
     $page = 'themes.php' === $pagenow ? 'rb33-theme-add' : 'rb33-plugin-add';
-    $url = admin_url('admin.php?page=' . $page . '&embedded=1');
+    $url = admin_url($pagenow . '?page=' . $page . '&embedded=1');
     ?>
     <script>(function(){
       var w=document.querySelector('.wrap'),h=w&&(w.querySelector('h1.wp-heading-inline')||w.querySelector('h1'));
