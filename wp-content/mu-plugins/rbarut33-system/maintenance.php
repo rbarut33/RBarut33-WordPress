@@ -185,6 +185,14 @@ function rbarut33_redirect_exclusive_mode_added($option, $value) {
 add_action('add_option_rbmu_yon_acik', 'rbarut33_redirect_exclusive_mode_added', 10, 2);
 
 function rbarut33_maintenance_gate() {
+    // Yönlendirme etkinse öncelik daima yönlendirme ekranındadır; bakım durumu otomatik kapatılır.
+    $redirect_on = function_exists('rbarut33_feature_enabled')
+        ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))
+        : in_array(strtolower(trim((string) get_option('rbmu_yon_acik', false))), array('1', 'true', 'yes', 'on'), true);
+    if ($redirect_on) {
+        if (rbarut33_maintenance_active()) update_option('rb_bakim_acik', false);
+        return;
+    }
     $onizleme = isset($_GET['rbtest']) && $_GET['rbtest'] === 'bakim' && current_user_can('manage_options');
     if (!$onizleme && (!rbarut33_maintenance_active() || current_user_can('edit_posts') || is_customize_preview())) {
         return;
