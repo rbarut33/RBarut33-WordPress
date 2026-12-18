@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) { exit; }
  */
 function rbarut33_redirect_page() {
     $preview = isset($_GET['rbtest']) && $_GET['rbtest'] === 'yonlendirme' && current_user_can('manage_options');
-    if (!get_option('rbmu_yon_acik') || is_admin() || (current_user_can('edit_posts') && !$preview) || is_customize_preview()) return;
+    if ((!get_option('rbmu_yon_acik') && !$preview) || is_admin() || (current_user_can('edit_posts') && !$preview) || is_customize_preview()) return;
     if ((function_exists('wp_doing_ajax') && wp_doing_ajax()) || (function_exists('wp_doing_cron') && wp_doing_cron()) || (defined('REST_REQUEST') && REST_REQUEST)) return;
     if (is_feed() || is_trackback()) return;
 
@@ -41,7 +41,7 @@ function rbarut33_redirect_page() {
     $heading = (string) get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
     $message = (string) get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
     if ($title !== '') $heading = $title;
-    if (!$preview) { status_header(302); }
+    status_header(200);
     nocache_headers();
     $logo = function_exists('rbarut33_logo_url') ? rbarut33_logo_url() : '';
     $social = array(
