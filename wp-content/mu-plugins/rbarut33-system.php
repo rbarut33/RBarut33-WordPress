@@ -26,7 +26,9 @@ function rbarut33_redirect_admin_save() {
         add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
         return;
     }
-    if ($enabled === '1') update_option('rb_bakim_acik', false);
+    if ($enabled === '1') {
+        update_option('rb_bakim_acik', false);
+    }
     update_option('rbmu_yon_adres', $address);
     update_option('rbmu_yon_acik', $enabled);
     update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
@@ -410,24 +412,12 @@ function rbarut33_system_verification_tags() {
 }
 add_action('wp_head', 'rbarut33_system_verification_tags', 2);
 function rbarut33_admin_branding() {
-    $wordmark = function_exists('rbarut33_logo_url')
-        ? rbarut33_logo_url()
-        : content_url('uploads/rbarut33-logo.png');
-    $wordmark = esc_url($wordmark);
     echo '<style>
       #wpadminbar{background:#5c0017!important}
       #wpadminbar .ab-item:hover{background:#800020!important;color:#fff!important}
       #adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#8fbc8f!important}
       #adminmenu a:hover{background:#006400!important;color:#fff!important}
       #adminmenu .current a{color:#fff!important}
-      #adminmenuwrap:before{
-        content:"";display:block;width:auto;height:54px;margin:0 8px 8px;padding:8px 4px;
-        box-sizing:content-box;background-image:url("' . $wordmark . '");
-        background-repeat:no-repeat;background-position:center;background-size:contain;
-      }
-      @media(max-width:782px){
-        #adminmenuwrap:before{height:48px;margin:0 8px 6px;padding:8px 4px;background-size:contain}
-      }
     </style>';
 }
 add_action('admin_head', 'rbarut33_admin_branding');
