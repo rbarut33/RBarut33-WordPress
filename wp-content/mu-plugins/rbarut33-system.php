@@ -16,11 +16,19 @@ require_once __DIR__ . '/rbarut33-system/maintenance.php';
 require_once __DIR__ . '/rbarut33-system/legacy-redirect.php';
 require_once __DIR__ . '/rbarut33-github-updater.php';
 
+/* Aç/kapat seçenekleri yalnızca açıkça true/1/on değerlerinde etkin kabul edilir.
+   Eski veritabanında kalmış "false" metni PHP tarafından yanlışlıkla true sayılmaz. */
+function rbarut33_feature_enabled($value) {
+    if (is_bool($value)) return $value;
+    if (is_int($value) || is_float($value)) return (int) $value === 1;
+    return in_array(strtolower(trim((string) $value)), array('1', 'true', 'yes', 'on'), true);
+}
+
 /* Yönlendirme ayarları: mevcut RBarut33 geçiş tasarımıyla birlikte yönetilir. */
 function rbarut33_redirect_admin_save() {
     if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_save_redirect'])) return;
     check_admin_referer('rb33_save_redirect_action');
-    $enabled = !empty($_POST['rbmu_yon_acik']) ? '1' : '';
+    $enabled = !empty($_POST['rbmu_yon_acik']);
     $address = isset($_POST['rbmu_yon_adres']) ? esc_url_raw(trim(wp_unslash($_POST['rbmu_yon_adres']))) : '';
     if ($address !== '' && !preg_match('~^https?://~i', $address)) {
         add_settings_error('rb33_redirect', 'rb33_redirect_invalid', 'Yeni adres http:// veya https:// ile başlamalıdır.', 'error');
@@ -39,7 +47,7 @@ add_action('admin_init', 'rbarut33_redirect_admin_save');
 
 function rbarut33_redirect_admin_page() {
     if (!current_user_can('manage_options')) return;
-    $enabled = (bool) get_option('rbmu_yon_acik');
+    $enabled = rbarut33_feature_enabled(get_option('rbmu_yon_acik', false));
     $address = (string) get_option('rbmu_yon_adres', 'https://rbarut33.wordpress.com');
     $title = (string) get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
     $message = (string) get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
@@ -427,7 +435,7 @@ function rbarut33_status_admin_bar($bar) {
     if (!is_object($bar) || !current_user_can('manage_options')) return;
 
     $maintenance_on = function_exists('rbarut33_maintenance_active') && rbarut33_maintenance_active();
-    $redirect_on = !$maintenance_on && get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres');
+    $redirect_on = !$maintenance_on && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false)) && trim((string) get_option('rbmu_yon_adres', '')) !== '';
 
     if (!$maintenance_on && !$redirect_on) return;
 
