@@ -428,7 +428,7 @@ function rbarut33_oauth_metadata_output() {
             'code_challenge_methods_supported' => array('S256'),
             'token_endpoint_auth_methods_supported' => array('none'),
             'scopes_supported' => array('site.read','content.read','media.read','users.read','settings.read','content.write'),
-            'client_id_metadata_document_supported' => false,
+            'client_id_metadata_document_supported' => true,
         );
     }
     nocache_headers();
@@ -439,6 +439,26 @@ function rbarut33_oauth_metadata_output() {
 add_action('template_redirect', 'rbarut33_oauth_metadata_output', 0);
 add_filter('query_vars', function($vars) { $vars[] = 'rb33_oauth_meta'; return $vars; });
 
+function rbarut33_oauth_redirect_uri_valid($uri) {
+    $parts = wp_parse_url((string)$uri);
+    if (!is_array($parts) || empty($parts['host'])) return false;
+    $host = strtolower((string)$parts['host']);
+    $local = in_array($host,array('localhost','127.0.0.1','::1'),true);
+    return ($local && in_array(strtolower((string)($parts['scheme'] ?? '')) ,array('http','https'),true)) || (!$local && strtolower((string)($parts['scheme'] ?? '')) === 'https');
+}
+function rbarut33_oauth_resolve_client($client_id) {
+    $clients = rbarut33_oauth_client_store();
+    if (isset($clients[$client_id])) return $clients[$client_id];
+    $parts = wp_parse_url((string)$client_id);
+    if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https' || empty($parts['host']) || empty($parts['path'])) return false;
+    $response = wp_safe_remote_get($client_id,array('timeout'=>6,'redirection'=>2,'limit_response_size'=>65536,'headers'=>array('Accept'=>'application/json')));
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) return false;
+    $doc = json_decode(wp_remote_retrieve_body($response),true);
+    if (!is_array($doc) || !isset($doc['client_id']) || !hash_equals((string)$doc['client_id'],(string)$client_id) || empty($doc['client_name']) || empty($doc['redirect_uris']) || !is_array($doc['redirect_uris'])) return false;
+    if (!in_array('authorization_code',(array)($doc['grant_types'] ?? array()),true) || !in_array('code',(array)($doc['response_types'] ?? array()),true) || ($doc['token_endpoint_auth_method'] ?? 'none') !== 'none') return false;
+    foreach ($doc['redirect_uris'] as $uri) if (!rbarut33_oauth_redirect_uri_valid($uri)) return false;
+    return array('client_id'=>$client_id,'client_name'=>sanitize_text_field($doc['client_name']),'redirect_uris'=>array_values($doc['redirect_uris']),'grant_types'=>array('authorization_code','refresh_token'),'response_types'=>array('code'),'token_endpoint_auth_method'=>'none');
+}
 function rbarut33_oauth_client_store() {
     return (array) get_option('rbarut33_oauth_clients', array());
 }
@@ -453,12 +473,7 @@ function rbarut33_oauth_register_client(WP_REST_Request $request) {
     if (!is_array($input)) $input = $request->get_body_params();
     $redirects = isset($input['redirect_uris']) && is_array($input['redirect_uris']) ? array_values($input['redirect_uris']) : array();
     if (!$redirects || count($redirects) > 10) return new WP_REST_Response(array('error'=>'invalid_client_metadata','error_description'=>'En az bir ve en fazla 10 yönlendirme adresi gereklidir.'),400);
-    foreach ($redirects as $uri) {
-        $uri = (string) $uri;
-        $parts = wp_parse_url($uri);
-        $local = is_array($parts) && in_array(strtolower($parts['host'] ?? ''), array('localhost','127.0.0.1','::1'), true);
-        if (!is_array($parts) || (!$local && strtolower($parts['scheme'] ?? '') !== 'https') || empty($parts['host'])) return new WP_REST_Response(array('error'=>'invalid_redirect_uri','error_description'=>'Yönlendirme adresleri HTTPS veya localhost olmalıdır.'),400);
-    }
+    foreach ($redirects as $uri) if (!rbarut33_oauth_redirect_uri_valid($uri)) return new WP_REST_Response(array('error'=>'invalid_redirect_uri','error_description'=>'Yönlendirme adresleri HTTPS veya localhost olmalıdır.'),400);
     $client_id = 'rb33_' . wp_generate_password(40, false, false);
     $clients = rbarut33_oauth_client_store();
     $clients[$client_id] = array(
@@ -477,7 +492,7 @@ function rbarut33_oauth_authorize(WP_REST_Request $request) {
     if (empty(rbarut33_system_settings()['mcp_enabled'])) return new WP_REST_Response(array('error'=>'server_error','error_description'=>'RBarut33 MCP sunucusu şu anda kapalı.'),503);
     $p = $request->get_params();
     $client_id = sanitize_text_field($p['client_id'] ?? '');
-    $client = rbarut33_oauth_client_store()[$client_id] ?? null;
+    $client = rbarut33_oauth_resolve_client($client_id);
     $redirect = (string) ($p['redirect_uri'] ?? '');
     $challenge = (string) ($p['code_challenge'] ?? '');
     $state = (string) ($p['state'] ?? '');
@@ -528,7 +543,7 @@ function rbarut33_oauth_consent_submit() {
     $resource = (string)$flow['resource'];
     $scopes = (array)$flow['scopes'];
     if (!hash_equals($client_id,sanitize_text_field(wp_unslash($_POST['client_id'] ?? ''))) || !hash_equals($redirect,esc_url_raw(wp_unslash($_POST['redirect_uri'] ?? ''))) || !hash_equals($challenge,sanitize_text_field(wp_unslash($_POST['code_challenge'] ?? ''))) || !hash_equals($state,sanitize_text_field(wp_unslash($_POST['state'] ?? ''))) || !hash_equals($resource,esc_url_raw(wp_unslash($_POST['resource'] ?? ''))) || !hash_equals(implode(' ',$scopes),sanitize_text_field(wp_unslash($_POST['scope'] ?? ''))) || !hash_equals('S256',sanitize_text_field(wp_unslash($_POST['code_challenge_method'] ?? '')))) wp_die('OAuth onay bilgileri değiştirilmiş veya geçersiz.', 'Geçersiz istek', array('response'=>400));
-    $client = rbarut33_oauth_client_store()[$client_id] ?? null;
+    $client = rbarut33_oauth_resolve_client($client_id);
     if (!$client || !in_array($redirect,(array)$client['redirect_uris'],true)) wp_die('Kayıtlı istemci bulunamadı.', 'Geçersiz istemci', array('response'=>400));
     if (($_POST['consent'] ?? '') !== 'approve') {
         wp_redirect(add_query_arg(array('error'=>'access_denied','state'=>$state),$redirect),302,'RBarut33 OAuth'); exit;
