@@ -10,7 +10,7 @@ function rbarut33_redirect_page() {
     $redirect_enabled = function_exists('rbarut33_feature_enabled')
         ? rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))
         : in_array(strtolower(trim((string) get_option('rbmu_yon_acik', false))), array('1', 'true', 'yes', 'on'), true);
-    if ((!$redirect_enabled && !$preview) || is_admin() || (current_user_can('edit_posts') && !$preview) || is_customize_preview()) return;
+    if ((!$redirect_enabled && !$preview) || is_admin() || is_customize_preview()) return;
     if ((function_exists('wp_doing_ajax') && wp_doing_ajax()) || (function_exists('wp_doing_cron') && wp_doing_cron()) || (defined('REST_REQUEST') && REST_REQUEST)) return;
     if (is_feed() || is_trackback()) return;
 
@@ -54,7 +54,7 @@ function rbarut33_redirect_page() {
         'E-posta' => get_option('rb_bakim_sosyal_email', 'mailto:rbarut33@gmail.com'),
     );
     ?><!doctype html>
-<html lang="tr"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#800020"><meta name="robots" content="noindex,nofollow"><meta name="description" content="RBarut33 yeni adresine taşındı."><title>RBarut33 Yeni Adresine Taşındı</title>
+<html lang="tr"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#800020"><meta name="robots" content="noindex,nofollow"><meta name="description" content="RBarut33 yeni adresine taşındı."><title>RBarut33 Yeni Adresine Taşındı</title><?php if (!$preview) : ?><meta http-equiv="refresh" content="3;url=<?php echo esc_attr($go); ?>"><?php endif; ?>
 <style>
 html,body{margin:0;padding:0;min-height:100%;background:#FAF3E0}body{font-family:"Times New Roman",Times,serif;color:#1f1f1f;overflow-x:hidden}
 #rb-redirect-screen{position:fixed;inset:0;z-index:9999999;overflow:auto;box-sizing:border-box;border-left:10px solid #800020;background:#FAF3E0;animation:rbFade .4s ease both}
