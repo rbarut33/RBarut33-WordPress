@@ -346,7 +346,7 @@ function rbarut33_admin_branding() {
     $wordmark = file_exists(WP_CONTENT_DIR . '/themes/rbarut33/assets/img/logo.png') ? content_url('themes/rbarut33/assets/img/logo.png') : content_url('uploads/rbarut33-logo.png');
     $home = esc_url(home_url('/'));
     echo '<style>#wpadminbar{background:#5c0017!important}#wpadminbar .ab-item:hover{background:#800020!important;color:#fff!important}#wpadminbar .rbarut33-admin-brand{border-radius:0!important}#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#8fbc8f!important}#adminmenu a:hover{background:#006400!important;color:#fff!important}#adminmenu .current a{color:#fff!important}.rbarut33-admin-brand img{height:34px;width:160px;object-fit:contain;border-radius:0!important;vertical-align:middle}.rbarut33-admin-brand{display:flex!important;align-items:center;gap:7px}</style>';
-    if ($wordmark) echo '<script>document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("wp-admin-bar-wp-logo");if(n){n.innerHTML="<a class=\\"ab-item rbarut33-admin-brand\\" href=' . json_encode($home) . '><img src=' . json_encode(esc_url($wordmark)) . ' alt=\\"RBarut33\\"></a>";}});</script>';
+    // Üst çubuk markası tek noktadan rbarut33-admin.php içinde yönetilir.
 }
 add_action('admin_head', 'rbarut33_admin_branding');
 
