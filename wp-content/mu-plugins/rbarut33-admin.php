@@ -174,9 +174,20 @@ function rbmu_wordmark_url() {
     if ( file_exists( WP_CONTENT_DIR . '/uploads/rbarut33-logo.png' ) ) return content_url( 'uploads/rbarut33-logo.png' );
     return rbmu_icon_url();
 }
-add_action( 'admin_enqueue_scripts', function () {
-    wp_enqueue_style( 'rbarut33-admin', content_url( 'mu-plugins/rbarut33-admin.css' ), array(), filemtime( __DIR__ . '/rbarut33-admin.css' ) );
-} );
+function rbmu_enqueue_admin_design() {
+    $file = __DIR__ . '/rbarut33-admin.css';
+    if ( is_readable( $file ) ) {
+        wp_enqueue_style( 'rbarut33-admin', content_url( 'mu-plugins/rbarut33-admin.css' ), array(), filemtime( $file ) );
+    }
+}
+add_action( 'admin_enqueue_scripts', 'rbmu_enqueue_admin_design', 100 );
+/* Kullanıcı profilindeki "siteyi görüntülerken araç çubuğunu göster" seçeneği açıkken
+   aynı bordo-krem araç çubuğu ön yüzde de uygulanır. */
+add_action( 'wp_enqueue_scripts', function () {
+    if ( is_user_logged_in() && is_admin_bar_showing() ) {
+        rbmu_enqueue_admin_design();
+    }
+}, 100 );
 add_action( 'admin_head', 'rbmu_head_icons' );
 add_action( 'login_head', 'rbmu_head_icons' );
 function rbmu_head_icons() {
