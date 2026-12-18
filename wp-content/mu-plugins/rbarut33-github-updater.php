@@ -87,6 +87,51 @@ function rb33_github_theme_install() {
 }
 add_action('admin_post_rb33_github_theme_install', 'rb33_github_theme_install');
 
+function rb33_core_update_object() {
+    require_once ABSPATH . 'wp-admin/includes/update.php';
+    wp_version_check();
+    $updates = get_core_updates(array('dismissed' => false));
+    if (!is_array($updates)) return false;
+    foreach ($updates as $update) {
+        if (is_object($update) && isset($update->response) && 'upgrade' === $update->response) return $update;
+    }
+    return false;
+}
+
+function rb33_core_update_check() {
+    if (!current_user_can('update_core')) wp_die('WordPress güncellemesi için yetkiniz yok.');
+    check_admin_referer('rb33_core_update_check');
+    $update = rb33_core_update_object();
+    if (!$update) {
+        wp_safe_redirect(add_query_arg(array('page' => 'rbarut33-system', 'rb33_core_result' => 'current'), admin_url('options-general.php')));
+        exit;
+    }
+    require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+    $skin = new Automatic_Upgrader_Skin();
+    $upgrader = new Core_Upgrader($skin);
+    $result = $upgrader->upgrade($update);
+    wp_safe_redirect(add_query_arg(array('page' => 'rbarut33-system', 'rb33_core_result' => is_wp_error($result) ? 'error' : 'updated'), admin_url('options-general.php')));
+    exit;
+}
+add_action('admin_post_rb33_core_update_check', 'rb33_core_update_check');
+
+function rb33_core_update_tools() {
+    if (!current_user_can('update_core')) return;
+    global $wp_version;
+    echo '<p><strong>WordPress çekirdek sürümü:</strong> ' . esc_html($wp_version) . '</p>';
+    echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=rb33_core_update_check'), 'rb33_core_update_check')) . '">WordPress sürümünü kontrol et ve varsa güncelle</a></p>';
+}
+add_action('rbarut33_system_update_tools', 'rb33_core_update_tools', 5);
+
+function rb33_core_update_notice() {
+    if (!current_user_can('update_core') || !isset($_GET['rb33_core_result'])) return;
+    $result = sanitize_key($_GET['rb33_core_result']);
+    if ('updated' === $result) echo '<div class="notice notice-success"><p><strong>WordPress çekirdeği güncellendi.</strong></p></div>';
+    elseif ('error' === $result) echo '<div class="notice notice-error"><p><strong>WordPress çekirdeği güncellenemedi.</strong> WordPress güncelleme kayıtlarını kontrol edin.</p></div>';
+    elseif ('current' === $result) echo '<div class="notice notice-info"><p><strong>WordPress zaten güncel.</strong></p></div>';
+}
+add_action('admin_notices', 'rb33_core_update_notice');
+
 function rb33_github_theme_update_notice() {
     if (!current_user_can('update_themes') || !rb33_github_theme_installed()) return;
     if (isset($_GET['rb33_update_result'])) {

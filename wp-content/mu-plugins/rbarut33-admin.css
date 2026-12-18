@@ -19,9 +19,9 @@ body.wp-admin, #wpcontent, #wpfooter { background: var(--rb-kagit); color: var(-
 #adminmenu a { color: #fbeee0; }
 #adminmenu li.menu-top { margin: 0; }
 #adminmenu .wp-menu-separator { height: 6px !important; margin: 0 !important; }
-#adminmenu .wp-submenu, #adminmenu li.wp-has-current-submenu .wp-submenu, #adminmenu li.menu-top:hover .wp-submenu { margin: 0 !important; padding: 0 0 6px !important; background: #006400; border: 0 !important; box-shadow: none !important; }
-#adminmenu .wp-submenu a { color: #fff; padding: 6px 12px !important; }
-#adminmenu .wp-submenu a:hover, #adminmenu .wp-submenu li.current a { background: #800020 !important; color: #fff !important; }
+#adminmenu .wp-submenu, #adminmenu li.wp-has-current-submenu .wp-submenu, #adminmenu li.menu-top:hover .wp-submenu { margin: 0 !important; padding: 0 0 6px !important; background: #8fbc8f; border: 0 !important; box-shadow: none !important; }
+#adminmenu .wp-submenu a { color: #fff !important; padding: 6px 12px !important; }
+#adminmenu .wp-submenu a:hover, #adminmenu .wp-submenu li.current a { background: #006400 !important; color: #fff !important; }
 #adminmenu .wp-submenu .wp-submenu-head { display: none; }
 #adminmenu li.menu-top:hover, #adminmenu li.opensub > a.menu-top, #adminmenu li > a.menu-top:focus { background: var(--rb-yesil); color: #fff; }
 #adminmenu li.current a.menu-top, #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu { background: var(--rb-yesil); color: #fff; }
