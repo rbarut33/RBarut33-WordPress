@@ -137,7 +137,7 @@ add_action( 'admin_bar_menu', function ( $bar ) {
     $rb_wordmark = function_exists( 'rbmu_wordmark_url' ) ? rbmu_wordmark_url() : content_url( 'themes/rbarut33/assets/img/logo.png' );
     $bar->add_node( array(
         'id'    => 'rb33-brand',
-        'title' => $rb_wordmark ? '<img class="rb33-admin-wordmark" src="' . esc_url( $rb_wordmark ) . '" alt="RBarut33" />' : '<span class="rb33-admin-wordmark-text">RBarut33</span>',
+        'title' => $rb_wordmark ? '<img class="rb33-admin-wordmark" src="' . esc_url( $rb_wordmark ) . '" alt="" />' : '',
         'href'  => home_url( '/' ),
         'meta'  => array( 'title' => 'RBarut33 ana sayfasına git', 'class' => 'rb33-brand-node' ),
     ) );
