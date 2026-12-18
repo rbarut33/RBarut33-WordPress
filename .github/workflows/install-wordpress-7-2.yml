@@ -27,7 +27,7 @@ jobs:
           test -f wp-admin/index.php
           test -f wp-includes/version.php
           test -d wp-content
-          grep -q "\\$wp_version" wp-includes/version.php
+          grep -q 'wp_version' wp-includes/version.php
 
       - name: Create installation ZIP from repository files
         run: |
