@@ -180,6 +180,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
             .option small{display:block;margin:8px 0 0 32px;line-height:1.5;color:#6d5b52}.option input[type=password]{padding:11px;border:1px solid var(--bordo);border-radius:0;margin:10px 0;max-width:100%}
             .button-wrap{text-align:center}.button{background:var(--bordo);color:#fff;border:0;border-radius:0;padding:14px 34px;font:700 17px Georgia,serif;cursor:pointer}.button:hover{background:var(--yesil)}
             .note{text-align:center;color:#6d5b52;font-size:13px;line-height:1.5;margin-top:22px}
+            #rb33-live-progress{margin:24px auto 8px;width:100%;text-align:center}
+            #rb33-live-progress .track{height:22px;border:2px solid var(--bordo);background:#fff8e9;margin:24px 0 12px;overflow:hidden}
+            #rb33-live-progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--bordo),#a64b22);transition:width .25s ease}
+            #rb33-live-progress .percent{font-size:30px;font-weight:bold;color:var(--bordo)}
+            #rb33-live-progress .status{font-size:16px;line-height:1.6}
         </style>
     </head>
     <body><main class="panel">
@@ -187,11 +192,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['rb33_install'])) {
         <div class="line"></div>
         <h1><?php echo $rb33_existing_install ? 'RBarut33 güncelleme yönetimi' : 'WordPress kurulumu'; ?></h1>
         <p class="intro"><?php echo $rb33_existing_install ? 'Mevcut WordPress kurulumu korunarak güncel çekirdek, RBarut33 sistem dosyaları ve seçerseniz tema dosyaları yüklenecek.' : 'RBarut33 WordPress dosyalarını bu web sitesine yüklemek üzeresiniz. Seçiminizi yaptıktan sonra yükleme başlayacak ve WordPress kurulum ekranına aktarılacaksınız.'; ?></p>
-        <form method="post">
+        <form method="post" id="rb33-install-form" target="rb33-install-frame">
             <div class="option"><label><input type="checkbox" name="rb33_core" value="1" checked disabled><span><strong>WordPress çekirdek ve sistem dosyalarını güncelle</strong><br>Güncel paket aktarılır; wp-config.php ve kullanıcı verileri korunur.</span></label><small>Veritabanı, uploads klasörü ve mevcut site ayarları silinmez.</small></div><div class="option"><label><input type="checkbox" name="rb33_theme" value="1" checked><span><strong>Güncel RBarut33 temasını yükle</strong><br>Güncel tema, logo ve tasarım dosyaları WordPress paketine aktarılsın.</span></label><small>İsterseniz bu seçimi kaldırabilirsiniz. Tema zorunlu olarak etkinleştirilmez.</small></div><div class="button-wrap"><button class="button" type="submit" name="rb33_install" value="1"><?php echo $rb33_existing_install ? 'Güncellemeleri güvenli şekilde yükle' : 'WordPress dosyalarını yükle'; ?></button></div>
         </form>
+        <section id="rb33-live-progress" hidden aria-live="polite"><p class="status" id="rb33-live-status">Yükleme başlatılıyor...</p><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rb33-live-track"><div class="bar" id="rb33-live-bar"></div></div><div class="percent" id="rb33-live-percent">0%</div></section><iframe name="rb33-install-frame" title="Yükleme işlemi" hidden></iframe>
         <p class="note">wp-config.php, wp-content/uploads, veritabanı ve kullanıcı içerikleri korunur. İşlem öncesi yine de hosting yedeği alın.</p>
         <?php if ($rb33_existing_install): ?><div class="button-wrap"><a class="button" href="/wp-admin/">WordPress başlangıcına dön</a><a class="button" href="/wp-admin/themes.php">Tema yönetimine dön</a></div><?php endif; ?>
+        <script>
+        (function(){var form=document.getElementById("rb33-install-form");if(!form)return;form.addEventListener("submit",function(){var progress=document.getElementById("rb33-live-progress"),intro=document.querySelector(".intro"),note=document.querySelector(".note");form.hidden=true;if(intro)intro.hidden=true;if(note)note.hidden=true;document.querySelectorAll(".option,.button-wrap").forEach(function(x){x.hidden=true});progress.hidden=false;window.rb33Update=function(p,t){p=Math.max(0,Math.min(100,Math.round(p)));document.getElementById("rb33-live-bar").style.width=p+"%";document.getElementById("rb33-live-percent").textContent=p+"%";document.getElementById("rb33-live-track").setAttribute("aria-valuenow",p);document.getElementById("rb33-live-status").textContent=t};window.rb33ShowError=function(t,m){document.getElementById("rb33-live-status").textContent=t+": "+m;document.getElementById("rb33-live-percent").textContent="";document.getElementById("rb33-live-bar").style.width="0%"};window.rb33Update(0,"Yükleme başlatılıyor...");});})();
+        </script>
     </main></body></html>
     <?php
     exit;
@@ -205,12 +214,13 @@ while (ob_get_level() > 0) { @ob_end_flush(); }
 @ini_set('output_buffering', 'off');
 @ini_set('zlib.output_compression', '0');
 header('Content-Type: text/html; charset=utf-8');
-echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 yükleme</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px 14px;background-color:#e7bd7c;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.10) 29px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);font-family:Georgia,serif;color:#3e2723}.panel{width:min(94%,680px);padding:34px 26px;text-align:center;background:#faf3e0;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.07) 29px 30px);border:2px solid #c9a45c;border-top:9px solid #800020;box-shadow:0 15px 40px #3e272344}.logo{display:block;max-width:250px;max-height:110px;object-fit:contain;margin:0 auto 20px}.rule{height:2px;background:linear-gradient(90deg,transparent,#800020,transparent);margin:18px 0 24px}h1{color:#800020}.track{height:22px;border:2px solid #800020;background:#fff8e9;margin:24px 0 12px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#800020,#a64b22);transition:width .25s ease}.percent{font-size:30px;font-weight:bold;color:#800020}.status{font-size:16px;line-height:1.6}</style></head><body><main class="panel"><img class="logo" src="' . htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8') . '" alt="RBarut33"><div class="rule"></div><h1>Dosyalar yükleniyor</h1><p class="status" id="rb33-status">Hazırlanıyor...</p><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rb33-track"><div class="bar" id="rb33-bar"></div></div><div class="percent" id="rb33-percent">0%</div></main><script>window.rb33Update=function(p,t){p=Math.max(0,Math.min(100,Math.round(p)));document.getElementById("rb33-bar").style.width=p+"%";document.getElementById("rb33-percent").textContent=p+"%";document.getElementById("rb33-track").setAttribute("aria-valuenow",p);document.getElementById("rb33-status").textContent=t};window.rb33ShowError=function(t,m){document.querySelector(".panel").innerHTML="<h1></h1><p></p>";document.querySelector(".panel h1").textContent=t;document.querySelector(".panel p").textContent=m;};</script>';
+echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RBarut33 yükleme</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px 14px;background-color:#e7bd7c;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.10) 29px 30px),linear-gradient(135deg,#f2d4a7,#e7bd7c);font-family:Georgia,serif;color:#3e2723}.panel{width:min(94%,680px);padding:34px 26px;text-align:center;background:#faf3e0;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(128,0,32,.07) 29px 30px);border:2px solid #c9a45c;border-top:9px solid #800020;box-shadow:0 15px 40px #3e272344}.logo{display:block;max-width:250px;max-height:110px;object-fit:contain;margin:0 auto 20px}.rule{height:2px;background:linear-gradient(90deg,transparent,#800020,transparent);margin:18px 0 24px}h1{color:#800020}.track{height:22px;border:2px solid #800020;background:#fff8e9;margin:24px 0 12px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#800020,#a64b22);transition:width .25s ease}.percent{font-size:30px;font-weight:bold;color:#800020}.status{font-size:16px;line-height:1.6}</style></head><body><main class="panel"><img class="logo" src="' . htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8') . '" alt="RBarut33"><div class="rule"></div><h1>Dosyalar yükleniyor</h1><p class="status" id="rb33-status">Hazırlanıyor...</p><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rb33-track"><div class="bar" id="rb33-bar"></div></div><div class="percent" id="rb33-percent">0%</div></main><script>window.rb33Update=function(p,t){if(parent&&parent.rb33Update)parent.rb33Update(p,t)};window.rb33ShowError=function(t,m){if(parent&&parent.rb33ShowError)parent.rb33ShowError(t,m)};</script>';
 @flush();
 function rb33_progress($percent, $label) {
     echo '<script>window.rb33Update(' . (int) $percent . ',' . json_encode($label) . ');</script>';
     @flush();
 }
+rb33_progress(0, 'Yükleme başlatılıyor...');
 rb33_progress(5, 'GitHub paketine bağlanılıyor...');
 
 $authFile = __DIR__ . '/.rb33-owner-auth';
@@ -335,8 +345,8 @@ if (!$rb33_existing_install) @file_put_contents(__DIR__ . '/index.php', $bootstr
 rb33_remove_tree($tmpDir);
 rb33_progress(100, 'Yükleme tamamlandı.');
 if ($rb33_existing_install) {
-    echo '<script>document.querySelector(".panel").innerHTML="<h1>Güncelleme tamamlandı</h1><p>WordPress ve seçtiğiniz RBarut33 dosyaları başarıyla güncellendi.</p><p><a style=\"display:inline-block;padding:12px 18px;background:#800020;color:#fff;text-decoration:none;margin:6px\" href=\"/wp-admin/\">WordPress başlangıcına dön</a><a style=\"display:inline-block;padding:12px 18px;background:#800020;color:#fff;text-decoration:none;margin:6px\" href=\"/wp-admin/themes.php\">Tema yönetimine dön</a></p>";</script>';
+    echo '<script>if(parent){parent.rb33Update(100,"Yükleme tamamlandı.");document.getElementById("rb33-live-status").textContent="Güncelleme tamamlandı. WordPress ve seçtiğiniz dosyalar başarıyla yüklendi.";document.getElementById("rb33-live-percent").textContent="100%";}</script>';
 } else {
-    echo '<script>document.getElementById("rb33-status").textContent="WordPress kurulum sihirbazına yönlendiriliyorsunuz...";setTimeout(function(){location.href="/wp-admin/install.php"},900);</script>';
+    echo '<script>if(parent){parent.rb33Update(100,"WordPress kurulum sihirbazına yönlendiriliyorsunuz...");setTimeout(function(){parent.location.href="/wp-admin/install.php"},900);}</script>';
 }
 exit;
