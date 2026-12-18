@@ -42,7 +42,8 @@ function rbarut33_redirect_admin_save() {
     }
     update_option('rb_yon_baslik', sanitize_text_field(wp_unslash($_POST['rb_yon_baslik'] ?? 'Yeni adresimize taşındık!')));
     update_option('rb_yon_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_yon_mesaj'] ?? 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.')));
-    wp_safe_redirect(add_query_arg('rb33_redirect_saved', '1', admin_url('options-general.php?page=rb33-redirect')));
+    set_transient('rb33_redirect_saved_' . get_current_user_id(), 1, MINUTE_IN_SECONDS);
+    wp_safe_redirect(admin_url('options-general.php?page=rb33-redirect'));
     exit;
 }
 add_action('admin_init', 'rbarut33_redirect_admin_save');
@@ -58,7 +59,7 @@ function rbarut33_redirect_admin_page() {
         <h1>Yönlendirme</h1>
         <p>Ziyaretçilere mevcut RBarut33 otomatik yönlendirme tasarımı gösterilir. Geri sayım tamamlandığında yeni adrese geçilir; ziyaretçi isterse bağlantıya kendisi de dokunabilir.</p>
         <?php settings_errors('rb33_redirect'); ?>
-        <?php if (isset($_GET['rb33_redirect_saved']) && $_GET['rb33_redirect_saved'] === '1') : ?><div class="notice notice-success is-dismissible"><p>Yönlendirme ayarları kaydedildi.</p></div><?php endif; ?>
+        <?php if (get_transient('rb33_redirect_saved_' . get_current_user_id())) : delete_transient('rb33_redirect_saved_' . get_current_user_id()); ?><div class="notice notice-success is-dismissible"><p>Yönlendirme ayarları kaydedildi.</p></div><?php endif; ?>
         <form method="post">
             <?php wp_nonce_field('rb33_save_redirect_action'); ?>
             <table class="form-table" role="presentation">
