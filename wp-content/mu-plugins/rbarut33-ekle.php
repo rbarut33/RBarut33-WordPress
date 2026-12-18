@@ -9,7 +9,7 @@ if (get_option('rb33_envato_api_token', false) !== false) delete_option('rb33_en
 add_action('admin_head-themes.php', function () {
     if (!current_user_can('install_themes')) return;
     $upload_url = esc_url(admin_url('themes.php?page=rb33-theme-upload'));
-    echo '<style>.rb33-theme-upload-title{display:inline-flex;align-items:center;min-height:30px;margin:0 0 0 8px;padding:0 12px;background:#800020;border:1px solid #800020;border-radius:3px;color:#fff;text-decoration:none;font-weight:600;vertical-align:middle}.rb33-theme-upload-title:hover{background:#006400;border-color:#006400;color:#fff}</style>';
+    echo '<style>.rb33-theme-upload-title{display:inline-flex;align-items:center;min-height:0;margin:0 0 0 10px;padding:0;background:transparent;border:0;border-radius:0;color:#800020;text-decoration:none;font-weight:500;vertical-align:baseline;box-shadow:none}.rb33-theme-upload-title:hover,.rb33-theme-upload-title:focus{background:transparent;border:0;color:#006400;text-decoration:underline;box-shadow:none}</style>';
     echo '<script>(function(){function add(){var h=document.querySelector(".wrap h1");if(!h||h.querySelector(".rb33-theme-upload-title"))return;var a=document.createElement("a");a.className="rb33-theme-upload-title";a.href="' . $upload_url . '";a.textContent="Yükle";h.appendChild(a);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script>';
 });
 
@@ -306,7 +306,9 @@ function rb33_add_page() {
     </div>
     <style>
       .rb33-inline-upload{margin:0 0 16px;padding:10px;background:#f4ead5;border-left:3px solid #006400}.rb33-inline-upload[hidden]{display:none}.rb33-inline-upload form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rb33-inline-upload label{display:flex;flex-direction:column;gap:6px;color:#800020;font-weight:700}
-      #rb33-toggle-upload[aria-expanded="true"]{background:#006400;color:#fff}
+      #rb33-toggle-upload{min-height:30px!important;height:30px!important;padding:0 8px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#800020!important;font-weight:500!important}
+      #rb33-toggle-upload:hover,#rb33-toggle-upload:focus{background:transparent!important;border:0!important;box-shadow:none!important;color:#006400!important;text-decoration:underline}
+      #rb33-toggle-upload[aria-expanded="true"]{background:transparent!important;color:#006400!important}
       .rb33-add-wrap{max-width:1180px}
       .rb33-add-search{display:grid;grid-template-columns:minmax(150px,190px) minmax(160px,1fr) auto auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
       .rb33-platform-select,.rb33-platform-query,.rb33-language-filter,.rb33-price-filter{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -314,6 +316,7 @@ function rb33_add_page() {
       .rb33-add-search select{display:block;width:100%;min-width:0;max-width:100%;height:42px;border:1px solid #800020;border-radius:3px;background-color:#fffdf6;color:#222;padding:0 34px 0 11px;box-sizing:border-box}
       .rb33-add-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
       .rb33-add-search .button{min-height:30px;height:30px;padding:0 12px;white-space:nowrap;line-height:28px}
+      .rb33-add-search #rb33-toggle-upload{width:auto!important;grid-column:auto!important}
       .rb33-add-search select:focus,.rb33-add-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
 rb33-add-results-title{margin:18px 0;color:#800020}
       .rb33-add-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
