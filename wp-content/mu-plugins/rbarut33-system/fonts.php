@@ -151,13 +151,13 @@ add_action('admin_post_rb33_font_save', 'rb33_fonts_save');
 function rb33_fonts_admin_page() {
     if (!current_user_can('manage_options')) return;
     $fonts = rb33_fonts_list();
-    $source = (string) get_option('rb33_font_source', 'local');
+    $source = isset($_GET['font_platform']) && in_array(sanitize_key(wp_unslash($_GET['font_platform'])), array('google','bunny'), true) ? sanitize_key(wp_unslash($_GET['font_platform'])) : (string) get_option('rb33_font_source', 'local');
     $local = (string) get_option('rb33_font_local_file', '');
     $api_key = isset($_GET['catalog_key']) ? sanitize_text_field(wp_unslash($_GET['catalog_key'])) : (string) get_option('rb33_font_google_api_key', '');
     $family = (string) get_option('rb33_font_remote_family', '');
     $fontshare_css = (string) get_option('rb33_fontshare_css', '');
     $adobe_kit = (string) get_option('rb33_adobe_kit', '');
-    $language = (string) get_option('rb33_font_language', 'all');
+    $language = (string) get_option('rb33_font_language', get_locale() === 'tr_TR' ? 'tr' : 'all');
     $notice = isset($_GET['font_notice']) ? sanitize_key($_GET['font_notice']) : '';
     $catalog = null;
     if (in_array($source, array('google', 'bunny'), true) || isset($_GET['load_catalog'])) {
@@ -220,7 +220,7 @@ function rb33_fonts_admin_page() {
     echo '<label for="rb33-font-language">Dil desteği filtresi</label><select id="rb33-font-language" name="font_language"><option value="all" ' . selected($language, 'all', false) . '>Tüm diller</option><option value="tr" ' . selected($language, 'tr', false) . '>Türkçe (Latin Extended)</option></select>';
     echo '<p><button class="button button-primary">Platform ve yazı tipi tercihini kaydet</button></p></form></section>';
 
-    echo '<section class="rb33-font-panel"><h2>Platform kataloğunu getir</h2><p>Google Fonts ve Bunny Fonts aile listeleri Google Fonts metaverisi üzerinden alınır. API anahtarını kaydetmeden önce yazı tipi kataloğu araması için anahtarı bu alana girip “Kataloğu getir” düğmesini kullanın.</p><form method="get"><input type="hidden" name="page" value="rb33-fonts"><input type="hidden" name="load_catalog" value="1"><label for="rb33-catalog-key">Google Fonts API anahtarı</label><input type="password" id="rb33-catalog-key" name="catalog_key" value="' . esc_attr($api_key) . '"><button class="button">Kataloğu getir</button></form>';
+    echo '<section class="rb33-font-panel"><h2>Platform kataloğunu getir</h2><p>Google Fonts ve Bunny Fonts aile listeleri Google Fonts metaverisi üzerinden alınır. API anahtarını bu alana girip “Kataloğu getir” düğmesini kullanın; katalog seçtiğiniz platform bölümünde açılır.</p><form method="get"><input type="hidden" name="page" value="rb33-fonts"><input type="hidden" name="font_platform" value="google"><input type="hidden" name="load_catalog" value="1"><label for="rb33-catalog-key">Google Fonts API anahtarı</label><input type="password" id="rb33-catalog-key" name="catalog_key" value="' . esc_attr($api_key) . '"><button class="button">Kataloğu getir</button></form>';
     if (isset($_GET['load_catalog']) && isset($_GET['catalog_key'])) {
         $temp_catalog = rb33_fonts_remote_catalog(sanitize_text_field(wp_unslash($_GET['catalog_key'])), 'google');
         if (is_wp_error($temp_catalog)) echo '<p>' . esc_html($temp_catalog->get_error_message()) . '</p>';
