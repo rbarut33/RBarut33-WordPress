@@ -104,8 +104,10 @@ function rb33_fonts_save() {
     if (!in_array($source, $allowed, true)) $source = 'local';
 
     $local = isset($_POST['local_file']) ? sanitize_file_name(wp_unslash($_POST['local_file'])) : '';
-    $api_key = isset($_POST['google_api_key']) ? sanitize_text_field(wp_unslash($_POST['google_api_key'])) : '';
-    $family = isset($_POST['remote_family']) ? sanitize_text_field(wp_unslash($_POST['remote_family'])) : '';
+    $key_field = $source === 'bunny' ? 'bunny_api_key' : 'google_api_key';
+    $api_key = isset($_POST[$key_field]) ? sanitize_text_field(wp_unslash($_POST[$key_field])) : '';
+    $family_field = $source === 'bunny' ? 'bunny_family' : 'google_family';
+    $family = isset($_POST[$family_field]) ? sanitize_text_field(wp_unslash($_POST[$family_field])) : '';
     $fontshare_css = isset($_POST['fontshare_css']) ? esc_url_raw(wp_unslash($_POST['fontshare_css'])) : '';
     $adobe_kit = isset($_POST['adobe_kit']) ? sanitize_text_field(wp_unslash($_POST['adobe_kit'])) : '';
     $language = isset($_POST['font_language']) ? sanitize_key(wp_unslash($_POST['font_language'])) : 'all';
@@ -151,7 +153,7 @@ function rb33_fonts_admin_page() {
     $fonts = rb33_fonts_list();
     $source = (string) get_option('rb33_font_source', 'local');
     $local = (string) get_option('rb33_font_local_file', '');
-    $api_key = (string) get_option('rb33_font_google_api_key', '');
+    $api_key = isset($_GET['catalog_key']) ? sanitize_text_field(wp_unslash($_GET['catalog_key'])) : (string) get_option('rb33_font_google_api_key', '');
     $family = (string) get_option('rb33_font_remote_family', '');
     $fontshare_css = (string) get_option('rb33_fontshare_css', '');
     $adobe_kit = (string) get_option('rb33_adobe_kit', '');
@@ -184,7 +186,7 @@ function rb33_fonts_admin_page() {
     foreach ($fonts as $font) echo '<option value="' . esc_attr($font['file']) . '" ' . selected($local, $font['file'], false) . '>' . esc_html($font['family']) . ' (' . esc_html(strtoupper($font['format'])) . ')</option>';
     echo '</select><p class="description">Dosya tabanlı yazı tiplerinde dil desteği dosyanın içindeki karakter setine bağlıdır. Türkçe örnek: Çç Ğğ İı Öö Şş Üü.</p></div>';
 
-    echo '<div class="rb33-font-provider" data-provider="google"><label for="rb33-google-key">Google Fonts API anahtarı</label><input id="rb33-google-key" type="password" name="google_api_key" value="' . esc_attr($api_key) . '" autocomplete="off"><label for="rb33-font-search">Katalogda yazı tipi ara</label><input id="rb33-font-search" type="search" name="font_search" value="' . esc_attr($search) . '" placeholder="Örn. Noto Sans, Lora"><label for="rb33-remote-family">Yazı tipi ailesi</label><select id="rb33-remote-family" name="remote_family"><option value="">Önce katalogu yükleyin</option>';
+    echo '<div class="rb33-font-provider" data-provider="google"><label for="rb33-google-key">Google Fonts API anahtarı</label><input id="rb33-google-key" type="password" name="google_api_key" value="' . esc_attr($api_key) . '" autocomplete="off"><label for="rb33-font-search">Katalogda yazı tipi ara</label><input id="rb33-font-search" type="search" name="font_search" value="' . esc_attr($search) . '" placeholder="Örn. Noto Sans, Lora"><label for="rb33-remote-family">Yazı tipi ailesi</label><select id="rb33-remote-family" name="google_family"><option value="">Önce katalogu yükleyin</option>';
     if (is_array($catalog)) {
         foreach ($catalog as $item) {
             $subsets = isset($item['subsets']) && is_array($item['subsets']) ? $item['subsets'] : array();
@@ -198,7 +200,7 @@ function rb33_fonts_admin_page() {
     }
     echo '</select><p class="description">Google Fonts kataloğunun tamamı API anahtarıyla listelenir. Türkçe filtresi latin-ext karakter alt kümesini esas alır.</p></div>';
 
-    echo '<div class="rb33-font-provider" data-provider="bunny"><p>Bunny Fonts, Google Fonts CSS API ile uyumlu bir yazı tipi ağıdır. Aynı katalog metaverisi ve Türkçe karakter filtresi kullanılır.</p><label for="rb33-bunny-key">Katalog API anahtarı</label><input type="password" name="google_api_key" id="rb33-bunny-key" value="' . esc_attr($api_key) . '" autocomplete="off"><label for="rb33-bunny-family">Yazı tipi ailesi</label><select name="remote_family" id="rb33-bunny-family"><option value="">Önce katalogu yükleyin</option>';
+    echo '<div class="rb33-font-provider" data-provider="bunny"><p>Bunny Fonts, Google Fonts CSS API ile uyumlu bir yazı tipi ağıdır. Aynı katalog metaverisi ve Türkçe karakter filtresi kullanılır.</p><label for="rb33-bunny-key">Katalog API anahtarı</label><input type="password" name="bunny_api_key" id="rb33-bunny-key" value="' . esc_attr($api_key) . '" autocomplete="off"><label for="rb33-bunny-family">Yazı tipi ailesi</label><select name="bunny_family" id="rb33-bunny-family"><option value="">Önce katalogu yükleyin</option>';
     if (is_array($catalog)) {
         foreach ($catalog as $item) {
             $subsets = isset($item['subsets']) && is_array($item['subsets']) ? $item['subsets'] : array();
@@ -263,8 +265,11 @@ function rb33_fonts_enqueue() {
     } elseif (in_array($source, array('google', 'bunny'), true)) {
         $family = (string) get_option('rb33_font_remote_family', '');
         if ($family === '') return;
-        $host = $source === 'bunny' ? 'https://fonts.bunny.net/css' : 'https://fonts.googleapis.com/css';
-        $css_url = add_query_arg(array('family' => str_replace(' ', '+', $family) . ':wght@400;500;600;700', 'display' => 'swap'), $host);
+        if ($source === 'bunny') {
+            $css_url = add_query_arg(array('family' => str_replace(' ', '+', $family) . ':400,500,600,700', 'display' => 'swap'), 'https://fonts.bunny.net/css');
+        } else {
+            $css_url = add_query_arg(array('family' => str_replace(' ', '+', $family) . ':wght@400;500;600;700', 'display' => 'swap'), 'https://fonts.googleapis.com/css2');
+        }
     } elseif ($source === 'fontshare') {
         $css_url = (string) get_option('rb33_fontshare_css', '');
     } elseif ($source === 'adobe') {
