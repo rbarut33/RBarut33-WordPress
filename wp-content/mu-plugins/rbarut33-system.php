@@ -63,6 +63,7 @@ function rbarut33_redirect_admin_page() {
 }
 add_action('admin_menu', function () {
     add_options_page('Yönlendirme', 'Yönlendirme', 'manage_options', 'rb33-redirect', 'rbarut33_redirect_admin_page');
+    add_menu_page('Yönlendirme', 'Yönlendirme', 'manage_options', 'rb33-redirect', 'rbarut33_redirect_admin_page', 'dashicons-randomize', 59);
 }, 25);
 
 require_once __DIR__ . '/rbarut33-system/redirect-page.php';
@@ -402,6 +403,7 @@ add_action('admin_head', 'rbarut33_admin_branding');
 /** Admin üst çubuğunda yalnızca gerçek durumları simge olarak göster. */
 function rbarut33_status_admin_bar($bar) {
     if (!is_object($bar) || !current_user_can('manage_options')) return;
+    $bar->add_node(array('id' => 'rb33-redirect-settings', 'title' => '<span class="rb33-status-icon" title="Yönlendirme ayarları" aria-label="Yönlendirme ayarları">↪</span>', 'href' => admin_url('admin.php?page=rb33-redirect'), 'meta' => array('title' => 'Yönlendirme ayarlarını aç')));
     if (function_exists('rbarut33_maintenance_active') && rbarut33_maintenance_active()) {
         $bar->add_node(array('id' => 'rb33-status-maintenance', 'title' => '<span class="rb33-status-icon" title="Bakım modu açık" aria-label="Bakım modu açık">🛠</span>', 'href' => admin_url('options-general.php?page=rb33-maintenance'), 'meta' => array('title' => 'Bakım modu açık')));
     } elseif (get_option('rbmu_yon_acik') && get_option('rbmu_yon_adres')) {
