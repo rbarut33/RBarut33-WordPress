@@ -579,3 +579,21 @@ html.wp-toolbar{padding-top:46px!important}
 #wpadminbar .ab-item svg circle{color:#fff!important;fill:#fff!important;stroke:#fff!important}
 #wpadminbar .ab-item:hover:before,
 #wpadminbar .ab-item:hover .ab-icon:before{color:#fff!important}
+
+
+/* Mobil yönetim ekranında yatay araç çubuğu ile içerik arasındaki gereksiz boşluğu azalt. */
+@media screen and (max-width:782px){
+  body.wp-admin #wpcontent,
+  body.wp-admin #wpbody,
+  body.wp-admin #wpbody-content{margin-top:0!important;padding-top:0!important}
+  body.wp-admin #wpbody-content>.wrap,
+  body.wp-admin .wrap{
+    width:calc(100% - 12px)!important;
+    max-width:none!important;
+    margin:3px auto 8px!important;
+    padding:8px 10px 12px!important;
+    box-sizing:border-box!important;
+  }
+  body.wp-admin #wpbody-content>.wrap>h1:first-child{margin-top:0!important;padding-top:0!important}
+  body.wp-admin #wpbody-content>.wrap>.notice:first-child{margin-top:4px!important}
+}
