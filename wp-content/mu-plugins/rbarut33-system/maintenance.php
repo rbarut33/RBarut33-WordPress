@@ -88,6 +88,10 @@ function rbarut33_maintenance_admin_save() {
     check_admin_referer('rb33_save_maintenance_action');
     $enabled = !empty($_POST['rb_bakim_acik']);
     update_option('rb_bakim_acik', $enabled);
+    // Bakım zaten açık olsa bile kayıt sırasında çakışan yönlendirme durumu temizlenir.
+    if ($enabled && function_exists('rbarut33_feature_enabled') && rbarut33_feature_enabled(get_option('rbmu_yon_acik', false))) {
+        update_option('rbmu_yon_acik', false);
+    }
     update_option('rb_bakim_baslik', sanitize_text_field(wp_unslash($_POST['rb_bakim_baslik'] ?? '')));
     update_option('rb_bakim_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_bakim_mesaj'] ?? '')));
     update_option('rb_bakim_bitis', sanitize_text_field(wp_unslash($_POST['rb_bakim_bitis'] ?? '')));
