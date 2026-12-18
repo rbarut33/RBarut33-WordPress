@@ -234,7 +234,6 @@ function rb33_fonts_admin_page() {
 wp_nonce_field('rb33_font_catalog_key');
 echo '<input type="hidden" name="action" value="rb33_font_catalog_key"><label for="rb33-catalog-key">Google Fonts API anahtarı</label><input type="password" id="rb33-catalog-key" name="catalog_key" value="' . esc_attr($api_key) . '" autocomplete="off"><button class="button">API anahtarını kaydet ve kataloğu aç</button></form>';
 if (is_wp_error($catalog)) echo '<p class="description">' . esc_html($catalog->get_error_message()) . '</p>';
-';
     echo '</section>';
 
     echo '<section class="rb33-font-panel"><h2>Yazı tipi dosyası yükle</h2><p>Dosyalar yalnızca <code>wp-content/uploads/rbarut33-fonts/</code> klasörüne kaydedilir.</p><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">';
