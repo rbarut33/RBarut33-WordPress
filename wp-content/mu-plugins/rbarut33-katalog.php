@@ -60,7 +60,7 @@ function rb33_catalog_envato_results($section, $query, $token) {
 /** GitHub'da yalnızca açık kaynak lisansı doğrulanmış depolar ücretsiz olarak sınıflandırılır. */
 function rb33_catalog_github_is_free($item) {
     $key = strtolower((string)($item['license']['spdx_id'] ?? $item['license']['key'] ?? ''));
-    $allowed = array('mit','gpl-2.0','gpl-3.0','lgpl-2.1','lgpl-3.0','apache-2.0','bsd-2-clause','bsd-3-clause','mpl-2.0','agpl-3.0','unlicense','cc0-1.0');
+    $allowed = array('mit','gpl-2.0','gpl-3.0','gpl-2.0-only','gpl-3.0-only','gpl-2.0-or-later','gpl-3.0-or-later','lgpl-2.1','lgpl-2.1-only','lgpl-3.0','lgpl-3.0-only','apache-2.0','bsd-2-clause','bsd-3-clause','bsd-3-clause-clear','mpl-2.0','agpl-3.0','agpl-3.0-only','unlicense','cc0-1.0');
     return in_array($key, $allowed, true);
 }
 
