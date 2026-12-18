@@ -14,11 +14,7 @@ add_action('admin_menu', 'rb33_catalog_menu', 99);
 function rb33_catalog_github_results($section, $platform, $query) {
     $kind = $section === 'themes' ? 'wordpress-theme' : 'wordpress-plugin';
     $terms = trim($query);
-    if ($platform === 'rbarut33') {
-        $search = 'user:rbarut33 ' . ($section === 'themes' ? 'theme' : 'plugin') . ($terms !== '' ? ' ' . $terms : '');
-    } else {
-        $search = ($terms !== '' ? $terms . ' ' : '') . ($section === 'themes' ? 'wordpress theme' : 'wordpress plugin');
-    }
+    $search = ($terms !== '' ? $terms . ' ' : '') . ($section === 'themes' ? 'wordpress theme' : 'wordpress plugin');
     $url = add_query_arg(array('q' => $search, 'sort' => 'stars', 'order' => 'desc', 'per_page' => 24), 'https://api.github.com/search/repositories');
     $cache_key = 'rb33_catalog_' . md5($section . '|' . $platform . '|' . strtolower($terms));
     $cached = get_transient($cache_key);
@@ -51,7 +47,7 @@ function rb33_catalog_page() {
     $capability = $section === 'themes' ? 'install_themes' : 'install_plugins';
     if (!current_user_can($capability)) wp_die('Bu sayfaya erişim izniniz bulunmuyor.');
     $platform = isset($_GET['platform']) ? sanitize_key($_GET['platform']) : 'wordpress';
-    if (!in_array($platform, array('wordpress', 'github', 'rbarut33'), true)) $platform = 'wordpress';
+    if (!in_array($platform, array('wordpress', 'github'), true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
     $is_theme = $section === 'themes';
     $heading = $is_theme ? 'Tema Ekle' : 'Eklenti Ekle';
@@ -67,7 +63,6 @@ function rb33_catalog_page() {
           <select id="rb33-catalog-platform" name="platform" aria-label="Platform seçin">
             <option value="wordpress" <?php selected($platform, 'wordpress'); ?>>WordPress</option>
             <option value="github" <?php selected($platform, 'github'); ?>>GitHub</option>
-            <option value="rbarut33" <?php selected($platform, 'rbarut33'); ?>>RBarut33 Deposu</option>
           </select>
         </div>
         <div class="rb33-platform-query">
