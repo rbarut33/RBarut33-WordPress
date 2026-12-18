@@ -1,5 +1,6 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
+if (get_option('rb33_font_google_api_key', false) !== false) delete_option('rb33_font_google_api_key');
 function rb33_fonts_remote_catalog() {
     $key = 'rb33_google_fonts_public_catalog_v1';
     $items = get_transient($key);
