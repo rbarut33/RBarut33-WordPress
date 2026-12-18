@@ -59,7 +59,7 @@ function rbarut33_redirect_admin_page() {
             <?php wp_nonce_field('rb33_save_redirect_action'); ?>
             <table class="form-table" role="presentation">
                 <tr><th scope="row">Yönlendirme durumu</th><td><label><input type="checkbox" name="rbmu_yon_acik" value="1" <?php checked($enabled); ?>> Yönlendirmeyi etkinleştir</label></td></tr>
-                <tr><th scope="row"><label for="rbmu_yon_adres">Yeni site adresi</label></th><td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com" required></td></tr>
+                <tr><th scope="row"><label for="rbmu_yon_adres">Yeni site adresi</label></th><td><input class="regular-text" type="url" id="rbmu_yon_adres" name="rbmu_yon_adres" value="<?php echo esc_attr($address); ?>" placeholder="https://yenisite.com"></td></tr>
                 <tr><th scope="row"><label for="rb_yon_baslik">Ekran başlığı</label></th><td><input class="regular-text" type="text" id="rb_yon_baslik" name="rb_yon_baslik" value="<?php echo esc_attr($title); ?>"></td></tr>
                 <tr><th scope="row"><label for="rb_yon_mesaj">Bilgilendirme mesajı</label></th><td><textarea class="large-text" rows="3" id="rb_yon_mesaj" name="rb_yon_mesaj"><?php echo esc_textarea($message); ?></textarea></td></tr>
             </table>
