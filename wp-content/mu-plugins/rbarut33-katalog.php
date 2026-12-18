@@ -13,7 +13,7 @@ function rb33_catalog_menu() {
         add_submenu_page('plugins.php', 'RBarut33 Eklentiler', 'RBarut33 Eklentiler', 'activate_plugins', 'rb33-plugin-catalog', 'rb33_catalog_page');
     }
 }
-add_action('admin_menu', 'rb33_catalog_menu', 20);
+/* Katalog işlemleri, tekil Tema kaynakları / Eklenti kaynakları menülerinden açılır. */
 
 function rb33_catalog_search_url($section, $platform, $query) {
     $query = trim((string) $query);
