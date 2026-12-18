@@ -205,7 +205,7 @@ function rb33_add_page() {
           <input type="hidden" name="rb33_upload_section" value="<?php echo esc_attr($section); ?>">
           <label for="rb33-package-file">ZIP dosyası</label>
           <input id="rb33-package-file" type="file" name="rb33_package" accept=".zip,application/zip" required>
-          <button class="button button-primary" type="submit">Seçilen dosyayı yükle</button>
+          <button class="button button-primary" type="submit">Yükle</button>
         </form>
       </section>
       <?php if (isset($_GET['rb33_uploaded'])) : ?><div class="notice notice-<?php echo $_GET['rb33_uploaded'] === '1' ? 'success' : 'warning'; ?>"><p><?php echo $_GET['rb33_uploaded'] === '1' ? 'Paket başarıyla yüklendi.' : 'Paket yüklenemedi; WordPress dosya ve klasör izinlerini kontrol edin.'; ?></p></div><?php endif; ?>
@@ -249,7 +249,7 @@ function rb33_add_page() {
                   <p><?php echo esc_html(wp_trim_words($description, 24)); ?></p>
                   <p class="rb33-add-languages"><strong>Dil desteği:</strong> <?php echo esc_html($language_text); ?></p>
                   <div class="rb33-add-item-actions">
-                    <a class="button <?php echo !$is_theme ? 'thickbox' : ''; ?>" href="<?php echo esc_url($target); ?>" <?php echo $is_theme ? 'target="_blank" rel="noopener"' : ''; ?>>Ayrıntılar</a>
+                    <a class="button" href="<?php echo esc_url($target); ?>" target="_blank" rel="noopener">Ayrıntılar</a>
                     <a class="button button-primary" href="<?php echo esc_url($install); ?>">Kur</a>
                   </div>
                 </div>
@@ -305,7 +305,7 @@ function rb33_add_page() {
       <?php endif; ?><?php endif; ?>
     </div>
     <style>
-      .rb33-inline-upload{margin:0 0 22px;padding:16px;background:#f4ead5;border-left:4px solid #006400}.rb33-inline-upload[hidden]{display:none}.rb33-inline-upload form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rb33-inline-upload label{display:flex;flex-direction:column;gap:6px;color:#800020;font-weight:700}
+      .rb33-inline-upload{margin:0 0 16px;padding:10px;background:#f4ead5;border-left:3px solid #006400}.rb33-inline-upload[hidden]{display:none}.rb33-inline-upload form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rb33-inline-upload label{display:flex;flex-direction:column;gap:6px;color:#800020;font-weight:700}
       #rb33-toggle-upload[aria-expanded="true"]{background:#006400;color:#fff}
       .rb33-add-wrap{max-width:1180px}
       .rb33-add-search{display:grid;grid-template-columns:minmax(150px,190px) minmax(160px,1fr) auto auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
@@ -313,7 +313,7 @@ function rb33_add_page() {
       .rb33-add-search label{display:block;color:#800020;font-weight:600;font-size:13px}
       .rb33-add-search select{display:block;width:100%;min-width:0;max-width:100%;height:42px;border:1px solid #800020;border-radius:3px;background-color:#fffdf6;color:#222;padding:0 34px 0 11px;box-sizing:border-box}
       .rb33-add-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
-      .rb33-add-search .button{height:42px;padding:0 24px;white-space:nowrap}
+      .rb33-add-search .button{min-height:30px;height:30px;padding:0 12px;white-space:nowrap;line-height:28px}
       .rb33-add-search select:focus,.rb33-add-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
 rb33-add-results-title{margin:18px 0;color:#800020}
       .rb33-add-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
@@ -326,8 +326,8 @@ rb33-add-results-title{margin:18px 0;color:#800020}
       .rb33-add-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}.rb33-repo-install-form{display:inline-flex;margin:0}
       .rb33-add-item-actions .button-primary{background:#800020;border-color:#800020}
       .rb33-add-item-actions .button-primary:hover{background:#006400;border-color:#006400}
-      @media(max-width:680px){.rb33-add-search{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:12px}.rb33-add-search .button{grid-column:1/-1;width:100%}}
-      @media(max-width:390px){.rb33-add-search{grid-template-columns:1fr}.rb33-add-search .button{grid-column:auto}.rb33-add-results{grid-template-columns:1fr}}
+      @media(max-width:680px){.rb33-add-search{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:12px}.rb33-add-search .button{grid-column:auto;width:auto}}
+      @media(max-width:390px){.rb33-add-search{grid-template-columns:1fr}.rb33-add-search .button{grid-column:auto;width:100%}.rb33-add-results{grid-template-columns:1fr}}
     </style>
     <script>
     (function(){var b=document.getElementById('rb33-toggle-upload'),p=document.getElementById('rb33-inline-upload');if(!b||!p)return;b.addEventListener('click',function(){var open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');if(open){var f=p.querySelector('input[type=file]');if(f)f.focus();}});})();
