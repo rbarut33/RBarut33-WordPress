@@ -27,6 +27,54 @@ function rb33_catalog_github_results($section, $platform, $query) {
     return $items;
 }
 
+/** Envato ThemeForest / CodeCanyon popüler ve arama sonuçları. Kişisel token sunucuda saklanır. */
+function rb33_catalog_envato_results($section, $query, $token) {
+    if ($token === '') return new WP_Error('rb33_envato_token', 'Envato kataloğunu göstermek için kişisel API anahtarınızı aşağıya kaydedin.');
+    $site = $section === 'themes' ? 'themeforest' : 'codecanyon';
+    if (trim($query) === '') {
+        $url = 'https://api.envato.com/v1/market/popular:' . $site . '.json';
+    } else {
+        $url = add_query_arg(array('site' => $site, 'term' => $query), 'https://api.envato.com/v1/discovery/search/search/item');
+    }
+    $cache_key = 'rb33_envato_' . md5($site . '|' . strtolower($query));
+    $cached = get_transient($cache_key);
+    if (false !== $cached) return $cached;
+    $response = wp_remote_get($url, array('timeout' => 15, 'headers' => array('Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json', 'User-Agent' => 'RBarut33-WordPress-Catalog')));
+    if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
+        return new WP_Error('rb33_envato_failed', 'Envato API bağlantısı başarısız. Anahtarı ve API erişim izinlerini kontrol edin.');
+    }
+    $data = json_decode(wp_remote_retrieve_body($response), true);
+    if (!is_array($data)) return new WP_Error('rb33_envato_data', 'Envato API geçerli bir katalog yanıtı döndürmedi.');
+    $items = isset($data['matches']) && is_array($data['matches']) ? $data['matches'] : (isset($data['items']) && is_array($data['items']) ? $data['items'] : $data);
+    if (isset($items['matches']) && is_array($items['matches'])) $items = $items['matches'];
+    if (!is_array($items)) $items = array();
+    $items = array_values(array_filter($items, function($item) {
+        $classification = strtolower((string)($item['classification'] ?? ''));
+        return $classification === '' || strpos($classification, 'wordpress') !== false || !empty($item['wordpress_theme_metadata']) || !empty($item['wordpress_plugin_metadata']);
+    }));
+    set_transient($cache_key, $items, 30 * MINUTE_IN_SECONDS);
+    return $items;
+}
+
+/** GitHub'da yalnızca açık kaynak lisansı doğrulanmış depolar ücretsiz olarak sınıflandırılır. */
+function rb33_catalog_github_is_free($item) {
+    $key = strtolower((string)($item['license']['spdx_id'] ?? $item['license']['key'] ?? ''));
+    $allowed = array('mit','gpl-2.0','gpl-3.0','lgpl-2.1','lgpl-3.0','apache-2.0','bsd-2-clause','bsd-3-clause','mpl-2.0','agpl-3.0','unlicense','cc0-1.0');
+    return in_array($key, $allowed, true);
+}
+
+function rb33_catalog_save_envato_token() {
+    if (!current_user_can('manage_options')) wp_die('Bu işlem için yetkiniz bulunmuyor.');
+    check_admin_referer('rb33_envato_token');
+    $token = isset($_POST['envato_token']) ? sanitize_text_field(wp_unslash($_POST['envato_token'])) : '';
+    if ($token !== '') update_option('rb33_envato_api_token', $token, false);
+    elseif (!empty($_POST['remove_envato_token'])) delete_option('rb33_envato_api_token');
+    $page = isset($_POST['catalog_page']) ? sanitize_key(wp_unslash($_POST['catalog_page'])) : 'rb33-theme-catalog';
+    wp_safe_redirect(admin_url('admin.php?page=' . ($page === 'rb33-plugin-catalog' ? 'rb33-plugin-catalog' : 'rb33-theme-catalog') . '&platform=' . ($page === 'rb33-plugin-catalog' ? 'codecanyon' : 'themeforest')));
+    exit;
+}
+add_action('admin_post_rb33_save_envato_token', 'rb33_catalog_save_envato_token');
+
 /** WordPress.org dil paketlerini her tema/eklenti için ayrı sorgular ve önbelleğe alır. */
 function rb33_catalog_language_names($section, $slug, $version) {
     if (!$slug || !$version) return array();
@@ -75,13 +123,19 @@ function rb33_catalog_page() {
     $section = $page === 'rb33-plugin-catalog' ? 'plugins' : 'themes';
     $capability = $section === 'themes' ? 'install_themes' : 'install_plugins';
     if (!current_user_can($capability)) wp_die('Bu sayfaya erişim izniniz bulunmuyor.');
+    $is_theme = $section === 'themes';
+    $allowed_platforms = $is_theme ? array('wordpress', 'github', 'themeforest') : array('wordpress', 'github', 'codecanyon');
     $platform = isset($_GET['platform']) ? sanitize_key($_GET['platform']) : 'wordpress';
-    if (!in_array($platform, array('wordpress', 'github'), true)) $platform = 'wordpress';
+    if (!in_array($platform, $allowed_platforms, true)) $platform = 'wordpress';
     $query = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
     $language_filter = isset($_GET['language']) ? sanitize_key(wp_unslash($_GET['language'])) : (get_locale() === 'tr_TR' ? 'tr_TR' : 'all');
-    $is_theme = $section === 'themes';
+    $price_filter = isset($_GET['price']) ? sanitize_key(wp_unslash($_GET['price'])) : 'free';
+    if (!in_array($price_filter, array('free','paid','all'), true)) $price_filter = 'free';
     $heading = $is_theme ? 'Tema Ekle' : 'Eklenti Ekle';
-    $results = $platform === 'wordpress' ? rb33_catalog_wordpress_results($section, $query) : rb33_catalog_github_results($section, $platform, $query);
+    $envato_token = (string) get_option('rb33_envato_api_token', '');
+    if ($platform === 'wordpress') $results = rb33_catalog_wordpress_results($section, $query);
+    elseif ($platform === 'github') $results = rb33_catalog_github_results($section, $platform, $query);
+    else $results = rb33_catalog_envato_results($section, $query, $envato_token);
     ?>
     <div class="wrap rb33-catalog-wrap">
       <h1><?php echo esc_html($heading); ?></h1>
@@ -91,26 +145,49 @@ function rb33_catalog_page() {
         <div class="rb33-platform-select">
           <label for="rb33-catalog-platform">Platform</label>
           <select id="rb33-catalog-platform" name="platform" aria-label="Platform seçin">
-            <option value="wordpress" <?php selected($platform, 'wordpress'); ?>>WordPress</option>
+            <option value="wordpress" <?php selected($platform, 'wordpress'); ?>>WordPress.org</option>
             <option value="github" <?php selected($platform, 'github'); ?>>GitHub</option>
+            <?php if ($is_theme) : ?><option value="themeforest" <?php selected($platform, 'themeforest'); ?>>ThemeForest</option><?php else : ?><option value="codecanyon" <?php selected($platform, 'codecanyon'); ?>>CodeCanyon</option><?php endif; ?>
           </select>
         </div>
         <div class="rb33-platform-query">
           <label for="rb33-catalog-q"><?php echo $is_theme ? 'Tema ara' : 'Eklenti ara'; ?></label>
           <input id="rb33-catalog-q" type="search" name="q" value="<?php echo esc_attr($query); ?>" placeholder="<?php echo $is_theme ? 'Tema adı veya özellik...' : 'Eklenti adı veya özellik...'; ?>">
         </div>
-        <div class="rb33-language-filter"><label for="rb33-catalog-language">Dil desteği</label><select id="rb33-catalog-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div>
+        <div class="rb33-price-filter"><label for="rb33-catalog-price">Lisans / ücret</label><select id="rb33-catalog-price" name="price"><option value="free" <?php selected($price_filter, 'free'); ?>>Ücretsiz</option><option value="paid" <?php selected($price_filter, 'paid'); ?>>Ücretli</option><option value="all" <?php selected($price_filter, 'all'); ?>>Tümü</option></select></div>
+                <div class="rb33-language-filter"><label for="rb33-catalog-language">Dil desteği</label><select id="rb33-catalog-language" name="language"><option value="all" <?php selected($language_filter, 'all'); ?>>Tüm diller</option><option value="tr_TR" <?php selected($language_filter, 'tr_TR'); ?>>Türkçe</option></select></div>
         <button class="button button-primary" type="submit">Ara</button>
       </form>
+      <?php if ($platform === 'themeforest' || $platform === 'codecanyon') : ?>
+        <section class="rb33-envato-connect">
+          <p>ThemeForest ve CodeCanyon ürünleri ücretlidir. Beğendiğiniz ürünü pazaryerinde satın alabilir, satın aldıktan sonra indirdiğiniz ZIP dosyasını WordPress'in <a href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">Yükle</a> ekranından kurabilirsiniz.</p>
+          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <?php wp_nonce_field('rb33_envato_token'); ?>
+            <input type="hidden" name="action" value="rb33_save_envato_token">
+            <input type="hidden" name="catalog_page" value="<?php echo esc_attr($page); ?>">
+            <label for="rb33-envato-token">Envato kişisel API anahtarı</label>
+            <input type="password" id="rb33-envato-token" name="envato_token" value="" autocomplete="new-password" placeholder="<?php echo $envato_token ? 'Kayıtlı anahtarı değiştirmek için yeni anahtar girin' : 'API anahtarınızı buraya girin'; ?>">
+            <button class="button button-primary" type="submit">Anahtarı kaydet</button>
+            <?php if ($envato_token) : ?><label class="rb33-token-remove"><input type="checkbox" name="remove_envato_token" value="1"> Kayıtlı anahtarı sil</label><?php endif; ?>
+            <p class="description">Anahtar, yalnızca bu sitenin sunucusunda saklanır. <a href="https://build.envato.com/create-token/" target="_blank" rel="noopener">Envato'dan kişisel API anahtarı oluştur</a>.</p>
+          </form>
+        </section>
+      <?php endif; ?>
       <h2 class="rb33-catalog-results-title"><?php echo $query === '' ? 'Popüler ' . ($is_theme ? 'Temalar' : 'Eklentiler') : 'Arama Sonuçları'; ?></h2>
       <?php if (is_wp_error($results)) : ?>
         <div class="notice notice-warning"><p><?php echo esc_html($results->get_error_message()); ?></p></div>
-      <?php elseif (empty($results)) : ?>
-        <p>Bu platformda gösterilecek sonuç bulunamadı.</p>
+      <?php elseif (empty($results) || ($price_filter === 'paid' && $platform !== 'themeforest' && $platform !== 'codecanyon') || ($price_filter === 'free' && ($platform === 'themeforest' || $platform === 'codecanyon'))) : ?>
+        <p><?php
+          if ($price_filter === 'paid' && $platform === 'wordpress') echo 'WordPress.org kataloğunda ücretsiz dağıtılan içerikler listelenir.';
+          elseif ($price_filter === 'paid' && $platform === 'github') echo 'GitHub depo lisansı ücretli satış fiyatını doğrulamaz; ücretli içerik kaydı bulunamadı.';
+          elseif ($price_filter === 'free' && ($platform === 'themeforest' || $platform === 'codecanyon')) echo 'Bu pazaryerindeki WordPress ürünleri ücretlidir. Ücretli filtresini seçerek popüler ürünleri görüntüleyin.';
+          else echo 'Bu platformda seçilen filtreye uygun sonuç bulunamadı.';
+        ?></p>
       <?php else : ?>
         <div class="rb33-catalog-results">
           <?php foreach ($results as $item) :
             if ($platform === 'wordpress') :
+              if ($price_filter === 'paid') continue;
               $slug = isset($item->slug) ? $item->slug : '';
               $name = isset($item->name) ? $item->name : '';
               $description = isset($item->description) ? wp_strip_all_tags($item->description) : '';
@@ -144,7 +221,10 @@ function rb33_catalog_page() {
                   </div>
                 </div>
               </article>
-            <?php else :
+            <?php elseif ($platform === 'github') :
+              $is_free = rb33_catalog_github_is_free($item);
+              if ($price_filter === 'free' && !$is_free) continue;
+              if ($price_filter === 'paid') continue;
               $name = isset($item['full_name']) ? $item['full_name'] : '';
               $description = isset($item['description']) ? $item['description'] : '';
               $image = isset($item['full_name']) ? 'https://opengraph.githubassets.com/1/' . $item['full_name'] : '';
@@ -156,7 +236,32 @@ function rb33_catalog_page() {
                   <h3><?php echo esc_html($name); ?></h3>
                   <p><?php echo esc_html(wp_trim_words((string) $description, 24)); ?></p>
                   <p class="rb33-catalog-languages"><strong>Dil desteği:</strong> Depo kaydında doğrulanmış dil paketi bilgisi bulunmuyor.</p>
-                  <div class="rb33-catalog-item-actions"><a class="button button-primary" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener">Depoyu Aç</a></div>
+                  <p class="rb33-catalog-price"><strong><?php echo $is_free ? 'Ücretsiz · Açık kaynak lisansı doğrulandı' : 'Lisans bilgisi doğrulanmadı'; ?></strong></p>
+                  <div class="rb33-catalog-item-actions">
+                    <a class="button" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener">Depoyu Aç</a>
+                    <?php if ($is_free && !empty($item['default_branch'])) : ?><a class="button button-primary" href="<?php echo esc_url('https://github.com/' . $name . '/archive/refs/heads/' . rawurlencode($item['default_branch']) . '.zip'); ?>" target="_blank" rel="noopener">ZIP indir</a><?php endif; ?>
+                    <a class="button" href="<?php echo esc_url(admin_url($is_theme ? 'theme-install.php?tab=upload' : 'plugin-install.php?tab=upload')); ?>">WordPress'e yükle</a>
+                  </div>
+                </div>
+              </article>
+            <?php else :
+              $name = (string)($item['name'] ?? '');
+              $url = (string)($item['url'] ?? ($is_theme ? 'https://themeforest.net/' : 'https://codecanyon.net/'));
+              $description = (string)($item['description'] ?? '');
+              $image = (string)($item['thumbnail'] ?? ($item['thumbnail_url'] ?? ''));
+              $sales = isset($item['number_of_sales']) ? (int)$item['number_of_sales'] : 0;
+              $price = $item['cost'] ?? ($item['price'] ?? '');
+              if ($price === '' && isset($item['price_cents'])) $price = number_format(((float)$item['price_cents']) / 100, 2);
+              if ($price_filter === 'free') continue;
+              ?>
+              <article class="rb33-catalog-item rb33-envato-item">
+                <?php if ($image) : ?><img src="<?php echo esc_url($image); ?>" alt="" loading="lazy"><?php else : ?><div class="rb33-catalog-placeholder"><?php echo $is_theme ? 'ThemeForest' : 'CodeCanyon'; ?></div><?php endif; ?>
+                <div class="rb33-catalog-item-body">
+                  <h3><?php echo esc_html($name); ?></h3>
+                  <p><?php echo esc_html(wp_trim_words(wp_strip_all_tags($description), 24)); ?></p>
+                  <p class="rb33-catalog-price"><strong>Ücretli<?php echo $price !== '' ? ' · ' . esc_html((string)$price) : ''; ?></strong><?php echo $sales ? ' · ' . esc_html(number_format_i18n($sales)) . ' satış' : ''; ?></p>
+                  <p class="rb33-catalog-languages">Satın alma ve lisans koşulları pazaryerinde görüntülenir.</p>
+                  <div class="rb33-catalog-item-actions"><a class="button button-primary" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener">Satın alma sayfasına git</a></div>
                 </div>
               </article>
             <?php endif; endforeach; ?>
@@ -165,14 +270,14 @@ function rb33_catalog_page() {
     </div>
     <style>
       .rb33-catalog-wrap{max-width:1180px}
-      .rb33-catalog-search{display:grid;grid-template-columns:minmax(170px,210px) minmax(200px,1fr) minmax(130px,170px) auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
-      .rb33-platform-select,.rb33-platform-query,.rb33-language-filter{display:flex;flex-direction:column;gap:6px;min-width:0}
+      .rb33-catalog-search{display:grid;grid-template-columns:minmax(150px,190px) minmax(160px,1fr) minmax(130px,150px) minmax(130px,150px) auto;align-items:end;gap:12px;margin:22px 0 26px;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020;max-width:100%;box-sizing:border-box}
+      .rb33-platform-select,.rb33-platform-query,.rb33-language-filter,.rb33-price-filter{display:flex;flex-direction:column;gap:6px;min-width:0}
       .rb33-catalog-search label{display:block;color:#800020;font-weight:600;font-size:13px}
       .rb33-catalog-search select{display:block;width:100%;min-width:0;max-width:100%;height:42px;border:1px solid #800020;border-radius:3px;background-color:#fffdf6;color:#222;padding:0 34px 0 11px;box-sizing:border-box}
       .rb33-catalog-search input[type=search]{display:block;width:100%;min-width:0;max-width:none;height:42px;border:1px solid #800020;border-radius:3px;background:#fffdf6;padding:0 12px;box-sizing:border-box}
       .rb33-catalog-search .button{height:42px;padding:0 24px;white-space:nowrap}
       .rb33-catalog-search select:focus,.rb33-catalog-search input[type=search]:focus{outline:2px solid #006400;outline-offset:1px}
-      .rb33-catalog-results-title{margin:18px 0;color:#800020}
+      .rb33-envato-connect{margin:14px 0;padding:16px;background:#fffaf0;border:1px solid #d2b48c;border-left:4px solid #800020}.rb33-envato-connect label{display:block;margin:8px 0 5px;color:#800020;font-weight:600}.rb33-envato-connect input[type=password]{width:min(100%,520px);min-height:40px}.rb33-envato-connect .token-remove{display:inline-block;margin-left:12px}.rb33-catalog-price{padding:7px 9px;background:#f4ead5;color:#800020;border-left:3px solid #800020;font-size:13px}.rb33-catalog-results-title{margin:18px 0;color:#800020}
       .rb33-catalog-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
       .rb33-catalog-item{min-width:0;overflow:hidden;background:#fffaf0;border:1px solid #d2b48c;border-top:5px solid #800020;display:flex;flex-direction:column}
       .rb33-catalog-item>img{display:block;width:100%;height:150px;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
