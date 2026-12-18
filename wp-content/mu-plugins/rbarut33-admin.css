@@ -19,9 +19,9 @@ body.wp-admin, #wpcontent, #wpfooter { background: var(--rb-kagit); color: var(-
 #adminmenu a { color: #fbeee0; }
 #adminmenu li.menu-top { margin: 0; }
 #adminmenu .wp-menu-separator { height: 6px !important; margin: 0 !important; }
-#adminmenu .wp-submenu, #adminmenu li.wp-has-current-submenu .wp-submenu, #adminmenu li.menu-top:hover .wp-submenu { margin: 0 !important; padding: 0 0 6px !important; background: #46000f; border: 0 !important; box-shadow: none !important; }
-#adminmenu .wp-submenu a { color: #e9d3c2; padding: 6px 12px !important; }
-#adminmenu .wp-submenu a:hover, #adminmenu .wp-submenu li.current a { color: #fff; }
+#adminmenu .wp-submenu, #adminmenu li.wp-has-current-submenu .wp-submenu, #adminmenu li.menu-top:hover .wp-submenu { margin: 0 !important; padding: 0 0 6px !important; background: #006400; border: 0 !important; box-shadow: none !important; }
+#adminmenu .wp-submenu a { color: #fff; padding: 6px 12px !important; }
+#adminmenu .wp-submenu a:hover, #adminmenu .wp-submenu li.current a { background: #800020 !important; color: #fff !important; }
 #adminmenu .wp-submenu .wp-submenu-head { display: none; }
 #adminmenu li.menu-top:hover, #adminmenu li.opensub > a.menu-top, #adminmenu li > a.menu-top:focus { background: var(--rb-yesil); color: #fff; }
 #adminmenu li.current a.menu-top, #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu { background: var(--rb-yesil); color: #fff; }
@@ -37,7 +37,7 @@ body.wp-admin, #wpcontent, #wpfooter { background: var(--rb-kagit); color: var(-
 }
 /* düğmeler: "Ana sayfaya dön" düğmesinin dili; yazılar her zaman okunur, üzerine gelince yeşil */
 .wp-core-ui .button, .wp-core-ui .button-secondary, .page-title-action, .wrap .add-new-h2, .upload-view-toggle, .wp-core-ui .button-link-delete {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 14px; border: 1.5px solid var(--rb-bordo); border-radius: 8px; background: var(--rb-kagit); color: var(--rb-bordo); font: 700 14px "Times New Roman", Times, serif; text-decoration: none; box-shadow: none; text-shadow: none; line-height: 1.4; cursor: pointer; vertical-align: middle; }
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 14px; border: 0; border-radius: 0; background: var(--rb-kagit); color: var(--rb-bordo); font: 700 14px "Times New Roman", Times, serif; text-decoration: none; box-shadow: none; text-shadow: none; line-height: 1.4; cursor: pointer; vertical-align: middle; }
 .wp-core-ui .button:hover, .wp-core-ui .button:focus, .page-title-action:hover, .page-title-action:focus, .upload-view-toggle:hover, .upload-view-toggle:focus { background: var(--rb-yesil); border-color: var(--rb-yesil); color: #fff; }
 .wp-core-ui .button-primary, .wp-core-ui .button.button-primary { background: var(--rb-bordo); border-color: var(--rb-bordo); color: #fff !important; }
 .wp-core-ui .button-primary:hover, .wp-core-ui .button-primary:focus, .wp-core-ui .button.button-primary:hover { background: var(--rb-yesil); border-color: var(--rb-yesil); color: #fff !important; }
@@ -102,10 +102,10 @@ body.show-upload-view .upload-theme, body.show-upload-view .upload-plugin { disp
 .postbox-header { border-bottom:1.5px solid rgba(128,0,32,.3); background:linear-gradient(90deg, rgba(0,100,0,.1), rgba(128,0,32,.1)); }
 
 /* üst menü: temanın ayraç sekmeleri */
-#wpadminbar{background:#FAF3E0;border-bottom:2px solid #800020}
-#wpadminbar #wp-toolbar > ul > li > .ab-item{border:2px solid #800020;border-bottom:0;border-radius:8px 8px 0 0;background:#FAF3E0;color:#800020;margin-right:4px;box-sizing:border-box}
+#wpadminbar{background:#800020;border-bottom:0}
+#wpadminbar #wp-toolbar > ul > li > .ab-item{border:0;border-radius:0;background:#800020;color:#fff;margin-right:4px;box-sizing:border-box}
 #wpadminbar #wp-toolbar > ul > li > .ab-item:before,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon:before,#wpadminbar #wp-toolbar > ul > li > .ab-item:after,#wpadminbar #wp-toolbar > ul > li > .ab-item .ab-label{color:#800020!important}
-#wpadminbar #wp-toolbar > ul > li:hover > .ab-item,#wpadminbar #wp-toolbar > ul > li.hover > .ab-item{background:#f0dfd8;color:#800020}
+#wpadminbar #wp-toolbar > ul > li:hover > .ab-item,#wpadminbar #wp-toolbar > ul > li.hover > .ab-item{background:#006400;color:#fff}
 
 /* düzenli sayfa içi: kutular, yazı akışı, yükleme ve içe aktarma ekranları */
 .wrap p, .wrap li, .wrap td, .wrap .description { text-align:left; line-height:1.55; overflow-wrap:break-word; }

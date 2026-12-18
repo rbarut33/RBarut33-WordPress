@@ -123,7 +123,9 @@ add_action( 'wp_dashboard_setup', function () {
     }
 }, 100 );
 add_action( 'admin_bar_menu', function ( $bar ) {
-    $bar->remove_node( 'wp-logo' );      /* WordPress logosu + hakkında/destek/geri bildirim bağlantıları */
+    $bar->remove_node( 'wp-logo' );
+    $rb_icon = function_exists( 'rbmu_icon_url' ) ? rbmu_icon_url() : content_url( 'themes/rbarut33/assets/img/icon-32.png' );
+    $bar->add_node( array( 'id' => 'wp-logo', 'title' => $rb_icon ? '<img src="' . esc_url( $rb_icon ) . '" alt="RBarut33" style="width:24px;height:24px;object-fit:contain;vertical-align:middle">' : 'RBarut33', 'href' => home_url( '/' ), 'meta' => array( 'title' => 'Ana sayfaya git' ) ) );
     $bar->remove_node( 'customize-background' );
     $bar->remove_node( 'customize-header' );
 }, 999 );
