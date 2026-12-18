@@ -52,8 +52,8 @@ function rb33_setup_page($title, $message, $error = false)
         <style>
             :root{--bordo:#800020;--yesil:#006400;--krem:#faf3e0;--kahve:#3e2723;--cizgi:#d2b48c}
             *{box-sizing:border-box}
-            body{margin:0;min-height:100vh;display:block;overflow-x:hidden;background:var(--bordo);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
-            .panel{width:min(94%,680px);background:rgba(250,243,224,.98);border:1px solid var(--cizgi);border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22);text-align:center}
+            body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;background:var(--bordo);color:var(--kahve);font-family:Georgia,'Times New Roman',serif;padding:20px 16px}
+            .panel{width:min(94%,680px);margin:0 auto;background:rgba(250,243,224,.98);border:1px solid var(--cizgi);border-top:9px solid var(--bordo);padding:38px 32px;border-radius:0;box-shadow:0 15px 40px rgba(62,39,35,.22);text-align:center}
             .logo-link{display:block;text-decoration:none}.logo{display:block;max-width:270px;max-height:130px;margin:0 auto 20px;object-fit:contain}
             .line{height:2px;background:linear-gradient(90deg,transparent,var(--bordo),transparent);margin:18px 0 25px}
             h1{color:var(--bordo);font-size:clamp(25px,5vw,40px);margin:0 0 12px}
