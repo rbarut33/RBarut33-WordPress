@@ -367,7 +367,8 @@ html.wp-toolbar{padding-top:46px!important}
 }
 
 
-/* Yönetim sayfası zemini: altın defter kâğıdı; sol menü ve üst çubuk bordo kalır. */
+
+/* Altın çizgili zemin yalnızca sayfanın dış arka planında kalır; içerik alanı sade tutulur. */
 body.wp-admin,
 body.wp-admin #wpcontent,
 body.wp-admin #wpbody,
@@ -380,8 +381,5 @@ body.wp-admin #wpfooter {
 }
 body.wp-admin #wpbody-content > .wrap {
   background-color:#faf3e0!important;
-  background-image:repeating-linear-gradient(to bottom,transparent 0 30px,rgba(128,0,32,.075) 30px 31px)!important;
-  border:2px solid #c9a45c!important;
-  border-top:9px solid #800020!important;
-  box-shadow:0 12px 30px rgba(62,39,35,.18)!important;
+  background-image:none!important;
 }
