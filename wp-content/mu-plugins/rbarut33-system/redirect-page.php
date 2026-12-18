@@ -41,18 +41,22 @@ function rbarut33_redirect_page() {
 
     $source_host = preg_replace('/^www\./i', '', (string) wp_parse_url(home_url(), PHP_URL_HOST));
     $go = add_query_arg('kaynak', rawurlencode($source_host ?: 'RBarut33'), $target);
-    $heading = (string) get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
-    $message = (string) get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
+    $heading = (string)get_option('rb_yon_baslik', 'Yeni adresimize taşındık!');
+    $message = (string)get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
     if ($title !== '') $heading = $title;
+    $logo = function_exists('rbarut33_logo_url') ? rbarut33_logo_url() : '';
+    if (rbarut33_custom_page_render('redirect', array(
+        'TITLE' => esc_html($heading),
+        'MESSAGE' => esc_html($message),
+        'LOGO_URL' => esc_url($logo),
+        'TARGET_URL' => esc_url($go),
+        'COUNTDOWN' => '3',
+        'YEAR' => esc_html(wp_date('Y')),
+        'SOCIAL_LINKS' => rbarut33_contacts_html('redirect'),
+    ))) return;
     status_header(200);
     nocache_headers();
-    $logo = function_exists('rbarut33_logo_url') ? rbarut33_logo_url() : '';
-    $social = array(
-        'MicUp' => get_option('rb_yon_sosyal_micup', get_option('rb_bakim_sosyal_micup', 'https://micup.gg/invite/NZVBy1Vz')),
-        'Facebook' => get_option('rb_yon_sosyal_facebook', get_option('rb_bakim_sosyal_facebook', 'https://www.facebook.com/RBarut33Web')),
-        'X' => get_option('rb_yon_sosyal_x', get_option('rb_bakim_sosyal_x', 'https://x.com/RBarut33')),
-        'E-posta' => get_option('rb_yon_sosyal_email', get_option('rb_bakim_sosyal_email', 'mailto:rbarut33@gmail.com')),
-    );
+    $social_html = rbarut33_contacts_html('redirect');
     ?><!doctype html>
 <html lang="tr"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#800020"><meta name="robots" content="noindex,nofollow"><meta name="description" content="RBarut33 yeni adresine taşındı."><title>RBarut33 Yeni Adresine Taşındı</title><?php if (!$preview) : ?><meta http-equiv="refresh" content="3;url=<?php echo esc_attr($go); ?>"><?php endif; ?>
 <style>
@@ -76,7 +80,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#FAF3E0}body{font-family
 #rb-redirect-link:hover:before{transform:scale(1.5)}#rb-redirect-link:hover{transform:scale(1.04);color:#fff}#rb-redirect-link:visited{color:#fff}
 #rb-redirect-link svg{width:20px;height:20px;fill:#fff}
 #rb-redirect-regards{margin:0;font-size:16px;line-height:32px}#rb-redirect-regards b{display:block;color:#800020;letter-spacing:.06em;line-height:32px}
-#rb-contacts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0 18px}#rb-contacts a{color:#800020;text-decoration:underline;text-underline-offset:3px;font-weight:bold}#rb-foot{margin-top:auto;box-sizing:border-box;width:100%;padding:0 16px;text-align:center;font-size:13px;line-height:32px}#rb-foot a{color:#800020;text-decoration:underline}#rb-foot a:hover{color:#006400}
+#rb-contacts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0 18px}#rb-contacts a{color:#800020;text-decoration:underline;text-underline-offset:3px;font-weight:bold;display:inline-flex;align-items:center;padding:7px 12px;border:1px solid rgba(128,0,32,.2);border-radius:999px;background:rgba(255,255,255,.45)}#rb-foot{margin-top:auto;box-sizing:border-box;width:100%;padding:0 16px;text-align:center;font-size:13px;line-height:32px}#rb-foot a{color:#800020;text-decoration:underline}#rb-foot a:hover{color:#006400}
 @keyframes rbFade{from{opacity:0}to{opacity:1}}@keyframes rbUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes rbRing{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#rb-redirect-screen,#rb-page{animation:none}#rb-redirect-ring .rb-bar{animation:none;stroke-dashoffset:0}}
 @media(max-width:600px){#rb-frame{padding:22px 12px 0}#rb-redirect-title{margin-bottom:20px;padding:12px;font-size:1.3rem}#rb-redirect-message{font-size:17px;line-height:28px}#rb-redirect-link{padding:0 22px;font-size:16px}}
@@ -89,7 +93,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#FAF3E0}body{font-family
 <div id="rb-redirect-target"><span id="rb-target-label">Şu adrese yönlendiriliyorsunuz:</span><b id="rb-target-name"><?php echo esc_html($target); ?></b></div>
 <div id="rb-btns"><a href="<?php echo esc_url($go); ?>" id="rb-redirect-link"><svg aria-hidden="true" viewBox="3 3 18 14"><path d="M3 13H5V11H3V13ZM3 17H5V15H3V17ZM3 9H5V7H3V9ZM7 13H21V11H7V13ZM7 17H21V15H7V17ZM7 9H21V7H7V9ZM3 5H21V3H3V5Z"/></svg><span>Yeni web sitesine git</span></a></div>
 <div id="rb-redirect-regards">Saygılarımızla,<b>RBARUT33</b></div>
-<nav id="rb-contacts" aria-label="İletişim bağlantıları"><?php foreach ($social as $label => $url) : if (!$url) continue; ?><a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($label); ?></a><?php endforeach; ?></nav>
+<nav id="rb-contacts" aria-label="İletişim bağlantıları"><?php echo $social_html; ?></nav>
 </div></main><footer id="rb-foot">© <?php echo esc_html(wp_date('Y')); ?> <a href="<?php echo esc_url($base . '/'); ?>">RBarut33</a>. Tüm Hakları Saklıdır.</footer>
 </div></div>
 <script>
