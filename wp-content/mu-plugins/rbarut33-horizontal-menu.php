@@ -33,9 +33,8 @@ add_action( 'admin_menu', function () {
     remove_submenu_page( 'users.php', 'profile.php' );
     /* Alt menüye doğrudan güvenli WordPress çıkış adresi eklenir. */
     global $submenu;
-    if ( isset( $submenu['profile.php'] ) ) {
-        $submenu['profile.php'][] = array( 'Çıkış yap', 'read', wp_logout_url( admin_url() ) );
-    }
+    if ( ! isset( $submenu['profile.php'] ) ) { $submenu['profile.php'] = array(); }
+    $submenu['profile.php'][] = array( 'Çıkış yap', 'read', wp_logout_url( admin_url() ) );
 }, 9999 );
 
 add_action( 'admin_bar_menu', function ( $bar ) {
