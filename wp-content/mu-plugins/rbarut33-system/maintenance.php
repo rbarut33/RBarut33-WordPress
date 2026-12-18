@@ -843,18 +843,7 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--kitap-renk);line-height:1.2;ma
 }
 add_action('template_redirect', 'rbarut33_maintenance_gate', 0);
 
-/** Bakım açıkken yönetici çubuğunda uyarı */
-function rbarut33_maintenance_adminbar($bar) {
-    if (!rbarut33_maintenance_active() || !current_user_can('edit_posts')) {
-        return;
-    }
-    $bar->add_node(array(
-        'id'    => 'rb-bakim',
-        'title' => '<span style="background:#b32d2e;color:#fff;padding:2px 8px;border-radius:3px;">BAKIM MODU AÇIK</span>',
-        'href'  => admin_url('customize.php?autofocus[section]=rbarut33_bakim'),
-    ));
-}
-add_action('admin_bar_menu', 'rbarut33_maintenance_adminbar', 100);
+/** Bakım durumu yalnızca RBarut33 üst çubuğundaki simgeyle gösterilir; metin düğmesi eklenmez. */
 
 /** Üye panelindeki tik kutusu: bakım modunu aç/kapat (yalnızca yöneticiler) */
 function rbarut33_bakim_toggle() {

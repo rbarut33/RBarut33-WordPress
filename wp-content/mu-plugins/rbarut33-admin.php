@@ -141,6 +141,8 @@ add_action( 'wp_dashboard_setup', function () {
 }, 100 );
 add_action( 'admin_bar_menu', function ( $bar ) {
     $bar->remove_node( 'wp-logo' );
+    $bar->remove_node( 'search' );
+    $bar->remove_node( 'rb33-design-shortcut' );
     $rb_wordmark = function_exists( 'rbmu_wordmark_url' ) ? rbmu_wordmark_url() : content_url( 'themes/rbarut33/assets/img/logo.png' );
     $bar->add_node( array( 'id' => 'wp-logo', 'title' => $rb_wordmark ? '<img class="rb33-admin-wordmark" src="' . esc_url( $rb_wordmark ) . '" alt="RBarut33" />' : 'RBarut33', 'href' => home_url( '/' ), 'meta' => array( 'title' => 'Ana sayfaya git' ) ) );
     $bar->remove_node( 'customize-background' );

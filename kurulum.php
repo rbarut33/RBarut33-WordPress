@@ -60,7 +60,7 @@ function rb33_setup_page($title, $message, $error = false)
             p{font-size:17px;line-height:1.65;margin:10px 0}
             .error{color:#8b0000;background:#fff0f0;border:1px solid #b66;padding:14px;margin:18px 0;text-align:left}
             .success{color:var(--yesil);font-weight:700}
-            .button{display:inline-block;background:var(--bordo);color:#fff;border:0;border-radius:0;padding:14px 32px;font:700 17px Georgia,serif;cursor:pointer;margin-top:18px}
+            .button{display:inline-block;background:var(--bordo);color:#fff;border:0;border-radius:0;padding:14px 22px;font:700 17px Georgia,serif;cursor:pointer;margin:8px 4px;text-decoration:none}.button:hover{background:var(--yesil)}
             .button:hover{background:var(--yesil)}
             small{display:block;margin-top:22px;color:#6d5b52}
         </style>
@@ -69,7 +69,7 @@ function rb33_setup_page($title, $message, $error = false)
         <a class="logo-link" href="/" aria-label="Ana sayfaya git"><img class="logo" src="<?php echo htmlspecialchars($LOGO_URL, ENT_QUOTES, 'UTF-8'); ?>" alt="RBarut33 logosu"></a>
         <div class="line"></div>
         <h1><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
-        <?php if ($error): ?><div class="error"><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></div><?php else: ?><p><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></p><?php endif; ?>
+        <?php if ($error): ?><div class="error"><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></div><?php else: ?><p><?php echo nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8')); ?></p><?php endif; ?><?php if (!$error && $title === 'Güncelleme tamamlandı'): ?><p><a class="button" href="/wp-admin/upgrade.php">Veritabanı güncellemesine geç</a><a class="button" href="/wp-admin/">Yönetim arayüzüne dön</a><a class="button" href="/">Site ana sayfasına dön</a></p><?php endif; ?>
         <small>RBarut33 WordPress kurulum sistemi</small>
     </main></body></html>
     <?php
