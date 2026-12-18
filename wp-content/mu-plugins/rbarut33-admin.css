@@ -529,3 +529,35 @@ html.wp-toolbar{padding-top:46px!important}
 #wpadminbar #wp-admin-bar-my-account .ab-sub-wrapper .ab-item:hover,#wpadminbar #wp-admin-bar-my-account .ab-submenu a:hover,#wpadminbar #wp-admin-bar-user-actions a:hover{color:#fff!important;background:#006400!important}
 #wpadminbar #wp-admin-bar-user-info .display-name,#wpadminbar #wp-admin-bar-user-info .username{display:block!important;color:#fff4e6!important;font-size:13px!important}
 #wpadminbar #wp-admin-bar-my-account .ab-sub-wrapper{z-index:100000!important}
+
+
+/* Yatay araç çubuğu: tüm simgeler beyaz ve sol başta yönetim paneli bağlantısı. */
+#wpadminbar .rb33-admin-dashboard>.ab-item,
+#wpadminbar .rb33-admin-dashboard>.ab-item .ab-icon,
+#wpadminbar .rb33-admin-dashboard>.ab-item .ab-label,
+#wpadminbar .rb33-admin-dashboard>.ab-item .ab-icon:before,
+#wpadminbar .quicklinks .rb33-admin-dashboard>a,
+#wpadminbar .quicklinks .rb33-admin-dashboard>a:before {
+  color:#fff!important;
+}
+#wpadminbar .rb33-admin-dashboard>.ab-item{background:#5c0017!important;font-weight:700!important}
+#wpadminbar .rb33-admin-dashboard>.ab-item:hover,
+#wpadminbar .rb33-admin-dashboard>.ab-item:focus{background:#006400!important;color:#fff!important}
+#wpadminbar .ab-top-menu>li>.ab-item:before,
+#wpadminbar .ab-top-menu>li>.ab-item .ab-icon:before,
+#wpadminbar .ab-top-menu>li>.ab-item .ab-icon{color:#fff!important}
+#wpadminbar .ab-top-menu>li:hover>.ab-item:before,
+#wpadminbar .ab-top-menu>li:hover>.ab-item .ab-icon:before{color:#fff!important}
+
+/* Tema/eklenti ekleme ve yükleme penceresi: ilgili yönetim sayfasının içinde açılır. */
+#rb33-add-modal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+#rb33-add-modal .rb33-add-modal-backdrop{position:absolute;inset:0;background:rgba(25,15,18,.72)}
+#rb33-add-modal .rb33-add-modal-panel{position:relative;z-index:1;display:flex;flex-direction:column;width:min(1180px,96vw);height:min(850px,92vh);background:#faf3e0;border:2px solid #c9a45c;border-top:8px solid #800020;box-shadow:0 18px 55px rgba(0,0,0,.35);min-width:0}
+#rb33-add-modal .rb33-add-modal-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#800020;color:#fff;font:700 16px "Times New Roman",serif}
+#rb33-add-modal .rb33-add-modal-close{width:34px;height:34px;border:1px solid #fff;background:transparent;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+#rb33-add-modal iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:#faf3e0}
+@media(max-width:782px){
+ #rb33-add-modal{padding:0}
+ #rb33-add-modal .rb33-add-modal-panel{width:100vw;height:100dvh;max-height:100dvh;border-left:0;border-right:0;border-bottom:0}
+ #rb33-add-modal .rb33-add-modal-panel>header{padding:9px 12px}
+}
