@@ -343,6 +343,7 @@ body.wp-core-ui:not(.wp-admin):not(.login) #setup .button:hover,body.wp-core-ui:
 
 
 /* RBarut33 yatay marka alanı: WordPress simgesinin yerine sol başta sabitlenir. */
+html.wp-toolbar{padding-top:46px!important}
 #wpadminbar{height:46px!important;min-height:46px!important;background:#5c0017!important;border-bottom:2px solid #c9a45c!important;box-sizing:border-box!important}
 #wpadminbar #wp-toolbar,
 #wpadminbar #wp-toolbar > .ab-top-menu,
