@@ -86,6 +86,64 @@ function rbarut33_maintenance_customizer($wp_customize) {
 }
 add_action('customize_register', 'rbarut33_maintenance_customizer');
 
+/* Bakım modu ayarları: Özelleştir'e ek olarak doğrudan yönetim panelinden de açılır. */
+function rbarut33_maintenance_admin_save() {
+    if (!is_admin() || !current_user_can('manage_options') || empty($_POST['rb33_save_maintenance'])) return;
+    check_admin_referer('rb33_save_maintenance_action');
+    update_option('rb_bakim_acik', !empty($_POST['rb_bakim_acik']));
+    update_option('rb_bakim_baslik', sanitize_text_field(wp_unslash($_POST['rb_bakim_baslik'] ?? '')));
+    update_option('rb_bakim_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_bakim_mesaj'] ?? '')));
+    update_option('rb_bakim_bitis', sanitize_text_field(wp_unslash($_POST['rb_bakim_bitis'] ?? '')));
+    foreach (array('micup','facebook','x','email') as $key) {
+        $value = trim((string) wp_unslash($_POST['rb_bakim_sosyal_' . $key] ?? ''));
+        update_option('rb_bakim_sosyal_' . $key, $value === '' ? '' : esc_url_raw($value));
+    }
+    add_settings_error('rb33_maintenance', 'rb33_maintenance_saved', 'Bakım modu ayarları kaydedildi.', 'updated');
+}
+add_action('admin_init', 'rbarut33_maintenance_admin_save');
+
+function rbarut33_maintenance_admin_page() {
+    if (!current_user_can('manage_options')) return;
+    $enabled = rbarut33_maintenance_active();
+    $defaults = array(
+        'rb_bakim_baslik' => 'Bakımdayız, Onarımdayız',
+        'rb_bakim_mesaj' => 'Şu anda sitemizde planlı bir bakım, onarım ve iyileştirme çalışması yürütüyoruz. Daha hızlı, daha temiz ve daha keyifli bir deneyim için kısa bir süreliğine kapılarımızı kapattık. Anlayışınız için teşekkür ederiz.',
+        'rb_bakim_bitis' => '',
+        'rb_bakim_sosyal_micup' => 'https://micup.gg/invite/NZVBy1Vz',
+        'rb_bakim_sosyal_facebook' => 'https://www.facebook.com/RBarut33Web',
+        'rb_bakim_sosyal_x' => 'https://x.com/RBarut33',
+        'rb_bakim_sosyal_email' => 'mailto:rbarut33@gmail.com',
+    );
+    $v = array();
+    foreach ($defaults as $key => $default) $v[$key] = (string) get_option($key, $default);
+    ?>
+    <div class="wrap">
+      <h1>Bakım Modu</h1>
+      <p>Bakım sayfasının mevcut RBarut33 tasarımı korunur. Bu ekrandan bakım durumunu, metinleri ve iletişim bağlantılarını düzenleyebilirsiniz. Özelleştir ekranındaki mevcut ayarlar da çalışmaya devam eder.</p>
+      <?php settings_errors('rb33_maintenance'); ?>
+      <form method="post">
+        <?php wp_nonce_field('rb33_save_maintenance_action'); ?>
+        <table class="form-table" role="presentation">
+          <tr><th scope="row">Bakım durumu</th><td><label><input type="checkbox" name="rb_bakim_acik" value="1" <?php checked($enabled); ?>> Bakım modunu etkinleştir</label></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_baslik">Başlık</label></th><td><input class="regular-text" type="text" id="rb_bakim_baslik" name="rb_bakim_baslik" value="<?php echo esc_attr($v['rb_bakim_baslik']); ?>"></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_mesaj">Mesaj</label></th><td><textarea class="large-text" rows="4" id="rb_bakim_mesaj" name="rb_bakim_mesaj"><?php echo esc_textarea($v['rb_bakim_mesaj']); ?></textarea></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_bitis">Tahmini bitiş</label></th><td><input type="datetime-local" id="rb_bakim_bitis" name="rb_bakim_bitis" value="<?php echo esc_attr($v['rb_bakim_bitis']); ?>"></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_sosyal_micup">MicUp bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_bakim_sosyal_micup" name="rb_bakim_sosyal_micup" value="<?php echo esc_attr($v['rb_bakim_sosyal_micup']); ?>"></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_sosyal_facebook">Facebook bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_bakim_sosyal_facebook" name="rb_bakim_sosyal_facebook" value="<?php echo esc_attr($v['rb_bakim_sosyal_facebook']); ?>"></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_sosyal_x">X bağlantısı</label></th><td><input class="regular-text" type="url" id="rb_bakim_sosyal_x" name="rb_bakim_sosyal_x" value="<?php echo esc_attr($v['rb_bakim_sosyal_x']); ?>"></td></tr>
+          <tr><th scope="row"><label for="rb_bakim_sosyal_email">E-posta bağlantısı</label></th><td><input class="regular-text" type="text" id="rb_bakim_sosyal_email" name="rb_bakim_sosyal_email" value="<?php echo esc_attr($v['rb_bakim_sosyal_email']); ?>"><p class="description">mailto:adres@ornek.com biçiminde yazabilirsiniz.</p></td></tr>
+        </table>
+        <?php submit_button('Bakım modu ayarlarını kaydet', 'primary', 'rb33_save_maintenance'); ?>
+      </form>
+      <p><a class="button" href="<?php echo esc_url(add_query_arg('rbtest', 'bakim', home_url('/'))); ?>" target="_blank" rel="noopener">Bakım sayfasını önizle</a></p>
+    </div>
+    <?php
+}
+add_action('admin_menu', function () {
+    add_options_page('Bakım Modu', 'Bakım Modu', 'manage_options', 'rb33-maintenance', 'rbarut33_maintenance_admin_page');
+}, 24);
+
+
 function rbarut33_maintenance_active() {
     return (bool) get_option('rb_bakim_acik', true);
 }
