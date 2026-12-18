@@ -49,7 +49,7 @@ body.wp-core-ui input[type=checkbox],body.wp-core-ui input[type=radio]{accent-co
 body.wp-core-ui .description,body.wp-core-ui p.description{color:#65594e!important;font-size:14px}
 body.wp-core-ui .button,body.wp-core-ui .button-primary,body.wp-core-ui input.button{min-height:42px;padding:7px 20px!important;border:1px solid var(--rb33-burgundy)!important;border-radius:7px!important;background:var(--rb33-burgundy)!important;color:#fff!important;font:bold 16px var(--rb33-font)!important;text-decoration:none;text-shadow:none!important;box-shadow:0 3px 0 rgba(70,0,18,.16)!important;transition:background .18s ease,transform .18s ease}
 body.wp-core-ui .button:hover,body.wp-core-ui .button-primary:hover{border-color:var(--rb33-green)!important;background:var(--rb33-green)!important;transform:translateY(-1px)}
-body.wp-core-ui .step{margin:22px 0 0;text-align:right}
+body.wp-core-ui .step{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0 0;text-align:center!important}
 body.wp-core-ui .message,body.wp-core-ui .notice,body.wp-core-ui .updated{padding:12px 15px;border:1px solid var(--rb33-line);border-left:4px solid var(--rb33-green);border-radius:7px;background:var(--rb33-paper-light)}
 body.wp-core-ui .wp-pwd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 body.wp-core-ui .wp-pwd input{flex:1 1 190px}
@@ -72,9 +72,21 @@ body.wp-core-ui .form-table,body.wp-core-ui .form-table tbody,body.wp-core-ui .f
 body.wp-core-ui .form-table{border-spacing:0;margin-top:12px}
 body.wp-core-ui .form-table th{padding:8px 2px 4px}
 body.wp-core-ui .form-table td{padding:10px}
-body.wp-core-ui .step{text-align:stretch}
+body.wp-core-ui .step{justify-content:center;text-align:center!important}
 body.wp-core-ui .step .button,body.wp-core-ui .step input.button{width:100%;min-height:46px}
 }
 @media(prefers-reduced-motion:reduce){body.wp-core-ui .button{transition:none}}
 </style>
+<script id="rbarut33-install-logo">
+document.addEventListener('DOMContentLoaded',function(){
+  var holder=document.getElementById('logo');
+  var src=<?php echo wp_json_encode(rbarut33_kurulum_logo_url()); ?>;
+  if(!holder||!src)return;
+  var img=holder.querySelector('img');
+  if(!img){img=document.createElement('img');holder.textContent='';holder.appendChild(img);}
+  img.src=src;img.alt='RBarut33';img.loading='eager';
+  holder.classList.remove('rb33-logo-fallback');
+  holder.setAttribute('aria-label','RBarut33');
+});
+</script>
 <?php
