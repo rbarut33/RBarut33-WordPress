@@ -304,3 +304,26 @@ body.update-core-php .wrap > h1 {
   box-sizing:border-box;
   color:#800020!important;
 }
+
+
+/* RBarut33 yönetim kaydetme düğmeleri: bordo, üzerine gelince yeşil; yazı daima beyaz. */
+body.wp-admin .wrap .button-primary,
+body.wp-admin .wrap .button-primary:visited,
+body.wp-admin .wrap .button-primary:focus,
+body.wp-admin .wrap .button-primary:active,
+body.wp-admin .wrap input.button-primary,
+body.wp-admin .wrap button.button-primary {
+  background-color:#800020!important;
+  border:1px solid #800020!important;
+  color:#fff!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+}
+body.wp-admin .wrap .button-primary:hover,
+body.wp-admin .wrap input.button-primary:hover,
+body.wp-admin .wrap button.button-primary:hover,
+body.wp-admin .wrap .button-primary:focus:hover {
+  background-color:#006400!important;
+  border-color:#006400!important;
+  color:#fff!important;
+}
