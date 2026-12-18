@@ -88,7 +88,6 @@ function rbarut33_maintenance_admin_save() {
     check_admin_referer('rb33_save_maintenance_action');
     $enabled = !empty($_POST['rb_bakim_acik']);
     update_option('rb_bakim_acik', $enabled);
-    if ($enabled) update_option('rbmu_yon_acik', '');
     update_option('rb_bakim_baslik', sanitize_text_field(wp_unslash($_POST['rb_bakim_baslik'] ?? '')));
     update_option('rb_bakim_mesaj', sanitize_textarea_field(wp_unslash($_POST['rb_bakim_mesaj'] ?? '')));
     update_option('rb_bakim_bitis', sanitize_text_field(wp_unslash($_POST['rb_bakim_bitis'] ?? '')));
@@ -96,7 +95,8 @@ function rbarut33_maintenance_admin_save() {
         $value = trim((string) wp_unslash($_POST['rb_bakim_sosyal_' . $key] ?? ''));
         update_option('rb_bakim_sosyal_' . $key, $value === '' ? '' : esc_url_raw($value));
     }
-    add_settings_error('rb33_maintenance', 'rb33_maintenance_saved', 'Bakım modu ayarları kaydedildi.', 'updated');
+    wp_safe_redirect(add_query_arg('rb33_maintenance_saved', '1', admin_url('options-general.php?page=rb33-maintenance')));
+    exit;
 }
 add_action('admin_init', 'rbarut33_maintenance_admin_save');
 
