@@ -246,6 +246,8 @@ if ($installTheme) {
     $logoSource = __DIR__ . '/wp-content/themes/rbarut33/assets/img/logo.png';
     $logoDir = __DIR__ . '/wp-content/uploads';
     if (is_file($logoSource)) { if (!is_dir($logoDir)) @mkdir($logoDir, 0755, true); @copy($logoSource, $logoDir . '/rbarut33-logo.png'); @chmod($logoDir . '/rbarut33-logo.png', 0644); }
+    $iconSource = __DIR__ . '/wp-content/themes/rbarut33/assets/img/icon.png';
+    if (is_file($iconSource)) { if (!is_dir($logoDir)) @mkdir($logoDir, 0755, true); @copy($iconSource, $logoDir . '/rbarut33-icon.png'); @chmod($logoDir . '/rbarut33-icon.png', 0644); }
 }
 // WordPress kurulumu tamamlanana kadar ana sayfayı bakım ekranında tut.
 $bootstrapIndex = <<<'RB33_INDEX'

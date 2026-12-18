@@ -142,9 +142,10 @@ function rbarut33_system_verification_tags() {
 }
 add_action('wp_head', 'rbarut33_system_verification_tags', 2);
 function rbarut33_admin_branding() {
-    $logo = get_option('rbarut33_site_logo_url', '');
+    $logo = get_option('rbarut33_site_icon_url', '');
+    if (!$logo) $logo = content_url('uploads/rbarut33-icon.png');
     $home = esc_url(home_url('/'));
-    echo '<style>#wpadminbar{background:#800020!important}#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#800020!important}#adminmenu a:hover,#adminmenu .current a{color:#800020!important}.rbarut33-admin-brand img{height:26px;width:auto;vertical-align:middle;margin-top:-4px}.rbarut33-admin-brand{display:flex!important;align-items:center;gap:7px}</style>';
+    echo '<style>#wpadminbar{background:#800020!important}#wpadminbar .ab-item:hover{background:#520014!important;color:#fff!important}#wpadminbar .rbarut33-admin-brand{border-radius:0!important}#adminmenu .wp-has-current-submenu .wp-submenu,#adminmenu .wp-menu-arrow{background:#800020!important}#adminmenu a:hover{background:#520014!important;color:#fff!important}#adminmenu .current a{color:#800020!important}.rbarut33-admin-brand img{height:28px;width:28px;object-fit:contain;border-radius:0!important;vertical-align:middle;margin-top:-4px}.rbarut33-admin-brand{display:flex!important;align-items:center;gap:7px}</style>';
     if ($logo) echo '<script>document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("wp-admin-bar-wp-logo");if(n){n.innerHTML="<a class=\\"ab-item rbarut33-admin-brand\\" href=' . json_encode($home) . '><img src=' . json_encode(esc_url($logo)) . ' alt=\\"RBarut33\\"><span>Siteye git</span></a>";}});</script>';
 }
 add_action('admin_head', 'rbarut33_admin_branding');
