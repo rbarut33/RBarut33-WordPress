@@ -45,7 +45,9 @@ function rbarut33_redirect_page() {
     $message = (string)get_option('rb_yon_mesaj', 'Web sitemiz yeni adresine taşınmıştır. Birazdan yeni sitemize aktarılacaksınız.');
     if ($title !== '') $heading = $title;
     $logo = function_exists('rbarut33_logo_url') ? rbarut33_logo_url() : '';
-    if (rbarut33_custom_page_render('redirect', array(
+    status_header(200);
+    nocache_headers();
+    rbarut33_custom_page_render('redirect', array(
         'TITLE' => esc_html($heading),
         'MESSAGE' => esc_html($message),
         'LOGO_URL' => esc_url($logo),
@@ -53,9 +55,8 @@ function rbarut33_redirect_page() {
         'COUNTDOWN' => '3',
         'YEAR' => esc_html(wp_date('Y')),
         'SOCIAL_LINKS' => rbarut33_contacts_html('redirect'),
-    ))) return;
-    status_header(200);
-    nocache_headers();
+        'PREVIEW' => $preview,
+    ));
     $social_html = rbarut33_contacts_html('redirect');
     ?><!doctype html>
 <html lang="tr"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#800020"><meta name="robots" content="noindex,nofollow"><meta name="description" content="RBarut33 yeni adresine taşındı."><title>RBarut33 Yeni Adresine Taşındı</title><?php if (!$preview) : ?><meta http-equiv="refresh" content="3;url=<?php echo esc_attr($go); ?>"><?php endif; ?>
